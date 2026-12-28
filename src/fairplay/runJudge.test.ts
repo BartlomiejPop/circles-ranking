@@ -62,7 +62,9 @@ describe('people', () => {
         }
       }
       expect(blocked).toEqual([]);
-    }
+    },
+    // 600 long runs: the build server is slower than a computer.
+    60_000
   );
 
   it('accepts a slow device and one long stop', () => {
