@@ -5,6 +5,7 @@ import type { Suspicion } from '../fairplay/runJudge';
 import type {
   CardTexts,
   HostInfo,
+  LoginOffer,
   RankingArea,
   SharedResult,
 } from '../host/messages';
@@ -61,6 +62,7 @@ export interface GameOver {
   show(data: GameOverData): void;
   showRanking(status: RankingStatus | null): void;
   setHost(info: HostInfo): void;
+  setLogin(offer: LoginOffer | null): void;
   /** Stops the animations and the timer. */
   hide(): void;
   /** The primary action. Does nothing during the guard time. */
@@ -179,10 +181,11 @@ export function createGameOver(options: GameOverOptions): GameOver {
     element,
     hide,
     playAgain,
+    setLogin: loginOffer.set,
     setHost(info) {
       hostActions.hidden = false;
       hostButtons.set(info);
-      loginOffer.set(info);
+      loginOffer.set(info.login);
       cardTexts = info.cardTexts;
       shareButton.hidden = cardTexts === null;
       element.classList.toggle('has-list', info.drawsRanking);

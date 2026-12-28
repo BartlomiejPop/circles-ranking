@@ -1,10 +1,10 @@
-import type { HostInfo } from '../host/messages';
+import type { LoginOffer } from '../host/messages';
 import { button, el } from './dom';
 
 export interface LoginOfferView {
-  /** Hidden until the page around the game offers a login. */
+  /** Hidden until there is an offer. */
   element: HTMLElement;
-  set(info: HostInfo): void;
+  set(offer: LoginOffer | null): void;
 }
 
 export function createLoginOffer(onLogin: () => void): LoginOfferView {
@@ -18,7 +18,7 @@ export function createLoginOffer(onLogin: () => void): LoginOfferView {
   );
   return {
     element,
-    set({ login: offer }) {
+    set(offer) {
       element.hidden = offer === null;
       note.textContent = offer?.note ?? '';
       login.textContent = offer?.button ?? '';
