@@ -1,4 +1,4 @@
-/* Banners and toasts. They never take clicks. */
+/* Banners. They never take clicks. */
 
 .c-banners {
   display: grid;
@@ -74,57 +74,28 @@
   font: 700 clamp(18px, 5vw, var(--u) * 28) / 1.2 var(--font-body);
 }
 
-/* The bottom left corner, above the hint and the game over buttons. */
-.c-toasts {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(var(--safe-b) + var(--u) * 92);
-  left: calc(var(--safe-l) + var(--u) * 12);
-  display: grid;
-  gap: calc(var(--u) * 8);
-  justify-items: start;
-  max-width: min(100% - 24px, var(--u) * 320);
-  pointer-events: none;
-}
+/* On a phone a banner is one small line, so that it does not cover a circle. */
+@media (width <= 600px) {
+  .c-banner {
+    grid-auto-flow: column;
+    gap: 8px;
+    align-items: baseline;
+    margin-top: 2px;
+  }
 
-.c-toast {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 12);
-  padding: calc(var(--u) * 9) calc(var(--u) * 18) calc(var(--u) * 9)
-    calc(var(--u) * 10);
-  border: 1px solid rgb(255 212 71 / 0.6);
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--bg-top) 86%, transparent);
-  box-shadow: 0 0 calc(var(--u) * 24) rgb(255 200 60 / 0.25);
-  animation: c-toast-in 0.3s cubic-bezier(0.2, 1.2, 0.4, 1);
-  transition: opacity 0.2s ease;
-}
+  .c-banner__title,
+  .c-banner[data-tone='quiet'] .c-banner__title {
+    font-size: 15px;
+  }
 
-.c-toast.is-leaving {
-  opacity: 0;
-}
-
-.c-toast__text {
-  display: grid;
-  line-height: 1.25;
-}
-
-.c-toast__label {
-  color: var(--gold);
-  font-size: calc(var(--u) * 13);
+  .c-banner__text {
+    font-size: 14px;
+  }
 }
 
 @keyframes c-banner-in {
   from {
     opacity: 0;
     transform: scale(0.55);
-  }
-}
-
-@keyframes c-toast-in {
-  from {
-    opacity: 0;
-    transform: translateX(-60%);
   }
 }

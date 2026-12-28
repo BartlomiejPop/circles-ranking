@@ -100,6 +100,7 @@ export class Music implements KeySource {
   private readonly decks: Record<DeckName, Deck>;
   private deck: DeckName | null = null;
   private stage = 0;
+  private playerStage = 0;
   private nextBar = 0;
   private bar = SILENT_BAR;
   private step = 0;
@@ -123,6 +124,11 @@ export class Music implements KeySource {
     return melodyRoot(this.stage);
   }
 
+  /** The stage of the player. It does not wait for the bar line. */
+  get stageIndex(): number {
+    return this.playerStage;
+  }
+
   /** The next update begins the stage music from its first bar. */
   startRun(): void {
     this.restart = true;
@@ -132,6 +138,7 @@ export class Music implements KeySource {
   /** `audible` is false when the player turned the music off. */
   update(state: GameState, audible: boolean): void {
     const now = this.ctx.currentTime;
+    this.playerStage = state.stageIndex;
     this.followPhase(state, now);
     this.followMix(state, now);
     if (!audible) {

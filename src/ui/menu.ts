@@ -96,7 +96,7 @@ function renderBest(host: HTMLElement, data: MenuData): void {
     el(
       'span',
       'c-best__stage',
-      `Furthest stage: ${reached + 1}, ${getStage(reached).name}`
+      `Furthest level: ${reached + 1}, ${getStage(reached).name}`
     )
   );
 }

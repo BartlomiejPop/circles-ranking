@@ -235,7 +235,7 @@ describe('background', () => {
   it('goes through stages that change faster than the fade', () => {
     const { background, state, run } = setUp(800, 600);
     state.phase = 'playing';
-    for (const stageIndex of [1, 2, 5, 11, 0, 7]) {
+    for (const stageIndex of [1, 2, 5, 10, 0, 7]) {
       state.stageIndex = stageIndex;
       run(4);
     }

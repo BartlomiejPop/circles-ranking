@@ -492,6 +492,39 @@ describe('bonus circles', () => {
     expect(spawnsAfter(1)).toBe(1);
   });
 
+  it('gives more time circles while the limit is short', () => {
+    const timeCircles = (startLimitMs: number) => {
+      const config = structuredClone(CONFIG);
+      Object.assign(config.timer, { startLimitMs, decayMsPerSecond: 0 });
+      config.timer.timeBonusMs = 0;
+      const { game, events } = startRun(config);
+      for (let i = 0; i < 400; i += 1) {
+        hit(game);
+        game.update(100);
+      }
+      return eventsOf(events, 'circleSpawned').filter(
+        ({ circle }) => circle.kind === 'time'
+      ).length;
+    };
+    const { belowMs } = bonus.lowLimit;
+    // The stage bonus moves the limit up a little, so start well below it.
+    expect(timeCircles(belowMs - 300)).toBeGreaterThan(
+      2 * timeCircles(belowMs + 100)
+    );
+  });
+
+  it('takes more of the limit in a later stage', () => {
+    const config = quietConfig(c => {
+      c.scoring.targetBase.good = getStage(4).minScore;
+      c.timer.stageUpBonusMs = 0;
+    });
+    const { game } = playRun(config);
+    expect(game.state.stageIndex).toBe(4);
+    game.update(100);
+    const perSecond = timer.decayMsPerSecond + 4 * timer.extraDecayPerStage;
+    expect(game.state.limitMs).toBeCloseTo(timer.startLimitMs - perSecond / 10);
+  });
+
   it('comes more often in the fever', () => {
     const config = quietConfig(c => {
       c.bonus.chancePerHit = 0.01;

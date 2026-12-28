@@ -26,7 +26,6 @@ const GUARD_MS = 600;
 const TICK_GAP_MS = 55;
 const RANK_MS = 1200;
 /** More would push the numbers off the screen. */
-const MAX_ACHIEVEMENTS = 4;
 
 interface GameOverOptions {
   onPlayAgain(): void;
@@ -111,6 +110,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
         },
         () => {
           score.finish();
+          if (data.newAchievements.length > 0) options.onSound('achievement');
           stopTween = tween(element, RANK_MS, rank.set, rank.finish);
         }
       );
@@ -131,7 +131,7 @@ function createScore(data: GameOverData) {
 
   const nextStage =
     stage.index >= LAST_STAGE_INDEX
-      ? 'You reached the last stage.'
+      ? 'You reached the last level.'
       : `${plural(Math.max(getStage(stage.index + 1).minScore - summary.score, 1), 'point')} more for ${getStage(stage.index + 1).name}.`;
 
   const element = el(
@@ -144,7 +144,7 @@ function createScore(data: GameOverData) {
     el(
       'div',
       'c-over__stage',
-      el('strong', '', `Stage ${stage.index + 1}: ${stage.name}`),
+      el('strong', '', `Level ${stage.index + 1}: ${stage.name}`),
       createStageTrack(stage.index),
       el('span', 'c-over__next', nextStage)
     ),
@@ -229,20 +229,16 @@ function achievements(data: GameOverData): HTMLElement {
   const list = el(
     'ul',
     'c-over__achievements',
-    ...all
-      .slice(0, MAX_ACHIEVEMENTS)
-      .map(item =>
-        el(
-          'li',
-          'c-over__achievement',
-          glyph(item),
-          el('span', 'c-over__achievement-title', item.title),
-          el('span', 'c-ach__xp', `+${formatNumber(item.xp)} XP`)
-        )
+    ...all.map(item =>
+      el(
+        'li',
+        'c-over__achievement',
+        glyph(item),
+        el('span', 'c-over__achievement-title', item.title),
+        el('span', 'c-ach__xp', `+${formatNumber(item.xp)} XP`)
       )
+    )
   );
-  const hidden = all.length - MAX_ACHIEVEMENTS;
-  if (hidden > 0) list.append(el('li', 'c-over__more', `+${hidden} more`));
   return el(
     'section',
     'c-card',

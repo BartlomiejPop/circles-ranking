@@ -6,7 +6,8 @@ import { Sfx } from './sfx';
 import type { AudioEngine, AudioSettings, CreateAudio, UiSound } from './types';
 import { VoicePool } from './voices';
 
-const SFX_VOICES = 24;
+/** Room for the fanfare of a new level on top of fast hits. */
+const SFX_VOICES = 36;
 /** Below this part of the time limit, the urgent ticks start. */
 const URGENT_FRACTION = 0.3;
 

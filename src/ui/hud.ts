@@ -142,7 +142,7 @@ export function createHud(banners: HTMLElement, options: HudOptions): Hud {
     if (held) pop(shield, 1.3, 320);
   });
   const setStage = onChange<number>((index, previous) => {
-    stageNumber.textContent = `Stage ${index + 1}`;
+    stageNumber.textContent = `Level ${index + 1}`;
     stageName.textContent = getStage(index).name;
     if (previous !== undefined && index > previous) pop(stage, 1.06, 360);
   });
@@ -195,7 +195,7 @@ export function createHud(banners: HTMLElement, options: HudOptions): Hud {
       stageBar.set(state.stageProgress);
       setStageLeft(
         state.stageIndex >= LAST_STAGE_INDEX
-          ? 'Last stage'
+          ? 'Last level'
           : `${getStage(state.stageIndex + 1).minScore - state.score} to go`
       );
 

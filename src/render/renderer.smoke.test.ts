@@ -303,7 +303,7 @@ describe.each(OPTIONS)('renderer with %o', options => {
     'draws every event in the phase %s',
     phase => {
       const renderer = createRenderer(canvas, createFakeBackground(), options);
-      const state = createState({ phase, stageIndex: 11, multiplier: 5 });
+      const state = createState({ phase, stageIndex: 10, multiplier: 5 });
       for (const event of ALL_EVENTS) {
         renderer.handleEvent(event);
         for (let i = 0; i < 6; i++) renderer.render(state, FRAME_MS);

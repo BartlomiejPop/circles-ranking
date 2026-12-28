@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LAST_STAGE_INDEX } from '../core/stages';
 import { defaultSave, defaultSettings } from './defaults';
 import * as meta from './index';
 import { createSaveStore, OLD_BEST_KEY, SAVE_KEY } from './storage';
@@ -21,7 +20,7 @@ const loadObject = (value: unknown) => loadText(JSON.stringify(value));
 
 const full: SaveData = {
   version: 1,
-  bestScore: 321,
+  bestScore: 5321,
   totalXp: 4567,
   lifetime: {
     runs: 12,
@@ -144,7 +143,9 @@ describe('load and save', () => {
     it.each([-1, '5', null, true, {}, [], undefined])(
       'becomes its default for %j, and the rest stays',
       bad => {
-        const expected = withField(path, read(defaultSave(), path));
+        const expected = withField(path, read(defaultSave(), path)) as SaveData;
+        // The stage comes from the best score.
+        if (path === 'bestScore') expected.lifetime.bestStageIndex = 0;
         expect(loadObject(withField(path, bad))).toEqual(expected);
       }
     );
@@ -178,9 +179,10 @@ describe('load and save', () => {
     }
   );
 
-  it('keeps the stage index inside the stage list', () => {
+  it('keeps the stage index at or below the stage of the best score', () => {
     const path = 'lifetime.bestStageIndex';
-    expect(read(loadObject(withField(path, 99)), path)).toBe(LAST_STAGE_INDEX);
+    // `full` has 5321 points. An older version had stage 11 at 3500.
+    expect(read(loadObject(withField(path, 11)), path)).toBe(5);
     expect(read(loadObject(withField(path, 2.9)), path)).toBe(2);
   });
 

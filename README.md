@@ -7,7 +7,7 @@ The longer you play, the less time you get.
 
 - Click (or tap) the circle. The clock starts with your first hit.
 - Each circle has a time limit. It starts at 1 second and loses 10 ms for each
-  second that you play.
+  second that you play. It loses 2.5 ms more for each level.
 - A hit gives points and a new circle with the full time limit.
 - When the time runs out, the run ends.
 
@@ -15,20 +15,36 @@ The longer you play, the less time you get.
 
 | Feature    | What it does                                                                                      |
 | ---------- | ------------------------------------------------------------------------------------------------- |
-| Grades     | A fast hit is **Perfect** and gives 2 points. A hit with almost no time left is a **Clutch**: +1. |
+| Grades     | A fast hit is **Perfect** and gives 6 points. A hit with almost no time left is a **Clutch**: +3. |
 | Multiplier | Each hit in a row grows your streak: x2 at 8, x3 at 20, x4 at 40, x5 at 70.                       |
 | Misclick   | A click that hits nothing sets the streak back to 0.                                              |
 | Fever      | Hits fill the fever meter. A full meter gives double points for 6 seconds.                        |
-| Stages     | The score moves you through 12 stages. Each stage has new colours, a new scene and more music.    |
+| Levels     | Each 1000 points start a new level, up to level 11 at 10000 points.                               |
+
+### Levels
+
+Each level has its own animal: on the circles, in the moving background and in
+the sound of a hit. Inside a level, more animals come at 250, 500 and 750
+points.
+
+| Points | Level        | Points | Level         |
+| ------ | ------------ | ------ | ------------- |
+| 0      | Bunny Meadow | 6000   | Sun Lion      |
+| 1000   | Alley Cat    | 7000   | Aurora Stag   |
+| 2000   | Autumn Fox   | 8000   | Spirit Fox    |
+| 3000   | Bamboo Panda | 9000   | Storm Unicorn |
+| 4000   | Moon Wolf    | 10000  | Star Dragon   |
+| 5000   | Jungle Tiger |        |               |
 
 ### Bonus circles
 
-They appear for a short time. You do not have to hit them.
+They appear for a short time. You do not have to hit them. Time circles come
+more often while the time limit is below 800 ms.
 
 | Circle | Effect                                        |
 | ------ | --------------------------------------------- |
 | Time   | +100 ms on the time limit (up to 1.2 seconds) |
-| Gold   | 5 points, times your multiplier               |
+| Gold   | 15 points, times your multiplier              |
 | Freeze | The clock stops for 3 seconds                 |
 | Shield | Saves you one time when the time runs out     |
 
@@ -36,13 +52,14 @@ They appear for a short time. You do not have to hit them.
 
 The game keeps your best score, your XP and rank, and your achievements in the
 browser (`localStorage`). There is no account and no server. A run that you quit
-or restart from the pause menu counts too.
+or restart from the pause menu counts too. New achievements show on the result
+screen, not during the run.
 
 ### Music
 
 The music is fast trance, made in code. It starts at 140 BPM and reaches 162 BPM
-in stage 12. Each stage adds or changes a layer: claps, chords, a melody, an
-arpeggio, an echo. The menu plays a soft and slower version of the same beat.
+in the last level. Each level adds or changes a layer: claps, chords, a melody,
+an arpeggio, an echo. The menu plays a soft and slower version of the same beat.
 The patterns are in `src/audio/arrangement.ts`.
 
 ### Keys
@@ -69,6 +86,9 @@ npm run format     # Prettier
 A push to `main` runs the tests, builds the game and puts `dist/` on the
 `gh-pages` branch (`.github/workflows/deploy.yml`).
 
+To see one level without a run, start the dev server and open
+`http://localhost:5173/dev/level.html?stage=4&live=1` (stage 0 to 10).
+
 ## Code
 
 The game has no framework. It is TypeScript, a 2D canvas, the Web Audio API and
@@ -81,8 +101,10 @@ src/
   core/          The rules. No DOM, no canvas, no sound. Fully tested.
     types.ts       State, events and the Game interface.
     config.ts      Every tuning number of the game.
-    stages.ts      The 12 stages and their colours.
-  render/        The canvas: circles, particles, effects, background scenes.
+    stages.ts      The 11 levels ("stages" in the code) and their colours.
+  render/        The canvas: circles, particles, effects.
+    animals/       The animal heads on the circles, one file for each level.
+    background/    The moving scenes, one file for each level.
   audio/         Sound effects and music, made in code (no audio files).
   ui/            The DOM on top of the canvas: menu, HUD, pause, results.
   meta/          Saved progress: best score, XP and rank, achievements.
@@ -98,9 +120,9 @@ only through these contracts:
 - `app.ts` passes input to the core and passes results to the meta module.
 
 To change how the game plays (time limit, points, chances, sizes), edit
-`src/core/config.ts`. The scores of the stages are in `src/core/stages.ts`. Then
-check the balance: this command plays 600 runs for each of four kinds of player
-and prints a table.
+`src/core/config.ts`. The names and colours of the levels are in
+`src/core/stages.ts`. Then check the balance: this command plays 600 runs for
+each of four kinds of player and prints a table.
 
 ```bash
 SIM_REPORT=1 npx vitest run src/sim --reporter=default

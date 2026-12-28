@@ -11,11 +11,19 @@ import type {
   GameEventType,
 } from './types';
 
-/** A copy of the real config without random bonus circles. */
+/**
+ * A copy of the real config without random bonus circles, and with small
+ * points, so that the tests do not change with the balance.
+ */
 export function quietConfig(change?: (config: GameConfig) => void): GameConfig {
   const config = structuredClone(CONFIG);
   config.bonus.chancePerHit = 0;
   config.bonus.pityHits = Infinity;
+  config.bonus.lowLimit.extraChance = 0;
+  config.bonus.lowLimit.pityHits = Infinity;
+  config.scoring.targetBase = { perfect: 2, great: 1, good: 1 };
+  config.scoring.clutchBonus = 1;
+  config.scoring.goldBase = 5;
   change?.(config);
   return config;
 }

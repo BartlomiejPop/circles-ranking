@@ -26,27 +26,27 @@ interface Target {
 const TARGETS: Record<ProfileName, Target> = {
   novice: {
     seconds: [20, 40],
-    stage: [3, 4],
+    stage: [1, 2],
     fevers: [1, 2],
     timeCircles: [0, 0.5],
   },
   casual: {
     seconds: [35, 60],
-    stage: [5, 7],
+    stage: [2, 3],
     fevers: [1, 2],
-    timeCircles: [0.5, 1],
+    timeCircles: [1, 2],
   },
   skilled: {
     seconds: [55, 85],
-    stage: [8, 10],
+    stage: [4, 6],
     fevers: [2, 4],
-    timeCircles: [1.5, 3],
+    timeCircles: [3.5, 6],
   },
   expert: {
     seconds: [75, 120],
-    stage: [10, 12],
+    stage: [7, 9],
     fevers: [4, 7],
-    timeCircles: [3, 5],
+    timeCircles: [6, 9],
   },
 };
 const SLACK = 0.2;
@@ -97,13 +97,14 @@ describe.each(fields)('balance on the %s playfield', field => {
   });
 
   it('gives quick first rewards', () => {
-    expect(casual.stageGaps[0]).toBeLessThan(8);
+    // The first new animal. Before it, the scene grows at each quarter.
+    expect(casual.stageGaps[0]).toBeLessThan(30);
     expect(casual.secondsToDouble).toBeLessThan(6);
   });
 
   it('brings the first stages of a casual run at an even rhythm', () => {
-    for (const gap of casual.stageGaps.slice(0, 5)) {
-      expectInRange(gap, [5, 14]);
+    for (const gap of casual.stageGaps.slice(1, 4)) {
+      expectInRange(gap, [10, 22]);
     }
   });
 
@@ -125,8 +126,8 @@ describe.each(fields)('balance on the %s playfield', field => {
 
   it('ends every run, and keeps the last stage special', () => {
     expect(expert.seconds.p95).toBeLessThan(180);
-    // The target is about 0.2. The phone is a little easier for an expert.
-    expectInRange(expert.lastStageShare, [0.05, 0.28]);
-    expect(skilled.lastStageShare).toBeLessThan(0.05);
+    // 10000 points must feel very far, but an expert can get there.
+    expectInRange(expert.lastStageShare, [0.005, 0.1]);
+    expect(skilled.lastStageShare).toBeLessThan(0.01);
   });
 });

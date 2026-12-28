@@ -19,28 +19,23 @@ const SHORT_HOLD_MS = 600;
 const EXIT_MS = 150;
 const MAX_WAITING = 3;
 const LOST_STREAK_MIN = 10;
-const TOP_MULTIPLIER = CONFIG.scoring.multiplierThresholds.length;
 const FEVER_TEXT =
   CONFIG.scoring.feverMultiplier === 2
     ? 'Double points'
     : `Points x${CONFIG.scoring.feverMultiplier}`;
 
-/** The banner for a game event, or `null` for no banner. */
+/**
+ * The banner for a game event, or `null` for no banner. The HUD already shows
+ * the score and the multiplier, so they get none.
+ */
 export function bannerFor(event: GameEvent): Banner | null {
   switch (event.type) {
     case 'stageUp':
       return {
         key: 'stage',
-        title: `STAGE ${event.stageIndex + 1}`,
+        title: `LEVEL ${event.stageIndex + 1}`,
         text: event.stage.name,
         tone: 'accent',
-      };
-    case 'multiplierChanged':
-      if (event.to <= event.from) return null;
-      return {
-        key: 'multiplier',
-        title: `x${event.to} MULTIPLIER`,
-        tone: event.to >= TOP_MULTIPLIER ? 'gold' : 'accent',
       };
     case 'feverStarted':
       return {
@@ -51,12 +46,6 @@ export function bannerFor(event: GameEvent): Banner | null {
       };
     case 'newBest':
       return { key: 'best', title: 'NEW BEST!', tone: 'gold' };
-    case 'milestone':
-      return {
-        key: 'milestone',
-        title: `${event.score} POINTS`,
-        tone: 'accent',
-      };
     case 'freezeStarted':
       return { key: 'freeze', title: 'FREEZE', tone: 'ice' };
     case 'shieldGained':

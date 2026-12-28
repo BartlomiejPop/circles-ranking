@@ -127,6 +127,24 @@ describe('the app', () => {
     expect(app.game.state.bestScore).toBe(score);
   });
 
+  it('shows new achievements only on the result screen', () => {
+    vi.useFakeTimers();
+    pressKey(' ');
+    for (let i = 0; i < 60; i += 1) {
+      hitTargets(app.game, 1);
+      app.game.update(50);
+    }
+    // Unlocked and saved, but not on the screen.
+    expect(window.localStorage.getItem(SAVE_KEY)).toContain('streak-25');
+    expect(app.root.querySelector('.c-over__achievements')).toBeNull();
+    app.game.update(5000);
+    expect(app.game.state.phase).toBe('over');
+    vi.advanceTimersByTime(2000);
+    const list = app.root.querySelector('.c-over__achievements');
+    expect(list?.textContent).toContain('On a Roll');
+    vi.useRealTimers();
+  });
+
   it('ends the run when the player deletes the progress in a pause', () => {
     pausedRun(app);
     press(app.root, 'Settings');

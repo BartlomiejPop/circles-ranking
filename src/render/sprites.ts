@@ -4,6 +4,8 @@
  */
 import { BONUS_COLORS } from '../core/config';
 import type { BonusKind } from '../core/types';
+import { animalOf } from './animals';
+import { BACK_REACH, type Fur } from './animals/types';
 import { hslToHex, INK, mix, WHITE, withAlpha } from './color';
 import { drawIcon } from './icons';
 import { TAU } from './math';
@@ -116,6 +118,13 @@ function paintOrb(ctx: Ctx, r: number, colors: OrbColors): void {
   ctx.stroke();
 }
 
+const furOf = (hue: number): Fur => ({
+  light: hslToHex(hue, 1, 0.86),
+  main: hslToHex(hue, 0.96, 0.66),
+  deep: hslToHex(hue + 8, 0.86, 0.48),
+  edge: hslToHex(hue + 16, 0.8, 0.28),
+});
+
 function paintRainbow(ctx: Ctx, half: number, innerPart: number): void {
   const segments = 72;
   const inner = half * innerPart;
@@ -215,13 +224,6 @@ export class SpriteStore {
     );
   }
 
-  /** A wide colour wheel ring, from half of the radius to the edge. */
-  rainbow(): Sprite {
-    return this.get('rainbow', () =>
-      paint(RAINBOW_PX, (ctx, half) => paintRainbow(ctx, half, 0.5))
-    );
-  }
-
   /** A thin colour wheel line at the edge. */
   rainbowLine(): Sprite {
     return this.get('rainbowLine', () =>
@@ -229,17 +231,22 @@ export class SpriteStore {
     );
   }
 
-  orb(hue: number, radius: number): Sprite {
+  /** The head of the animal of a stage. It fills the circle, like an orb. */
+  animalHead(stageIndex: number, hue: number, radius: number): Sprite {
     const r = this.toPixels(radius);
-    return this.get(`orb|${hue}|${r}`, () =>
+    return this.get(`head|${stageIndex}|${hue}|${r}`, () =>
       paint(r * 2 * ORB_MARGIN, ctx =>
-        paintOrb(ctx, r, {
-          light: hslToHex(hue, 1, 0.86),
-          main: hslToHex(hue, 0.96, 0.63),
-          deep: hslToHex(hue + 10, 0.88, 0.46),
-          edge: hslToHex(hue + 22, 0.85, 0.28),
-          bounce: hslToHex(hue + 30, 1, 0.72),
-        })
+        animalOf(stageIndex).paintHead(ctx, r, furOf(hue))
+      )
+    );
+  }
+
+  /** Ears and horns, for behind the timer ring. */
+  animalBack(stageIndex: number, hue: number, radius: number): Sprite {
+    const r = this.toPixels(radius);
+    return this.get(`back|${stageIndex}|${hue}|${r}`, () =>
+      paint(r * 2 * BACK_REACH, ctx =>
+        animalOf(stageIndex).paintBack(ctx, r, furOf(hue))
       )
     );
   }

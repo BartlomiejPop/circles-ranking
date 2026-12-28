@@ -5,7 +5,7 @@ import { LimitReadout } from './background/limitReadout';
 import { approach, clamp, clamp01, smoothstep } from './background/math';
 import { mixColors, TINTS } from './background/palette';
 import { Ripples } from './background/ripples';
-import { createScene, veilOf } from './background/scenes';
+import { createScene } from './background/scenes';
 import type { Scene, SceneFrame } from './background/types';
 import type { BackgroundLayer, CreateBackground, RenderOptions } from './types';
 
@@ -53,6 +53,7 @@ class Background implements BackgroundLayer {
     dt: 0,
     speed: 0.6,
     energy: 0,
+    crowd: 0,
     alpha: 1,
     reducedMotion: false,
   };
@@ -116,6 +117,7 @@ class Background implements BackgroundLayer {
       state.phase === 'idle' ? 0 : getStage(finite(state.stageIndex)).index;
     this.updateFade(stage, dt);
     this.updateMood(state, dt);
+    this.updateCrowd(state, dt);
     this.readout.update(state, this.freeze, dt);
     this.ripples.update(dt);
     if (!this.hasSize()) return;
@@ -159,6 +161,8 @@ class Background implements BackgroundLayer {
       // Finish the fade first, so that at most two scenes are drawn.
       const pace = stage === this.toStage ? 1 : HURRIED_FADE;
       this.fade = Math.min(this.fade + (dt * pace) / FADE_SECONDS, 1);
+      // The pictures of a scene need much memory, and a phone has little.
+      if (this.fade >= 1) this.scenes.delete(this.fromStage);
     }
     if (this.fade >= 1 && stage !== this.toStage) {
       this.fromStage = this.toStage;
@@ -205,6 +209,14 @@ class Background implements BackgroundLayer {
     frame.time += frame.dt;
   }
 
+  /** Grows in steps inside a stage, so that something new comes before the next one. */
+  private updateCrowd(state: GameState, dt: number): void {
+    const { frame } = this;
+    const steps = Math.floor(clamp01(finite(state.stageProgress)) * 4);
+    const crowd = state.phase === 'idle' ? 1 : Math.min(steps / 3, 1);
+    frame.crowd = approach(frame.crowd, crowd, 1.5, dt);
+  }
+
   private drawBase(ctx: CanvasRenderingContext2D): void {
     const from = getStage(this.fromStage).palette;
     const to = getStage(this.toStage).palette;
@@ -225,12 +237,6 @@ class Background implements BackgroundLayer {
     ctx.save();
     this.sceneOf(stage).draw(ctx, this.frame);
     ctx.restore();
-    const veil = veilOf(stage) * visibility;
-    if (veil > 0) {
-      ctx.fillStyle = TINTS.shade;
-      setAlpha(ctx, veil);
-      ctx.fillRect(0, 0, this.width, this.height);
-    }
   }
 
   /** Darker edges in every stage, and the tints of the fever and the freeze. */

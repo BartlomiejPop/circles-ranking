@@ -26,9 +26,9 @@ const idsFor = (run: RunSummary, save: SaveData = empty) =>
 
 /** `[id, the run one under the goal, the run at the goal, the save]`. */
 const boundaries: [string, Partial<RunSummary>, Partial<RunSummary>][] = [
-  ['score-50', { score: 49 }, { score: 50 }],
-  ['score-150', { score: 149 }, { score: 150 }],
-  ['score-400', { score: 399 }, { score: 400 }],
+  ['score-50', { score: 199 }, { score: 200 }],
+  ['score-150', { score: 599 }, { score: 600 }],
+  ['score-400', { score: 1499 }, { score: 1500 }],
   ['first-gold', {}, bonus('gold', 1)],
   ['first-freeze', {}, bonus('freeze', 1)],
   ['first-fever', {}, { fevers: 1 }],
@@ -43,9 +43,9 @@ const boundaries: [string, Partial<RunSummary>, Partial<RunSummary>][] = [
   ['clutch-5', { clutches: 4 }, { clutches: 5 }],
   ['time-circles-5', bonus('time', 4), bonus('time', 5)],
   ['shield-save', {}, { shieldsUsed: 1 }],
-  ['stage-6', { stageIndex: 4 }, { stageIndex: 5 }],
-  ['stage-9', { stageIndex: 7 }, { stageIndex: 8 }],
-  ['stage-12', { stageIndex: 10 }, { stageIndex: 11 }],
+  ['stage-6', { stageIndex: 1 }, { stageIndex: 2 }],
+  ['stage-9', { stageIndex: 4 }, { stageIndex: 5 }],
+  ['stage-12', { stageIndex: 9 }, { stageIndex: 10 }],
   ['clean-40', { hits: 39 }, { hits: 40 }],
   ['run-60s', { durationMs: 59_999 }, { durationMs: 60_000 }],
   ['run-90s', { durationMs: 89_999 }, { durationMs: 90_000 }],
@@ -70,7 +70,7 @@ const lifetimeBoundaries: [
 ][] = [
   ['runs-10', { runs: 8 }, { runs: 9 }, {}],
   ['runs-50', { runs: 48 }, { runs: 49 }, {}],
-  ['total-5000', { totalScore: 4989 }, { totalScore: 4990 }, { score: 10 }],
+  ['total-5000', { totalScore: 19_989 }, { totalScore: 19_990 }, { score: 10 }],
   [
     'gold-25',
     { bonusHits: { time: 0, gold: 22, freeze: 0, shield: 0 } },
@@ -109,13 +109,13 @@ describe('the list', () => {
 
   it('unlocks 2 to 4 for a short first run', () => {
     const first = makeRun({
-      score: 90,
+      score: 360,
       hits: 45,
       misclicks: 2,
       durationMs: 30_000,
       maxStreak: 20,
       maxMultiplier: 3,
-      stageIndex: 2,
+      stageIndex: 0,
       bestPerfectChain: 3,
       fevers: 1,
       lowestLimitMs: 700,
@@ -177,7 +177,7 @@ describe('progress', () => {
     const save = { ...defaultSave(), bestScore: 120 };
     expect(progressOf('score-150', save)).toEqual({
       current: 120,
-      target: 150,
+      target: 600,
     });
   });
 

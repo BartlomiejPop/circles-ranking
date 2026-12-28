@@ -35,7 +35,7 @@ export interface GameOverData {
   xpGained: number;
   rankBefore: RankInfo;
   rankAfter: RankInfo;
-  /** All achievements that the run unlocked, also the ones shown as a toast. */
+  /** All achievements that the run unlocked. Only the result screen shows them. */
   newAchievements: AchievementView[];
 }
 
@@ -69,8 +69,6 @@ export interface Ui {
   update(state: GameState, dtMs: number): void;
   /** Banners and other answers to game events. */
   handleEvent(event: GameEvent): void;
-  /** A small note that an achievement is unlocked. It works on every screen. */
-  toastAchievement(achievement: AchievementView): void;
   /** The border of the playfield that the HUD covers, in CSS pixels. */
   getPlayfieldInsets(): Insets;
   destroy(): void;

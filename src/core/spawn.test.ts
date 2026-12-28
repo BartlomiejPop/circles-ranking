@@ -100,7 +100,13 @@ describe('placeBonus', () => {
 });
 
 describe('pickBonusKind', () => {
-  const { kinds } = CONFIG.bonus;
+  const { time, gold, freeze, shield } = CONFIG.bonus.kinds;
+  const kinds = {
+    time,
+    gold,
+    freeze: { ...freeze, minStage: 1 },
+    shield: { ...shield, minStage: 2 },
+  };
   const kindsSeen = (stageIndex: number, canHoldShield: boolean) => {
     const random = mulberry32(5);
     const seen = Array.from({ length: 2000 }, () =>
@@ -118,7 +124,6 @@ describe('pickBonusKind', () => {
 
   it('follows the weights', () => {
     // At stage 0 there are only time and gold, in this order.
-    const { time, gold } = kinds;
     const timeShare = time.weight / (time.weight + gold.weight);
     expect(pickBonusKind(() => timeShare - 0.01, kinds, 0, true)).toBe('time');
     expect(pickBonusKind(() => timeShare + 0.01, kinds, 0, true)).toBe('gold');

@@ -28,7 +28,7 @@ const SETTINGS: AudioSettings = {
   musicVolume: 0.5,
   muted: false,
 };
-const SFX_CAP = 24;
+const SFX_CAP = 36;
 const FRAME = 1 / 60;
 const PHASES: GamePhase[] = ['idle', 'ready', 'playing', 'paused', 'over'];
 
@@ -355,15 +355,15 @@ describe('music', () => {
       return ctx.startedSources;
     };
     expect(notesIn(4)).toBeGreaterThan(notesIn(0));
-    expect(notesIn(11)).toBeGreaterThan(notesIn(4));
+    expect(notesIn(10)).toBeGreaterThan(notesIn(4));
   });
 
   it('does not play a pile of late notes after a break', () => {
     const { audio, ctx } = unlocked();
-    play(audio, ctx, state({ stageIndex: 11 }), 2);
+    play(audio, ctx, state({ stageIndex: 10 }), 2);
     ctx.advance(60);
     const before = ctx.startedSources;
-    audio.update(state({ stageIndex: 11 }), 16);
+    audio.update(state({ stageIndex: 10 }), 16);
     // One sixteenth note of the last stage has at most 21 voices.
     expect(ctx.startedSources - before).toBeLessThan(25);
   });

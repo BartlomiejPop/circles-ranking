@@ -16,6 +16,11 @@ export interface SceneFrame {
   /** 0 to 1. It rises with the multiplier and the fever. */
   energy: number;
   /**
+   * 0 to 1: how much life the scene has. It goes to 1/3, 2/3 and 1 at 250, 500
+   * and 750 points into the stage, with a short fade between the steps.
+   */
+  crowd: number;
+  /**
    * Strength of everything that the scene draws: the cross-fade, the energy
    * and the hit pulse together. It can be above 1, so use `setAlpha`.
    */

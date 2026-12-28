@@ -19,6 +19,8 @@ export interface GameConfig {
     startLimitMs: number;
     /** The limit loses this much for each second of play. */
     decayMsPerSecond: number;
+    /** Added to `decayMsPerSecond` for each stage, so that a run always ends. */
+    extraDecayPerStage: number;
     /** The limit never goes under this. */
     minLimitMs: number;
     /** The limit never goes over this. */
@@ -81,6 +83,17 @@ export interface GameConfig {
     chancePerHit: number;
     /** After this many target hits without a bonus circle, one appears. */
     pityHits: number;
+    /** Help while the time limit is short: time circles appear more often. */
+    lowLimit: {
+      /** The help is on while `limitMs` is below this. */
+      belowMs: number;
+      /** Added to `chancePerHit`. */
+      extraChance: number;
+      /** Used in place of `pityHits`. */
+      pityHits: number;
+      /** Used in place of the weight of the time circle. */
+      timeWeight: number;
+    };
     /** The most bonus circles on the playfield at one time. */
     maxAlive: number;
     /** Radius of a bonus circle, as a part of the target radius. */
@@ -115,6 +128,7 @@ export const CONFIG: GameConfig = {
   timer: {
     startLimitMs: 1000,
     decayMsPerSecond: 10,
+    extraDecayPerStage: 2.5,
     minLimitMs: 250,
     maxLimitMs: 1200,
     timeBonusMs: 100,
@@ -127,12 +141,12 @@ export const CONFIG: GameConfig = {
     referenceFloorMs: 640,
   },
   scoring: {
-    targetBase: { perfect: 2, great: 1, good: 1 },
-    clutchBonus: 1,
-    goldBase: 5,
+    targetBase: { perfect: 6, great: 4, good: 3 },
+    clutchBonus: 3,
+    goldBase: 15,
     multiplierThresholds: [0, 8, 20, 40, 70],
     feverMultiplier: 2,
-    milestoneEvery: 50,
+    milestoneEvery: 500,
   },
   fever: {
     chargePerGrade: { perfect: 0.028, great: 0.028, good: 0.026 },
@@ -151,13 +165,19 @@ export const CONFIG: GameConfig = {
   bonus: {
     chancePerHit: 0.08,
     pityHits: 13,
+    lowLimit: {
+      belowMs: 800,
+      extraChance: 0.04,
+      pityHits: 9,
+      timeWeight: 4,
+    },
     maxAlive: 2,
     radiusFactor: 0.95,
     kinds: {
       time: { weight: 1.05, lifeMs: 3000, minStage: 0 },
       gold: { weight: 6, lifeMs: 3000, minStage: 0 },
-      freeze: { weight: 0.4, lifeMs: 3000, minStage: 1 },
-      shield: { weight: 0.35, lifeMs: 3000, minStage: 2 },
+      freeze: { weight: 0.4, lifeMs: 3000, minStage: 0 },
+      shield: { weight: 0.35, lifeMs: 3000, minStage: 0 },
     },
   },
   circle: {
@@ -195,7 +215,7 @@ export const BONUS_COLORS: Record<BonusKind, string> = {
 export const BONUS_LABELS: Record<BonusKind, { name: string; effect: string }> =
   {
     time: { name: 'Time', effect: '+0.1 s more time for each circle' },
-    gold: { name: 'Gold', effect: '5 points, times your multiplier' },
+    gold: { name: 'Gold', effect: '15 points, times your multiplier' },
     freeze: { name: 'Freeze', effect: 'Stops the clock for 3 seconds' },
     shield: {
       name: 'Shield',

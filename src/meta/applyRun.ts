@@ -8,6 +8,12 @@ import { addRun } from './lifetime';
 import { getRank } from './rank';
 import type { RunResult, SaveData } from './types';
 
+/** Keeps the ranks as slow as before the points of a hit grew. */
+const POINTS_PER_XP = 4;
+
+export const xpForScore = (score: number): number =>
+  Math.round(score / POINTS_PER_XP);
+
 export function applyRun(
   save: SaveData,
   run: RunSummary,
@@ -17,7 +23,7 @@ export function applyRun(
   const withRun: SaveData = {
     ...save,
     bestScore: Math.max(save.bestScore, run.score),
-    totalXp: save.totalXp + run.score,
+    totalXp: save.totalXp + xpForScore(run.score),
     lifetime: addRun(save.lifetime, run),
   };
   const next = unlockAchievements(withRun, ids, now);

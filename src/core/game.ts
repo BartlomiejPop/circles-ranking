@@ -87,6 +87,11 @@ export function createGame(options: GameOptions = {}): Game {
     beatBest: false,
     circles: [],
   };
+  const { kinds, lowLimit } = config.bonus;
+  const bonusKindsInHelp = {
+    ...kinds,
+    time: { ...kinds.time, weight: lowLimit.timeWeight },
+  };
   let stats = createStats(timer.startLimitMs);
   let insets = NO_INSETS;
   let targetRadius = 0;
@@ -193,15 +198,17 @@ export function createGame(options: GameOptions = {}): Game {
     const alive = state.circles.filter(({ kind }) => kind !== 'target').length;
     if (alive >= bonus.maxAlive) return;
 
+    const help = state.limitMs < bonus.lowLimit.belowMs ? bonus.lowLimit : null;
     const chance =
-      bonus.chancePerHit *
+      (bonus.chancePerHit + (help?.extraChance ?? 0)) *
       (state.fever.active ? fever.bonusChanceMultiplier : 1);
-    if (hitsSinceBonus < bonus.pityHits && random() >= chance) return;
+    const pityHits = help?.pityHits ?? bonus.pityHits;
+    if (hitsSinceBonus < pityHits && random() >= chance) return;
 
     const canHoldShield = state.shields < shield.max;
     const kind = pickBonusKind(
       random,
-      bonus.kinds,
+      help ? bonusKindsInHelp : bonus.kinds,
       state.stageIndex,
       canHoldShield
     );
@@ -412,7 +419,9 @@ export function createGame(options: GameOptions = {}): Game {
     const decays = !frozen && !(fever.active && config.fever.pausesDecay);
 
     if (decays) {
-      const decayMs = (timer.decayMsPerSecond * dtMs) / 1000;
+      const decayPerSecond =
+        timer.decayMsPerSecond + timer.extraDecayPerStage * state.stageIndex;
+      const decayMs = (decayPerSecond * dtMs) / 1000;
       state.limitMs = Math.max(state.limitMs - decayMs, timer.minLimitMs);
     }
     if (frozen) {

@@ -155,7 +155,11 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     gameOverTimer = setTimeout(() => ui.showGameOver(data), GAME_OVER_DELAY_MS);
   }
 
-  /** Unlocks at once what the run earned so far, so the player sees it in the run. */
+  /**
+   * Saves at once what the run earned so far, so that a closed page does not
+   * lose it. The player sees it on the result screen: during the run it would
+   * cover the playfield of a phone.
+   */
   function checkAchievements(): void {
     const earned = findNewAchievements(save, game.summary());
     if (earned.length === 0) return;
@@ -164,11 +168,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       earned.map(achievement => achievement.id)
     );
     store.save(save);
-    for (const achievement of earned) {
-      runAchievements.push(achievement);
-      // The toast also plays the sound.
-      ui.toastAchievement(achievement);
-    }
+    runAchievements.push(...earned);
   }
 
   // ---- Events -------------------------------------------------------------

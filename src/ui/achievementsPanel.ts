@@ -94,7 +94,7 @@ function lifetimeStats(lifetime: LifetimeStats): Stat[] {
     ['Time played', formatDuration(lifetime.totalPlayMs)],
     ['Best streak', formatNumber(lifetime.bestStreak)],
     ['Top multiplier', `x${Math.max(lifetime.bestMultiplier, 1)}`],
-    ['Furthest stage', getStage(lifetime.bestStageIndex).name],
+    ['Furthest level', getStage(lifetime.bestStageIndex).name],
     ['Perfect hits', formatNumber(lifetime.perfects)],
     ['Last-moment hits', formatNumber(lifetime.clutches)],
     ['Bonus circles', formatNumber(bonuses)],

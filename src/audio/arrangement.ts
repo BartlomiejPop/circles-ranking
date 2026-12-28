@@ -30,7 +30,7 @@ type LayerPlan = Plan<string>;
 const KICK: LayerPlan = [
   [0, 'x...x...x...x...'],
   [9, 'x...x...x...x.o.'],
-  [11, 'x...x..ox...x.o.'],
+  [10, 'x...x..ox...x.o.'],
 ];
 
 const OPEN_HAT: LayerPlan = [[0, '..x...x...x...x.']];
@@ -43,7 +43,7 @@ const CLAP: LayerPlan = [
 const HAT: LayerPlan = [
   [2, '.o.o.o.o.o.o.o.o'],
   [7, 'xo.oxo.oxo.oxo.o'],
-  [11, 'xoooxoooxoooxooo'],
+  [10, 'xoooxoooxoooxooo'],
 ];
 
 const BASS: LayerPlan = [

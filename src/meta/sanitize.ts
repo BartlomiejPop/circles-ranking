@@ -1,5 +1,5 @@
 /** Turns unknown data from storage into valid save data, field by field. */
-import { LAST_STAGE_INDEX } from '../core/stages';
+import { stageIndexForScore } from '../core/stages';
 import { ACHIEVEMENTS } from './achievementList';
 import { defaultLifetime, defaultSave, defaultSettings } from './defaults';
 import type { LifetimeStats, SaveData, Settings } from './types';
@@ -39,7 +39,7 @@ function settingsFrom(value: unknown): Settings {
   };
 }
 
-function lifetimeFrom(value: unknown): LifetimeStats {
+function lifetimeFrom(value: unknown, bestScore: number): LifetimeStats {
   const raw = fields(value);
   const bonus = fields(raw.bonusHits);
   const base = defaultLifetime();
@@ -50,9 +50,10 @@ function lifetimeFrom(value: unknown): LifetimeStats {
     totalPlayMs: count(raw.totalPlayMs, base.totalPlayMs),
     bestStreak: count(raw.bestStreak, base.bestStreak),
     bestMultiplier: count(raw.bestMultiplier, base.bestMultiplier),
+    // An older version had other stages, so the best score has the last word.
     bestStageIndex: Math.min(
       Math.trunc(count(raw.bestStageIndex, base.bestStageIndex)),
-      LAST_STAGE_INDEX
+      stageIndexForScore(bestScore)
     ),
     perfects: count(raw.perfects, base.perfects),
     clutches: count(raw.clutches, base.clutches),
@@ -84,11 +85,12 @@ export function sanitizeSave(value: unknown): SaveData {
   const raw = fields(value);
   const base = defaultSave();
   if (raw.version !== base.version) return base;
+  const bestScore = count(raw.bestScore, base.bestScore);
   return {
     version: base.version,
-    bestScore: count(raw.bestScore, base.bestScore),
+    bestScore,
     totalXp: count(raw.totalXp, base.totalXp),
-    lifetime: lifetimeFrom(raw.lifetime),
+    lifetime: lifetimeFrom(raw.lifetime, bestScore),
     achievements: achievementsFrom(raw.achievements),
     settings: settingsFrom(raw.settings),
   };

@@ -1,3 +1,4 @@
+import { BACK_REACH } from './animals/types';
 import type { CircleState, GameState } from '../core/types';
 import { getStage, type StagePalette } from '../core/stages';
 import {
@@ -18,7 +19,7 @@ import { ORB_MARGIN, stamp, type SpriteStore } from './sprites';
 type Ctx = CanvasRenderingContext2D;
 
 const POP_IN_MS = 140;
-const HUE_STEP = 6;
+const HUE_STEP = 8;
 const TOP = -Math.PI / 2;
 const TRACK_COLOR = withAlpha(INK, 0.68);
 const OUTLINE_COLOR = withAlpha(INK, 0.92);
@@ -30,7 +31,6 @@ export const LOW_TIME = 0.3;
 
 /** The number of the stage (from 1) at which the target gets each extra. */
 const EXTRAS = {
-  innerRing: 2,
   orbit: 4,
   dashedRing: 6,
   comets: 8,
@@ -64,7 +64,7 @@ export function popIn(ageMs: number): number {
 export function targetHue(id: number, palette: StagePalette): number {
   const spread = (id * 0.618034) % 1;
   const hue = palette.hueFrom + spread * (palette.hueTo - palette.hueFrom);
-  // Steps, so that the sprites can be used again.
+  // Few steps: a new head is slow to paint, so the sprites must be used again.
   return (Math.round(hue / HUE_STEP) * HUE_STEP) % 360;
 }
 
@@ -100,8 +100,8 @@ export function drawTarget(
 
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
-  stamp(ctx, sprites.orb(hue, r), 0, 0, r * ORB_MARGIN);
-  drawOrbExtras(ctx, sprites, r, stageNumber, turn);
+  stamp(ctx, sprites.animalBack(index, hue, r), 0, 0, r * BACK_REACH);
+  stamp(ctx, sprites.animalHead(index, hue, r), 0, 0, r * ORB_MARGIN);
   if (state.shields > 0) drawBubble(ctx, r, view.clock);
   drawSatellites(ctx, sprites, r, state, palette, turn);
   // Last, so that nothing covers it: this is the clock of the game.
@@ -259,32 +259,6 @@ function drawOrbit(
         size * (0.45 + 0.55 * fade)
       );
     }
-  }
-}
-
-function drawOrbExtras(
-  ctx: Ctx,
-  sprites: SpriteStore,
-  r: number,
-  stageNumber: number,
-  turn: number
-): void {
-  if (stageNumber >= EXTRAS.rainbow) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.34;
-    ctx.rotate(-turn * 1.3);
-    stamp(ctx, sprites.rainbow(), 0, 0, r * 0.94);
-    ctx.restore();
-  }
-  if (stageNumber >= EXTRAS.innerRing) {
-    ctx.globalAlpha = 0.6;
-    ctx.strokeStyle = WHITE;
-    ctx.lineWidth = Math.max(1.5, r * 0.045);
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.56, 0, TAU);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
   }
 }
 

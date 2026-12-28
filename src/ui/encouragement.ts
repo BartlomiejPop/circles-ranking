@@ -25,7 +25,7 @@ export function encouragement(data: GameOverData): string {
     const missing = next.minScore - score;
     // Later stages are longer, so "near" is a part of the stage.
     if (missing > 0 && missing <= (next.minScore - stage.minScore) * 0.15) {
-      return `The ${next.name} stage was very near. You can reach it.`;
+      return `The ${next.name} level was very near. You can reach it.`;
     }
   }
   if (accuracy < 0.8) return 'Aim first, then press. Clean hits build streaks.';

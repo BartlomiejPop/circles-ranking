@@ -1,4 +1,7 @@
-/** The achievements as data, in display order: easy to hard. */
+/**
+ * The achievements as data, in display order: easy to hard. The ids are in the
+ * saves of the players, so they stay the same when a target changes.
+ */
 import { getStage } from '../core/stages';
 import type { RunSummary } from '../core/types';
 import type { LifetimeStats } from './types';
@@ -63,7 +66,7 @@ const streak = (circles: number): Goal =>
 /** `stage` is the number that the player sees: the index plus 1. */
 const reachStage = (stage: number): Goal =>
   goal(
-    `Reach stage ${stage} (${getStage(stage - 1).name}) in one run.`,
+    `Reach level ${stage} (${getStage(stage - 1).name}) in one run.`,
     stage,
     s => s.lifetime.bestStageIndex + 1
   );
@@ -90,7 +93,7 @@ const playRuns = (runs: number): Goal =>
   goal(`Play ${runs} runs.`, runs, s => s.lifetime.runs);
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
-  achievement('score-50', 'First Fifty', '★', 10, score(50)),
+  achievement('score-50', 'First Steps', '★', 10, score(200)),
   achievement(
     'first-gold',
     'Golden Touch',
@@ -113,7 +116,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     20,
     goal('Hit a freeze circle.', 1, s => s.lifetime.bonusHits.freeze)
   ),
-  achievement('score-150', 'Warming Up', '★', 25, score(150)),
+  achievement('score-150', 'Warming Up', '★', 25, score(600)),
   achievement('perfect-chain-5', 'Clean Five', '♦', 25, perfectChain(5)),
   achievement(
     'shield-save',
@@ -146,9 +149,9 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
       run => run.clutches
     )
   ),
-  achievement('stage-6', 'Into the Storm', '▲', 50, reachStage(6)),
+  achievement('stage-6', 'Fox Trail', '▲', 50, reachStage(3)),
   achievement('streak-60', 'Unstoppable', '●', 60, streak(60)),
-  achievement('score-400', 'Big Score', '★', 60, score(400)),
+  achievement('score-400', 'Big Score', '★', 60, score(1500)),
   achievement(
     'gold-25',
     'Treasure Chest',
@@ -192,15 +195,15 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     'Point Collector',
     '∞',
     100,
-    goal('Score 5000 points in total.', 5000, s => s.lifetime.totalScore)
+    goal('Score 20000 points in total.', 20000, s => s.lifetime.totalScore)
   ),
   achievement('perfect-chain-10', 'Perfect Ten', '♦', 100, perfectChain(10)),
   achievement('streak-100', 'Hundred Club', '●', 120, streak(100)),
-  achievement('stage-9', 'Warp Speed', '▲', 130, reachStage(9)),
+  achievement('stage-9', 'Eye of the Tiger', '▲', 130, reachStage(6)),
   achievement('run-90s', 'Marathon', '■', 130, surviveSeconds(90)),
   achievement('limit-400', 'Lightning Reflexes', '↯', 150, hitUnderLimit(400)),
   achievement('runs-50', 'Dedicated', '∞', 150, playRuns(50)),
-  achievement('stage-12', 'To Infinity', '♛', 250, reachStage(12)),
+  achievement('stage-12', 'Dragon Rider', '♛', 250, reachStage(11)),
 ];
 
 export const ACHIEVEMENTS_BY_ID: ReadonlyMap<string, AchievementDef> = new Map(

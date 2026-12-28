@@ -1,5 +1,8 @@
 /** The sound effects of the game events and of the menus. */
+import { LAST_STAGE_INDEX } from '../core/stages';
 import type { BonusKind, GameEvent } from '../core/types';
+import { animalCallOf } from './animalCalls';
+import { clickOf } from './clicks';
 import { bell, brass, chime, mallet, slide, whoosh } from './instruments';
 import { melodyDegree, melodyRoot, midiToFreq, pentatonic } from './scales';
 import type { UiSound } from './types';
@@ -10,6 +13,8 @@ type HitEvent = Extract<GameEvent, { type: 'circleHit' }>;
 /** Where the effects get their key, so that they always fit the music. */
 export interface KeySource {
   readonly melodyRoot: number;
+  /** The stage of the player. It decides the sound of a hit. */
+  readonly stageIndex: number;
 }
 
 /** A note that starts in the past loses its attack and clicks. */
@@ -21,6 +26,9 @@ const JINGLE_GAP = 0.3;
 /** One hit can start several jingles. They wait for each other a little. */
 const JINGLE_STAGGER = 0.18;
 const MAX_JINGLE_WAIT = 0.5;
+
+/** The call waits until the first chord of the fanfare is past its start. */
+const CALL_DELAY = 0.22;
 
 const URGENT_TICK_SLOW = 0.12;
 const URGENT_TICK_FAST = 0.05;
@@ -206,7 +214,7 @@ export class Sfx {
     this.once('target', at => {
       const degree = melodyDegree(event.streak);
       const peak = event.grade === 'good' ? 0.3 : 0.35;
-      mallet(this.pool, at, this.note(degree), peak, 'key');
+      clickOf(this.key.stageIndex)(this.pool, at, this.note(degree), peak);
 
       if (event.grade === 'perfect') {
         this.sparkle(at + 0.035, degree + 5, 0.075);
@@ -270,10 +278,24 @@ export class Sfx {
     const play = (at: number, degree: number, hold: number, release: number) =>
       brass(this.pool, at, this.note(degree, root), 0.065, hold, release);
     this.jingle('stageUp', at => {
+      // A full pool drops the last voices, so the most important ones go first.
+      const last = stageIndex === LAST_STAGE_INDEX;
+      const top = at + (last ? 0.55 : 0.14);
+      if (last) for (const degree of [0, 3, 5, 7]) play(top, degree, 0.6, 1.5);
+      else for (const degree of [0, 2, 3, 5]) play(top, degree, 0.2, 0.7);
+
+      const call = animalCallOf(stageIndex);
+      call?.(this.pool, at + CALL_DELAY, this.note(0, root));
+
       play(at, 0, 0.04, 0.08);
       play(at, 3, 0.04, 0.08);
-      for (const degree of [0, 2, 3, 5]) play(at + 0.14, degree, 0.2, 0.7);
-      bell(this.pool, at + 0.14, this.note(10, root), 0.07);
+      if (last) {
+        // One more step on the way up, and a deep drop under the top chord.
+        play(at + 0.14, 2, 0.24, 0.2);
+        play(at + 0.14, 5, 0.24, 0.2);
+        slide(this.pool, top, 190, 65, 0.9, 0.2);
+      }
+      bell(this.pool, top, this.note(10, root), last ? 0.08 : 0.07);
     });
   }
 

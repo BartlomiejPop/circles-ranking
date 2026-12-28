@@ -1,5 +1,5 @@
 import { BONUS_COLORS } from '../core/config';
-import { getStage, type StagePalette } from '../core/stages';
+import { getStage, LAST_STAGE_INDEX, type StagePalette } from '../core/stages';
 import type {
   BonusKind,
   CircleState,
@@ -35,6 +35,7 @@ interface Task {
 const UP = -Math.PI / 2;
 const GOLD_MIX = [GOLD, '#fff3b0', FIRE] as const;
 const BEST_RAIN_MS = 2000;
+const FINALE_RAIN_MS = 4000;
 /** Late in a run the milestones come fast. Then each gives one firework only. */
 const FIREWORK_REST_MS = 1500;
 const CHAIN_TEXT_EVERY = 5;
@@ -301,7 +302,7 @@ export class Effects {
 
   private addPoints(hit: Hit, color: string): void {
     if (hit.points <= 0) return;
-    const size = 24 + 26 * Math.min(1, Math.sqrt(hit.points / 40));
+    const size = 24 + 26 * Math.min(1, Math.sqrt(hit.points / 120));
     this.texts.add({
       text: `+${hit.points}`,
       x: hit.circle.x,
@@ -529,11 +530,13 @@ export class Effects {
   }
 
   private onStageUp(palette: StagePalette): void {
-    const x = this.width / 2;
-    const y = this.height / 2;
-    const reach = Math.hypot(x, y) * 1.1;
-    this.overlays.flash(palette.accent, 0.24);
-    this.shake.add(9);
+    // From the last hit: the new level comes out of the circle.
+    const x = this.hitX;
+    const y = this.hitY;
+    const reach = Math.hypot(this.width, this.height);
+    this.overlays.flash(palette.accent, 0.12);
+    this.shake.add(6);
+    if (this.stageIndex >= LAST_STAGE_INDEX) this.bestRainMs = FINALE_RAIN_MS;
     this.waves.add({
       x,
       y,

@@ -12,7 +12,6 @@ import type { Modal } from './modal';
 import { REDUCED_CLASS } from './motion';
 import { createPause } from './pause';
 import { createSettingsPanel } from './settingsPanel';
-import { createToasts } from './toasts';
 import type { CreateUi, UiScreen } from './types';
 import './ui.css';
 import './hud.css';
@@ -61,7 +60,6 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
   };
 
   const banners = createBanners();
-  const toasts = createToasts();
   const hud = createHud(banners.element, {
     onPause: pause,
     onToggleMute: toggleMute,
@@ -229,8 +227,7 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     pauseScreen,
     gameOver.element,
     achievementsPanel.modal.element,
-    settingsPanel.modal.element,
-    toasts.element
+    settingsPanel.modal.element
   );
   applySettings();
   window.addEventListener('keydown', onKeyDown);
@@ -257,8 +254,6 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     },
     showGameOver(data) {
       runIsLive = false;
-      // The screen lists the new achievements itself.
-      toasts.clear();
       setScreen('over');
       gameOver.show(data);
     },
@@ -266,16 +261,11 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
       if (screen === 'game') hud.update(state);
     },
     handleEvent,
-    toastAchievement(achievement) {
-      handlers.onUiSound('achievement');
-      toasts.push(achievement);
-    },
     getPlayfieldInsets: hud.insets,
     destroy() {
       window.removeEventListener('keydown', onKeyDown);
       motionQuery?.removeEventListener('change', applySettings);
       banners.clear();
-      toasts.destroy();
       gameOver.hide();
       root.replaceChildren();
       root.classList.remove('c-ui', REDUCED_CLASS);

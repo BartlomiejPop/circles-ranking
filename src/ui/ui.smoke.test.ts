@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getStage } from '../core/stages';
+import { formatNumber } from './format';
 import type {
   CircleState,
   GameEvent,
@@ -220,7 +221,13 @@ afterEach(() => {
 describe('menu', () => {
   it('shows the progress of the player', () => {
     expect(ui.screen).toBe('menu');
-    for (const part of ['120', 'Rank 2', '40 / 100 XP', '1 / 2', 'Neon']) {
+    for (const part of [
+      '120',
+      'Rank 2',
+      '40 / 100 XP',
+      '1 / 2',
+      'Bamboo Panda',
+    ]) {
       expect(text('.c-menu')).toContain(part);
     }
   });
@@ -255,7 +262,7 @@ describe('game', () => {
   it('takes states of every phase', () => {
     const phases: GamePhase[] = ['idle', 'ready', 'playing', 'paused', 'over'];
     for (const phase of phases) ui.update(state({ phase }), 16);
-    expect(text('.c-stage')).toContain('Stage 2');
+    expect(text('.c-stage')).toContain('Level 2');
     expect(text('.c-stage')).toContain(`${getStage(2).minScore - 30} to go`);
     expect(text('.c-limit')).toBe('0.87 s');
     expect(text('.c-score')).toContain('BEST 120');
@@ -264,7 +271,7 @@ describe('game', () => {
   it('shows the special states', () => {
     ui.update(
       state({
-        stageIndex: 11,
+        stageIndex: 10,
         stageProgress: 1,
         multiplier: 5,
         beatBest: true,
@@ -277,7 +284,7 @@ describe('game', () => {
     expect(text('.c-score')).toContain('NEW BEST');
     expect(text('.c-fever')).toContain('5.2 s');
     expect(text('.c-limit')).toBe('2.4 s');
-    expect(text('.c-stage')).toContain('Last stage');
+    expect(text('.c-stage')).toContain('Last level');
     expect(root.querySelector('.c-shield.is-held')).not.toBeNull();
   });
 
@@ -302,7 +309,7 @@ describe('game', () => {
   it('shows banners one after another', () => {
     ui.handleEvent({ type: 'stageUp', stageIndex: 3, stage: getStage(3) });
     ui.handleEvent({ type: 'feverStarted', durationMs: 6000 });
-    expect(text('.c-banners')).toBe('STAGE 4Neon');
+    expect(text('.c-banners')).toBe('LEVEL 4Bamboo Panda');
     vi.advanceTimersByTime(800);
     expect(text('.c-banners')).toBe('FEVER!Double points');
     vi.advanceTimersByTime(1200);
@@ -406,8 +413,8 @@ describe('game over', () => {
     for (const part of [
       '112',
       'You were only 8 points away.',
-      'Stage 4: Neon',
-      `${getStage(4).minScore - summary.score} points more for Blaze.`,
+      'Level 4: Bamboo Panda',
+      `${formatNumber(getStage(4).minScore - summary.score)} points more for Moon Wolf.`,
       '+162 XP',
       'RANK UP!',
       'Rank 4',
@@ -425,35 +432,18 @@ describe('game over', () => {
     expect(sounds.filter(sound => sound === 'rankUp')).toHaveLength(1);
   });
 
-  it('shows at most four new achievements', () => {
+  it('shows all new achievements, because no other place does', () => {
     const newAchievements = ['1', '2', '3', '4', '5', '6', '7', '8'].map(id =>
       achievement(id, true)
     );
     ui.showGameOver({ ...overData, newAchievements });
-    expect(root.querySelectorAll('.c-over__achievement')).toHaveLength(4);
-    expect(text('.c-over')).toContain('+4 more');
-
-    ui.showGameOver(overData);
-    expect(root.querySelector('.c-over__more')).toBeNull();
+    expect(root.querySelectorAll('.c-over__achievement')).toHaveLength(8);
   });
 
   it('celebrates a new best score', () => {
     ui.showGameOver({ ...overData, isNewBest: true, previousBest: 100 });
     expect(text('.c-over')).toContain('NEW BEST!');
     expect(text('.c-over')).toContain('by 12 points');
-  });
-});
-
-describe('toasts', () => {
-  it('shows at most three at a time and removes them', () => {
-    for (const id of ['1', '2', '3', '4']) {
-      ui.toastAchievement(achievement(id, true));
-    }
-    expect(root.querySelectorAll('.c-toast')).toHaveLength(3);
-    vi.advanceTimersByTime(3800);
-    expect(text('.c-toasts')).toBe('★Achievement unlockedTitle 4');
-    vi.advanceTimersByTime(4000);
-    expect(root.querySelectorAll('.c-toast')).toHaveLength(0);
   });
 });
 

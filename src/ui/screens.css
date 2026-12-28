@@ -396,12 +396,6 @@
 }
 
 /* The last line has no icon, so it starts below the titles. */
-.c-over__more {
-  padding-left: calc(var(--u) * 54);
-  color: var(--ink-soft);
-  font-weight: 600;
-}
-
 .c-over__achievement {
   display: flex;
   align-items: center;

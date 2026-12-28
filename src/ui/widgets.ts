@@ -26,7 +26,7 @@ export function createRankCard(): RankCard {
     element: el(
       'div',
       'c-rank',
-      el('div', 'c-rank__badge', el('span', 'c-rank__label', 'Level'), level),
+      el('div', 'c-rank__badge', el('span', 'c-rank__label', 'Rank'), level),
       el('div', 'c-rank__body', title, bar.element, xp)
     ),
     setLevel,
