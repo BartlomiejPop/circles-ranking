@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/config';
+import { totalMultiplier } from '../core/scoring';
 import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import type { GameState, Insets } from '../core/types';
 import { button, createBar, el, onChange, pressWord } from './dom';
@@ -58,26 +59,10 @@ export function createHud(banners: HTMLElement, options: HudOptions): Hud {
     stageBar.element
   );
 
-  // Multiplier and streak
+  // Multiplier
   const badge = el('span', 'c-combo__badge');
-  const streak = el('span', 'c-combo__streak');
   const comboBar = createBar('c-combo__bar');
-  const combo = el(
-    'div',
-    'c-combo',
-    badge,
-    el(
-      'span',
-      'c-combo__body',
-      el(
-        'span',
-        'c-combo__label',
-        el('span', 'c-combo__word', 'Streak '),
-        streak
-      ),
-      comboBar.element
-    )
-  );
+  const combo = el('div', 'c-combo', badge, comboBar.element);
 
   // Fever
   const feverText = el('span', 'c-fever__time');
@@ -154,13 +139,12 @@ export function createHud(banners: HTMLElement, options: HudOptions): Hud {
   const setStageLeft = onChange<string>(text => {
     stageLeft.textContent = text;
   });
+  const setLevel = onChange<number>(value => {
+    combo.dataset.level = String(value);
+  });
   const setMultiplier = onChange<number>((value, previous) => {
     badge.textContent = `x${value}`;
-    combo.dataset.level = String(value);
     if (previous !== undefined && value > previous) pop(badge, 1.15, 320);
-  });
-  const setStreak = onChange<number>(value => {
-    streak.textContent = String(value);
   });
   const setFeverActive = onChange<boolean>(active => {
     fever.classList.toggle('is-active', active);
@@ -204,9 +188,9 @@ export function createHud(banners: HTMLElement, options: HudOptions): Hud {
           : `${getStage(state.stageIndex + 1).minScore - state.score} to go`
       );
 
-      setMultiplier(state.multiplier);
+      setLevel(state.multiplier);
+      setMultiplier(totalMultiplier(state));
       comboBar.set(state.multiplierProgress);
-      setStreak(state.streak);
 
       const { active, charge, remainingMs } = state.fever;
       setFeverActive(active);

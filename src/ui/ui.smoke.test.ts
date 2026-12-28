@@ -289,6 +289,7 @@ describe('game', () => {
     );
     expect(text('.c-score')).toContain('NEW BEST');
     expect(text('.c-fever')).toContain('5.2 s');
+    expect(text('.c-combo')).toBe('x10');
     expect(text('.c-limit')).toBe('2.4 s');
     expect(text('.c-stage')).toContain('Last level');
     expect(root.querySelector('.c-shield.is-held')).not.toBeNull();

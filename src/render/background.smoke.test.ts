@@ -258,20 +258,32 @@ describe('background', () => {
     run(10);
   });
 
-  it('shows the multiplier, the streak and the fever time', () => {
+  it('shows the multiplier with the fever, and no streak', () => {
     const { fake, state, run } = setUp(390, 844);
     state.phase = 'playing';
     run(5);
     expect(fake.texts).toContain('x1');
-    expect(fake.texts.join()).not.toMatch(/STREAK|FEVER/);
-    state.multiplier = 3;
-    state.streak = 27;
+    expect(fake.texts.join()).not.toContain('FEVER');
+    state.multiplier = 4;
+    state.streak = 47;
+    run(5);
+    expect(fake.texts).toContain('x4');
     state.fever = { charge: 1, active: true, remainingMs: 3800 };
     fake.texts.length = 0;
     run(5);
-    expect(fake.texts).toEqual(
-      expect.arrayContaining(['x3', 'STREAK 27', 'FEVER 3.8'])
-    );
+    expect(fake.texts).toEqual(expect.arrayContaining(['x8', 'FEVER 3.8']));
+    expect(fake.texts).not.toContain('x4');
+    expect(fake.texts.join()).not.toMatch(/STREAK|47/);
+  });
+
+  it('draws no frame before the fever charges', () => {
+    const { fake, state, run } = setUp(390, 844);
+    state.phase = 'playing';
+    run(20);
+    expect(fake.calls.get('arcTo') ?? 0).toBe(0);
+    state.fever = { charge: 0.3, active: false, remainingMs: 0 };
+    run(20);
+    expect(fake.calls.get('arcTo') ?? 0).toBeGreaterThan(0);
   });
 
   it('shows the time limit in a run only', () => {
@@ -281,10 +293,10 @@ describe('background', () => {
     state.phase = 'playing';
     state.limitMs = 873.4;
     run(20);
-    expect(fake.texts).toContain('0.87 s');
+    expect(fake.texts).toContain('0.87');
     state.freezeMs = 2100;
     run(1);
-    expect(fake.texts).toContain('FREEZE 2.1');
+    expect(fake.texts).toEqual(expect.arrayContaining(['2.1', 'FREEZE']));
     state.phase = 'over';
     run(60);
     fake.texts.length = 0;

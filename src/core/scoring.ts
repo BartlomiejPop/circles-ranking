@@ -1,5 +1,5 @@
-import type { GameConfig } from './config';
-import type { HitGrade } from './types';
+import { CONFIG, type GameConfig } from './config';
+import type { GameState, HitGrade } from './types';
 
 /** `usedFraction` is the part of the time limit that the player used. */
 export function gradeForFraction(
@@ -28,6 +28,14 @@ export function multiplierProgressForStreak(
   const from = thresholds[multiplier - 1] ?? 0;
   const to = thresholds[multiplier];
   return to === undefined ? 1 : (streak - from) / (to - from);
+}
+
+/** What the points of a hit are multiplied by now, with the fever. */
+export function totalMultiplier({
+  multiplier,
+  fever,
+}: Pick<GameState, 'multiplier' | 'fever'>): number {
+  return multiplier * (fever.active ? CONFIG.scoring.feverMultiplier : 1);
 }
 
 /** The highest multiple of `every` that the score passed, or `null` for none. */

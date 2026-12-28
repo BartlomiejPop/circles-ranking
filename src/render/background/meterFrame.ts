@@ -63,6 +63,8 @@ export class MeterFrame {
   }
 
   private drawMeter(ctx: Ctx): void {
+    // A round cap would show a dot at zero.
+    if (this.level < 0.01) return;
     const { band, corner } = this;
     const length =
       this.right -
@@ -71,12 +73,6 @@ export class MeterFrame {
       (Math.PI - 4) * corner;
     this.traceHalves(ctx);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = band;
-    setAlpha(ctx, 0.5 * this.visibility);
-    ctx.stroke();
-    // A round cap would show a dot at zero.
-    if (this.level < 0.01) return;
     ctx.setLineDash([length * this.level, length * 2]);
     ctx.strokeStyle = this.fever ? GOLD : CHARGE_COLOR;
     setAlpha(ctx, (this.fever ? 0.14 : 0.08) * this.visibility);

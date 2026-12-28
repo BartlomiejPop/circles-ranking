@@ -65,15 +65,6 @@
   color: #ebdfff;
 }
 
-.c-banner[data-tone='quiet'] {
-  --tone: rgb(0 0 0 / 0.6);
-  color: #ffc9cb;
-}
-
-.c-banner[data-tone='quiet'] .c-banner__title {
-  font: 700 clamp(18px, 5vw, var(--u) * 28) / 1.2 var(--font-body);
-}
-
 /* On a phone a banner is one small line, so that it does not cover a circle. */
 @media (width <= 600px) {
   .c-banner {
@@ -84,10 +75,6 @@
   }
 
   .c-banner__title,
-  .c-banner[data-tone='quiet'] .c-banner__title {
-    font-size: 15px;
-  }
-
   .c-banner__text {
     font-size: 14px;
   }

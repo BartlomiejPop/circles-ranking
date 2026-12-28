@@ -1,9 +1,8 @@
 import { CONFIG } from '../core/config';
 import type { GameEvent } from '../core/types';
 import { el } from './dom';
-import { plural } from './format';
 
-type Tone = 'accent' | 'gold' | 'fever' | 'ice' | 'shield' | 'quiet';
+type Tone = 'accent' | 'gold' | 'fever' | 'ice' | 'shield';
 
 export interface Banner {
   /** A waiting banner gives its place to a newer one with the same key. */
@@ -18,7 +17,6 @@ const HOLD_MS = 1000;
 const SHORT_HOLD_MS = 600;
 const EXIT_MS = 150;
 const MAX_WAITING = 3;
-const LOST_STREAK_MIN = 10;
 const FEVER_TEXT =
   CONFIG.scoring.feverMultiplier === 2
     ? 'Double points'
@@ -52,14 +50,6 @@ export function bannerFor(event: GameEvent): Banner | null {
       return { key: 'shield', title: 'SHIELD READY', tone: 'shield' };
     case 'shieldBroken':
       return { key: 'shield', title: 'SHIELD USED', tone: 'shield' };
-    case 'misclick':
-      if (event.lostStreak < LOST_STREAK_MIN) return null;
-      return {
-        key: 'streak',
-        title: 'Streak lost',
-        text: plural(event.lostStreak, 'hit'),
-        tone: 'quiet',
-      };
     default:
       return null;
   }

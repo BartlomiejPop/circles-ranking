@@ -451,7 +451,7 @@ describe('the app in a frame of a host', () => {
     const over = app.root.querySelector('.c-over');
     expect(over?.classList.contains('has-list')).toBe(true);
     expect(over?.querySelector('.c-over__brief')?.textContent).toMatch(
-      /^Level 1 · \+\d+ XP/
+      /^Level 1 · Best streak 5 · \+\d+ XP/
     );
     const ranking = [...(over?.querySelectorAll('button') ?? [])].find(
       ({ textContent }) => textContent === 'Ranking'

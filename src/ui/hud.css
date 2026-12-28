@@ -169,7 +169,7 @@
   gap: calc(var(--u) * 4);
 }
 
-/* Multiplier and streak. The badge has one size at every level: colour and
+/* Multiplier. The badge has one size at every level: colour and
    glow show the level, and the glow stays inside the gap. */
 
 .c-combo {
@@ -222,15 +222,13 @@
   animation: c-shine 1.1s linear infinite;
 }
 
-.c-combo__body {
-  display: grid;
+.c-combo__bar {
   flex: 1;
-  gap: calc(var(--u) * 3);
+  height: calc(var(--u) * 8);
   min-width: 0;
   max-width: calc(var(--u) * 120);
 }
 
-.c-combo__label,
 .c-fever__label {
   color: var(--ink-soft);
   font-size: calc(var(--u) * 12);
@@ -238,7 +236,6 @@
   white-space: nowrap;
 }
 
-.c-combo__streak,
 .c-fever__time {
   color: var(--ink);
   font-weight: 700;
@@ -374,8 +371,7 @@
 
 /* Small phones: the bars and numbers stay, the extra words go. */
 @media (max-width: 359px) {
-  .c-stage__left,
-  .c-combo__word {
+  .c-stage__left {
     display: none;
   }
 
@@ -461,7 +457,6 @@
     font-size: calc(var(--u) * 23);
   }
 
-  .c-combo__label,
   .c-fever__label {
     font-size: calc(var(--u) * 14);
     line-height: calc(var(--u) * 18);

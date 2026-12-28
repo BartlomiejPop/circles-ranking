@@ -115,6 +115,9 @@ class Background implements BackgroundLayer {
           this.numbers.bump();
         }
         return;
+      case 'feverStarted':
+        if (!this.frame.reducedMotion) this.numbers.bump();
+        return;
       case 'stageUp':
         if (!this.frame.reducedMotion) this.sweepAge = 0;
         return;

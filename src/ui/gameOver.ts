@@ -285,6 +285,7 @@ function createScore(data: GameOverData, ranking: HTMLElement) {
   const news = data.newAchievements.length;
   const brief = [
     `Level ${stage.index + 1}`,
+    `Best streak ${formatNumber(summary.maxStreak)}`,
     `+${formatNumber(data.xpGained)} XP`,
   ];
   if (data.rankAfter.level > data.rankBefore.level) brief.push('Rank up!');
