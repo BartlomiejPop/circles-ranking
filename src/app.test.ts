@@ -346,10 +346,47 @@ describe('the app in a frame of a host', () => {
     );
     expect(isHidden('Return to Example')).toBe(false);
     expect(isHidden('Ranking')).toBe(true);
+    const note = app.root.querySelector<HTMLElement>('.c-hero__note');
+    expect(note?.hidden).toBe(true);
+    host.say({
+      ...{ circles: 1, type: 'host', name: 'Example', hasRanking: false },
+      note: 'Just a <b>game</b>.',
+    });
+    expect(note?.hidden).toBe(false);
+    expect(note?.textContent).toBe('Just a <b>game</b>.');
     host.say({ circles: 1, type: 'host', name: 'Example', hasRanking: true });
     expect(isHidden('Ranking')).toBe(false);
     press(app.root, 'Ranking');
     expect(host.last('openRanking')).toBeDefined();
+  });
+
+  it('leaves room on the result for a ranking that the page draws', () => {
+    const info = { circles: 1, type: 'host', name: 'Example' } as const;
+    host.say({ ...info, hasRanking: true, drawsRanking: true });
+    expect(host.last('rankingArea')).toBeUndefined();
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(5);
+    letTimeRunOut();
+    vi.advanceTimersByTime(2000);
+    expect(host.last('rankingArea')?.area).toMatchObject({ left: 0, top: 0 });
+    const over = app.root.querySelector('.c-over');
+    expect(over?.classList.contains('has-list')).toBe(true);
+    expect(over?.querySelector('.c-over__brief')?.textContent).toMatch(
+      /^Level 1 · \+\d+ XP/
+    );
+    const ranking = [...(over?.querySelectorAll('button') ?? [])].find(
+      ({ textContent }) => textContent === 'Ranking'
+    );
+    expect(ranking?.hidden).toBe(true);
+
+    // The page switched its ranking off.
+    host.say({ ...info, hasRanking: false, drawsRanking: true });
+    expect(host.last('rankingArea')?.area).toBeNull();
+    host.say({ ...info, hasRanking: true, drawsRanking: true });
+    vi.advanceTimersByTime(1000);
+    press(app.root, 'Menu');
+    expect(host.last('rankingArea')?.area).toBeNull();
   });
 
   it('sends the paused run before it asks to leave', () => {

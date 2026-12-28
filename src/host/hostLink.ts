@@ -11,6 +11,7 @@ import {
   type GameMessage,
   type HostInfo,
   type HostRun,
+  type RankingArea,
   type RunResult,
 } from './messages';
 
@@ -35,6 +36,8 @@ export interface HostLink {
   /** Asks the page to go back to its own screens. */
   leave(): void;
   openRanking(): void;
+  /** `null` when the result screen closes. */
+  showRankingArea(area: RankingArea | null): void;
   destroy(): void;
 }
 
@@ -83,7 +86,8 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     if (message.type === 'runResult') {
       giveResult(message.runId, message);
     } else if (message.type === 'host') {
-      onInfo({ name: message.name, hasRanking: message.hasRanking });
+      const { name, hasRanking, drawsRanking, note } = message;
+      onInfo({ name, hasRanking, drawsRanking, note });
       post({ circles: PROTOCOL, type: 'hostShown' });
     } else if (message.requestId === request?.id) {
       const { type } = message;
@@ -129,6 +133,8 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     },
     leave: () => post({ circles: PROTOCOL, type: 'leave' }),
     openRanking: () => post({ circles: PROTOCOL, type: 'openRanking' }),
+    showRankingArea: area =>
+      post({ circles: PROTOCOL, type: 'rankingArea', area }),
     destroy() {
       window.removeEventListener('message', onMessage);
       cancelRequest();
