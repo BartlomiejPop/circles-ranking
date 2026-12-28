@@ -1,6 +1,7 @@
 import type { UiSound } from '../audio/types';
 import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import type { RunSummary } from '../core/types';
+import type { Suspicion } from '../fairplay/runJudge';
 import { glyph } from './achievementsPanel';
 import { button, el, srText } from './dom';
 import { encouragement } from './encouragement';
@@ -25,7 +26,14 @@ import {
 const GUARD_MS = 600;
 const TICK_GAP_MS = 55;
 const RANK_MS = 1200;
-/** More would push the numbers off the screen. */
+
+const NOT_COUNTED: Record<Suspicion, string> = {
+  automation: 'A program controls this browser.',
+  speed: 'The hits were faster than a person can be.',
+  precision: 'The hits were too exact for a person.',
+  clock: 'The game ran much slower than real time.',
+  score: 'The score does not match the hits.',
+};
 
 interface GameOverOptions {
   onPlayAgain(): void;
@@ -119,15 +127,18 @@ export function createGameOver(options: GameOverOptions): GameOver {
 }
 
 function createScore(data: GameOverData) {
-  const { summary, isNewBest, bestScore, stage } = data;
+  const { summary, isNewBest, bestScore, stage, suspicion } = data;
   const value = el(
     'span',
     { class: 'c-over__score', attrs: { 'aria-hidden': 'true' } },
     '0'
   );
-  const verdict = isNewBest
-    ? el('p', 'c-over__new-best', icon('crown'), 'NEW BEST!')
-    : el('p', 'c-over__verdict', missedBy(summary.score, bestScore));
+  let verdict = el('p', 'c-over__verdict', missedBy(summary.score, bestScore));
+  if (suspicion) {
+    verdict = el('p', 'c-over__verdict', 'This run does not count.');
+  } else if (isNewBest) {
+    verdict = el('p', 'c-over__new-best', icon('crown'), 'NEW BEST!');
+  }
 
   const nextStage =
     stage.index >= LAST_STAGE_INDEX
@@ -148,7 +159,11 @@ function createScore(data: GameOverData) {
       createStageTrack(stage.index),
       el('span', 'c-over__next', nextStage)
     ),
-    el('p', 'c-over__cheer', encouragement(data))
+    el(
+      'p',
+      'c-over__cheer',
+      suspicion ? NOT_COUNTED[suspicion] : encouragement(data)
+    )
   );
 
   let shown = 0;

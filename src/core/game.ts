@@ -243,9 +243,14 @@ export function createGame(options: GameOptions = {}): Game {
 
   // --- Hits ---
 
-  /** `opening`: the hit that starts the clock. It has no time to judge. */
+  /**
+   * `opening`: the hit that starts the clock. It has no time to judge.
+   * After a pause it is worth nothing: a program could pause after each hit
+   * and take all the time that it needs.
+   */
   function judgeTarget(target: LiveCircle, opening: boolean): Verdict {
     const { limitMs, timeLeftMs } = state;
+    const resumed = opening && state.hits > 0;
     const referenceMs = Math.max(limitMs, config.grade.referenceFloorMs);
     const grade = opening
       ? 'good'
@@ -256,9 +261,10 @@ export function createGame(options: GameOptions = {}): Game {
       grade,
       clutch,
       reactionMs: opening ? 0 : target.ageMs,
-      basePoints:
-        scoring.targetBase[grade] + (clutch ? scoring.clutchBonus : 0),
-      charge: config.fever.chargePerGrade[grade],
+      basePoints: resumed
+        ? 0
+        : scoring.targetBase[grade] + (clutch ? scoring.clutchBonus : 0),
+      charge: resumed ? 0 : config.fever.chargePerGrade[grade],
     };
   }
 
@@ -363,7 +369,8 @@ export function createGame(options: GameOptions = {}): Game {
         : judgeBonus(kind, circle);
 
     removeCircle(circle);
-    setStreak(state.streak + 1);
+    const resumed = opening && state.hits > 0;
+    if (!resumed) setStreak(state.streak + 1);
     if (kind === 'target') recordTargetHit(verdict, opening);
     else stats.bonusHits[kind] += 1;
     const points =

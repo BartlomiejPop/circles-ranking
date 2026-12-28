@@ -17,6 +17,13 @@ import {
   listAchievements,
   unlockAchievements,
 } from './meta';
+import {
+  cancelFrame,
+  clockNow,
+  createFairRandom,
+  requestFrame,
+} from './fairplay/natives';
+import { createRunJudge } from './fairplay/runJudge';
 import type {
   AchievementView,
   RankInfo,
@@ -49,7 +56,9 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   const store = createSaveStore();
   let save = withBrowserDefaults(store.load());
 
-  const game = createGame();
+  const game = createGame({ random: createFairRandom() });
+  // Only the browser of a test or a bot sets this.
+  const judge = createRunJudge({ automated: navigator.webdriver === true });
   const background = createBackground(renderOptions(save.settings));
   const renderer = createRenderer(
     canvas,
@@ -87,7 +96,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     ui.showGame();
     layout();
     game.start({ bestScore: save.bestScore });
-    lastStepAt = performance.now();
+    lastStepAt = clockNow();
   }
 
   function pauseRun(): void {
@@ -103,7 +112,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     ui.showGame();
     layout();
     game.resume();
-    lastStepAt = performance.now();
+    lastStepAt = clockNow();
   }
 
   function quitToMenu(): void {
@@ -127,13 +136,21 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     const { phase } = game.state;
     if (phase === 'idle' || phase === 'over') return;
     const summary = game.summary();
-    if (summary.hits === 0) return;
+    if (summary.hits === 0 || judge.suspicion) return;
     save = applyRun(save, summary).save;
     store.save(save);
   }
 
   function finishRun(event: Extract<GameEvent, { type: 'gameOver' }>): void {
-    const result = applyRun(save, event.summary);
+    const { suspicion } = judge;
+    const result = suspicion
+      ? {
+          save,
+          isNewBest: false,
+          previousBest: save.bestScore,
+          newAchievements: [],
+        }
+      : applyRun(save, event.summary);
     save = result.save;
     store.save(save);
 
@@ -145,11 +162,12 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       bestScore: save.bestScore,
       xpGained: save.totalXp - xpAtRunStart,
       rankBefore: rankAtRunStart,
-      rankAfter: result.rankAfter,
+      rankAfter: getRank(save.totalXp),
       newAchievements: uniqueById([
         ...runAchievements,
         ...result.newAchievements,
       ]),
+      suspicion,
     };
     clearTimeout(gameOverTimer);
     gameOverTimer = setTimeout(() => ui.showGameOver(data), GAME_OVER_DELAY_MS);
@@ -161,6 +179,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
    * cover the playfield of a phone.
    */
   function checkAchievements(): void {
+    if (judge.suspicion) return;
     const earned = findNewAchievements(save, game.summary());
     if (earned.length === 0) return;
     save = unlockAchievements(
@@ -174,6 +193,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   // ---- Events -------------------------------------------------------------
 
   const stopListening = game.on(event => {
+    judge.handleEvent(event);
     guard(() => renderer.handleEvent(event));
     guard(() => audio.handleEvent(event));
     guard(() => ui.handleEvent(event));
@@ -219,7 +239,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   // ---- Clock --------------------------------------------------------------
 
-  let lastStepAt = performance.now();
+  let lastStepAt = clockNow();
   let lastFrameAt = lastStepAt;
   let frameId = 0;
 
@@ -228,13 +248,15 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     // A frame time can be earlier than the press before it. The clock must
     // not go back, or the next step counts that time again.
     if (now <= lastStepAt) return;
-    const dt = Math.min(now - lastStepAt, MAX_STEP_MS);
+    const realDt = now - lastStepAt;
+    const dt = Math.min(realDt, MAX_STEP_MS);
+    if (game.state.phase === 'playing') judge.addStep(realDt, dt);
     lastStepAt = now;
     game.update(dt);
   }
 
   function frame(now: number): void {
-    frameId = requestAnimationFrame(frame);
+    frameId = requestFrame(frame);
     const frameDt = Math.min(Math.max(now - lastFrameAt, 0), MAX_STEP_MS);
     lastFrameAt = now;
     stepGameTo(now);
@@ -247,13 +269,15 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   // ---- Input --------------------------------------------------------------
 
   function onPointerDown(event: PointerEvent): void {
+    // Code in the console makes events too, but it cannot make a real press.
+    if (!event.isTrusted) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     event.preventDefault();
     audio.unlock();
     const { phase } = game.state;
     if (phase !== 'ready' && phase !== 'playing') return;
     const rect = canvas.getBoundingClientRect();
-    stepGameTo(performance.now());
+    stepGameTo(clockNow());
     game.pointerDown(event.clientX - rect.left, event.clientY - rect.top);
   }
 
@@ -293,7 +317,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   layout();
   ui.showMenu(menuData());
   layout();
-  frameId = requestAnimationFrame(frame);
+  frameId = requestFrame(frame);
 
   if (import.meta.env.DEV) {
     // For tests by hand in the browser console.
@@ -302,7 +326,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   return {
     destroy() {
-      cancelAnimationFrame(frameId);
+      cancelFrame(frameId);
       clearTimeout(gameOverTimer);
       stopListening();
       canvas.removeEventListener('pointerdown', onPointerDown);

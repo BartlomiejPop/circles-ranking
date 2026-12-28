@@ -95,6 +95,7 @@ const overData: GameOverData = {
   rankBefore: rank(2, 40),
   rankAfter: rank(4, 2),
   newAchievements: [achievement('c', true)],
+  suspicion: null,
 };
 const circle: CircleState = {
   id: 1,
@@ -286,6 +287,12 @@ describe('game', () => {
     expect(text('.c-limit')).toBe('2.4 s');
     expect(text('.c-stage')).toContain('Last level');
     expect(root.querySelector('.c-shield.is-held')).not.toBeNull();
+  });
+
+  it('says why a run does not count', () => {
+    ui.showGameOver({ ...overData, suspicion: 'speed' });
+    expect(text('.c-over__verdict')).toBe('This run does not count.');
+    expect(text('.c-over__cheer')).toContain('faster than a person');
   });
 
   it('shows the right hint', () => {

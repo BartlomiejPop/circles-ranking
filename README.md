@@ -59,6 +59,24 @@ browser (`localStorage`). There is no account and no server. A run that you quit
 or restart from the pause menu counts too. New achievements show on the result
 screen, not during the run.
 
+### Fair play
+
+A run that looks like cheating goes on, but it does not count: no best score, no
+XP. The result screen says why. All checks run in the browser, and no data
+leaves it.
+
+- Presses that code makes in the console do nothing.
+- The game ignores later changes to the clock and the random numbers.
+- A changed save loses its progress and keeps its settings.
+- A run does not count when 30 hits in a row are too fast, too regular or too
+  exact for a person, when the clock ran too slowly, or when a program controls
+  the browser.
+- The first hit after a pause gives no points.
+
+This makes cheating harder, not impossible: the code runs on the computer of the
+player. A shared ranking needs a server that checks each run. The limits are in
+`src/fairplay/runJudge.ts`.
+
 ### Music
 
 The music is fast trance, made in code. It starts at 140 BPM and reaches 170 BPM
@@ -111,6 +129,7 @@ src/
   audio/         Sound effects and music, made in code (no audio files).
   ui/            The DOM on top of the canvas: menu, HUD, pause, results.
   meta/          Saved progress: best score, XP and rank, achievements.
+  fairplay/      Finds runs that a person did not play.
   sim/           Simulated players. A test that keeps the game balanced.
 ```
 

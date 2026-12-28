@@ -6,6 +6,7 @@
 import type { UiSound } from '../audio/types';
 import type { StageDef } from '../core/stages';
 import type { GameEvent, GameState, Insets, RunSummary } from '../core/types';
+import type { Suspicion } from '../fairplay/runJudge';
 import type {
   AchievementView,
   LifetimeStats,
@@ -37,6 +38,8 @@ export interface GameOverData {
   rankAfter: RankInfo;
   /** All achievements that the run unlocked. Only the result screen shows them. */
   newAchievements: AchievementView[];
+  /** Why the run does not count. `null` for a fair run. */
+  suspicion: Suspicion | null;
 }
 
 /** What the player asks for. `main.ts` gives these to the UI. */

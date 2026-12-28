@@ -1,5 +1,6 @@
 import { defaultSave } from './defaults';
 import { sanitizeSave } from './sanitize';
+import { checkSeal, sealed } from './seal';
 import type { SaveData, SaveStore, StorageLike } from './types';
 
 export const SAVE_KEY = 'circles.save.v1';
@@ -39,7 +40,7 @@ export function createSaveStore(
 ): SaveStore {
   const save = (data: SaveData): void => {
     try {
-      backend.setItem(SAVE_KEY, JSON.stringify(data));
+      backend.setItem(SAVE_KEY, sealed(data));
     } catch {
       // Full or blocked storage: the game goes on without it.
     }
@@ -49,9 +50,13 @@ export function createSaveStore(
     load() {
       try {
         const text = backend.getItem(SAVE_KEY);
-        return text === null
-          ? firstSave(backend.getItem(OLD_BEST_KEY))
-          : sanitizeSave(JSON.parse(text));
+        if (text === null) return firstSave(backend.getItem(OLD_BEST_KEY));
+        const value: unknown = JSON.parse(text);
+        const found = sanitizeSave(value);
+        // Somebody changed the save: the progress goes, the settings stay.
+        return checkSeal(value) === 'broken'
+          ? { ...defaultSave(), settings: found.settings }
+          : found;
       } catch {
         return defaultSave();
       }

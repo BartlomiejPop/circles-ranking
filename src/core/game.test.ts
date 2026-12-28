@@ -726,6 +726,22 @@ describe('pause, resume and abort', () => {
     expect(game.summary().bestPerfectChain).toBe(4);
   });
 
+  it('gives nothing for the first hit after a pause', () => {
+    const { game, events } = playRun();
+    for (let i = 0; i < 3; i += 1) hit(game);
+    const { score, streak } = game.state;
+    const { charge } = game.state.fever;
+    for (let i = 0; i < 20; i += 1) {
+      game.pause();
+      game.resume();
+      hit(game);
+    }
+    expect(game.state).toMatchObject({ score, streak, fever: { charge } });
+    expect(events.at(-2)).toMatchObject({ type: 'circleHit', points: 0 });
+    hit(game);
+    expect(game.state.score).toBeGreaterThan(score);
+  });
+
   it('does nothing in the other phases', () => {
     const { game, events } = createRun();
     game.pause();

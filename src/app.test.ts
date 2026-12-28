@@ -71,6 +71,17 @@ function hitTargets(game: Game, count: number): void {
   }
 }
 
+/** Presses with the small differences that a person has. */
+function playAsPerson(game: Game, hits: number): void {
+  for (let i = 0; i < hits; i += 1) {
+    const target = game.state.circles.find(circle => circle.kind === 'target');
+    if (!target) throw new Error('There is no target');
+    const offset = target.radius * 0.3;
+    game.pointerDown(target.x + offset, target.y - offset);
+    game.update(200 + ((i * 37) % 120));
+  }
+}
+
 function savedBestScore(): number {
   const raw = window.localStorage.getItem(SAVE_KEY);
   return raw ? (JSON.parse(raw) as { bestScore: number }).bestScore : 0;
@@ -96,6 +107,8 @@ describe('the app', () => {
         return fakeContext(this);
       } as unknown as HTMLCanvasElement['getContext']
     );
+    // The DOM of the tests says that a program controls it.
+    vi.spyOn(navigator, 'webdriver', 'get').mockReturnValue(false);
     app = startApp();
   });
 
@@ -130,10 +143,7 @@ describe('the app', () => {
   it('shows new achievements only on the result screen', () => {
     vi.useFakeTimers();
     pressKey(' ');
-    for (let i = 0; i < 60; i += 1) {
-      hitTargets(app.game, 1);
-      app.game.update(50);
-    }
+    playAsPerson(app.game, 60);
     // Unlocked and saved, but not on the screen.
     expect(window.localStorage.getItem(SAVE_KEY)).toContain('streak-25');
     expect(app.root.querySelector('.c-over__achievements')).toBeNull();
@@ -143,6 +153,34 @@ describe('the app', () => {
     const list = app.root.querySelector('.c-over__achievements');
     expect(list?.textContent).toContain('On a Roll');
     vi.useRealTimers();
+  });
+
+  it('does not count a run that a program played', () => {
+    vi.useFakeTimers();
+    pressKey(' ');
+    for (let i = 0; i < 60; i += 1) {
+      hitTargets(app.game, 1);
+      app.game.update(300);
+    }
+    app.game.update(5000);
+    vi.advanceTimersByTime(2000);
+    expect(app.root.querySelector('.c-over')?.textContent).toContain(
+      'This run does not count.'
+    );
+    expect(savedBestScore()).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('ignores a press that code made', () => {
+    pressKey(' ');
+    const [target] = app.game.state.circles;
+    document.querySelector('canvas')?.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        clientX: target?.x ?? 0,
+        clientY: target?.y ?? 0,
+      })
+    );
+    expect(app.game.state.phase).toBe('ready');
   });
 
   it('ends the run when the player deletes the progress in a pause', () => {
