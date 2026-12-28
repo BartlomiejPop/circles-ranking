@@ -55,15 +55,16 @@ more often while the time limit is below 800 ms, and less often above 1200 ms.
 ### Progress between runs
 
 The game keeps your best score, your XP and rank, and your achievements in the
-browser (`localStorage`). There is no account and no server. A run that you quit
-or restart from the pause menu counts too. New achievements show on the result
-screen, not during the run.
+browser (`localStorage`). There is no account and no server. (A host page can
+add a ranking: see [Messages with a host page](#messages-with-a-host-page).) A
+run that you quit or restart from the pause menu counts too. New achievements
+show on the result screen, not during the run.
 
 ### Fair play
 
 A run that looks like cheating goes on, but it does not count: no best score, no
-XP. The result screen says why. All checks run in the browser, and no data
-leaves it.
+XP. The result screen says why. All checks run in the browser. No data leaves
+it, except to a [host page](#messages-with-a-host-page).
 
 - Presses that code makes in the console do nothing.
 - The game ignores later changes to the clock and the random numbers.
@@ -106,9 +107,10 @@ npm run format     # Prettier
 
 npm run build:replay   # the replay for a server, in dist-replay/
 npm run test:browsers  # real runs in three browser engines
+npm run test:host      # the game in the frame of a host, in the same engines
 ```
 
-`test:browsers` needs the browsers of Playwright (`npx playwright install`).
+Both browser tests need the browsers of Playwright (`npx playwright install`).
 `FIREFOX=system` takes the installed Firefox.
 
 A push to `main` runs the tests, builds the game and puts `dist/` on the
@@ -136,6 +138,7 @@ src/
   ui/            The DOM on top of the canvas: menu, HUD, pause, results.
   meta/          Saved progress: best score, XP and rank, achievements.
   fairplay/      Finds runs that a person did not play.
+  host/          Messages with a page that shows the game in a frame.
   replay/        The input log of a run, and the replay for a server.
   sim/           Simulated players. A test that keeps the game balanced.
 ```
@@ -170,7 +173,8 @@ have to trust a score from a browser.
 - `replayRun(seed, log)` in `src/replay/replay.ts` gives the numbers of the run
   and the answer of the fair-play check. It refuses a log that breaks the rules.
   It has no DOM: `npm run build:replay` makes one file for Node.js.
-- The log stays in the memory of the page. The game sends it nowhere.
+- The log stays in the memory of the page. Only a host page can get it: see
+  below.
 
 A replay needs the same rules. After a change of a number in `config.ts` or of
 the start of a level, raise `RULES_VERSION` in `src/core/rules.ts` and add the
@@ -182,6 +186,45 @@ numbers. Store new ones with these commands:
 SAVE_RUNS=1 npx vitest run src/replay/knownRuns.test.ts
 npm run test:browsers -- --save
 ```
+
+## Messages with a host page
+
+A page can show the game in a frame, give it runs and check them, for example
+for a ranking. The page must have the same origin as the game. A page of another
+origin gets no messages, and the game plays there as on its own page.
+
+The messages go with `postMessage`. Each one has `circles: 1`, the version of
+this contract. The types are in `src/host/messages.ts`.
+
+| From | `type`        | Fields                                      | When                                  |
+| ---- | ------------- | ------------------------------------------- | ------------------------------------- |
+| Game | `ready`       | `rulesVersion`                              | The game is loaded.                   |
+| Game | `runRequest`  | `requestId`                                 | The player pressed Play.              |
+| Host | `run`         | `requestId`, `runId`, `seed`                | The answer.                           |
+| Game | `runFinished` | `runId`, `rulesVersion`, `log`              | The run ended, or the player left it. |
+| Host | `runResult`   | `runId`, `accepted: true`, `score`, `place` | The score that the host checked.      |
+| Host | `runResult`   | `runId`, `accepted: false`, `reason`        | The run is not in the ranking.        |
+
+- `requestId` and `seed` are whole numbers from 0 to 2^32 - 1. Send the
+  `requestId` back as it is. A `runId` has 1 to 100 letters, digits, `-` or `_`.
+- `place` is a whole number from 1, or `null` for no place. `reason` is a text
+  for the player, at most 200 characters.
+- Send the answers to the frame, with your own origin as the target. Check
+  `event.origin` and `event.source` of each message, as the game does.
+- The game waits 2 seconds for a run. Then it starts with its own seed and shows
+  no ranking. It does not ask again until the host sends a message.
+- The result can come during the result screen. After 15 seconds the game says
+  that the ranking did not answer.
+- A run that the player quits or restarts comes too, when it has a hit. A
+  `runRequest` can come before the `runFinished` of the run before.
+- Some runs never come back: the player closed the page, the run had no hit, it
+  was too long, or it looked like a program. So let an open run expire.
+- The game ignores all other fields. Never send it a login token or a name.
+- Do not trust the log. Send it to a server, and let the server compare the
+  rules version, use its own seed for `replayRun`, take each run once, and
+  compare `realMs` with its own clock.
+
+`dev/host.html` is a small example.
 
 ## Version 3
 

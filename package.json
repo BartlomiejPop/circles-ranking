@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.replay.json",
     "test": "vitest run",
     "test:browsers": "npm run build:replay && node scripts/browserRuns.mjs",
+    "test:host": "node scripts/hostRuns.mjs",
     "test:watch": "vitest",
     "format": "prettier --write ."
   },

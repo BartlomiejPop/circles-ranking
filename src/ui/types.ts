@@ -7,6 +7,7 @@ import type { UiSound } from '../audio/types';
 import type { StageDef } from '../core/stages';
 import type { GameEvent, GameState, Insets, RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
+import type { RunResult } from '../host/messages';
 import type {
   AchievementView,
   LifetimeStats,
@@ -42,6 +43,13 @@ export interface GameOverData {
   suspicion: Suspicion | null;
 }
 
+/** What the result screen says about the ranking of the page around the game. */
+export type RankingStatus =
+  | RunResult
+  | 'checking'
+  /** No answer came. */
+  | 'silent';
+
 /** What the player asks for. `main.ts` gives these to the UI. */
 export interface UiHandlers {
   /** Start a new run: from the menu, from game over, or "restart" in a pause. */
@@ -65,6 +73,8 @@ export interface Ui {
   showGame(): void;
   showPaused(): void;
   showGameOver(data: GameOverData): void;
+  /** `null` for a run without a ranking. It can come before or after the screen. */
+  showRanking(status: RankingStatus | null): void;
   /**
    * Once a frame. It must be cheap: change the DOM only when a value that
    * shows has changed.
