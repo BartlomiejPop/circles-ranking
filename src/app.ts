@@ -90,6 +90,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       host?.leave();
     },
     onOpenRanking: () => host?.openRanking(),
+    onLogin: () => host?.login(),
     onRankingArea: area => host?.showRankingArea(area),
     onShare: result => host?.share(result),
     onSettingsChange: applySettings,

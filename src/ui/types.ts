@@ -66,6 +66,8 @@ export interface UiHandlers {
   /** Leave the game for the page around it. */
   onLeave(): void;
   onOpenRanking(): void;
+  /** Log in on the page around the game. */
+  onLogin(): void;
   /** The room for the ranking of the page, or `null` when it closes. */
   onRankingArea(area: RankingArea | null): void;
   /** The page around the game shares the result. */

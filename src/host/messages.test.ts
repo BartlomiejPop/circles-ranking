@@ -19,6 +19,7 @@ const page = {
   drawsRanking: true,
   note: 'Just a game.',
   cardTexts: { score: 'Score', level: 'Level', streak: 'Best streak' },
+  login: { note: 'Log in to climb.', button: 'Log in' },
 };
 const refused = {
   circles: 1,
@@ -55,6 +56,15 @@ describe('a message of the host', () => {
       const cardTexts = { ...page.cardTexts, streak };
       expect(readHostMessage({ ...page, cardTexts })).toMatchObject({
         cardTexts: null,
+      });
+    }
+  });
+
+  it('has no login button when a text is missing or too long', () => {
+    for (const button of [undefined, 7, ' ', 'x'.repeat(31)]) {
+      const login = { ...page.login, button };
+      expect(readHostMessage({ ...page, login })).toMatchObject({
+        login: null,
       });
     }
   });
