@@ -105,6 +105,30 @@
   font-size: calc(var(--u) * 18);
 }
 
+/* On the menu and on the result screen. */
+.c-login {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 10);
+  max-width: 26em;
+  font-size: calc(var(--u) * 16);
+}
+.c-login[hidden] {
+  display: none;
+}
+.c-login .c-btn {
+  min-height: 44px;
+  border-color: var(--accent);
+  background: var(--panel-solid);
+}
+.c-mobile-hint {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 15);
+}
+.has-list .c-mobile-hint {
+  grid-column: 1 / -1;
+}
+
 /* The play button is a circle with a closing ring, like a target. */
 .c-play {
   position: relative;

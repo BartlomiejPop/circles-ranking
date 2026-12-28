@@ -391,6 +391,34 @@ describe('the app in a frame of a host', () => {
     expect(host.last('openRanking')).toBeDefined();
   });
 
+  it('offers a login on the menu and on the result, without a ranking', () => {
+    const offers = () =>
+      [...app.root.querySelectorAll<HTMLElement>('.c-login')].map(
+        ({ hidden, textContent }) => (hidden ? '' : textContent)
+      );
+    expect(offers()).toEqual(['']);
+    const info = { circles: 1, type: 'host', name: 'Example' } as const;
+    const login = { note: 'Log in to climb.', button: 'Log in' };
+    host.say({ ...info, hasRanking: false, login });
+    expect(offers()).toEqual(['Log in to climb.Log in']);
+    press(app.root, 'Log in');
+    expect(host.last('login')).toEqual({ circles: 1, type: 'login' });
+
+    pressKey(' ');
+    const { requestId } = host.last('runRequest')!;
+    host.say({ circles: 1, type: 'noRun', requestId });
+    pressTargets(5);
+    letTimeRunOut();
+    vi.advanceTimersByTime(2000);
+    expect(offers()).toEqual([
+      'Log in to climb.Log in',
+      'Log in to climb.Log in',
+    ]);
+    expect(host.last('runFinished')).toBeUndefined();
+    host.say({ ...info, hasRanking: false });
+    expect(offers()).toEqual(['', '']);
+  });
+
   it('leaves room on the result for a ranking that the page draws', () => {
     const info = { circles: 1, type: 'host', name: 'Example' } as const;
     host.say({ ...info, hasRanking: true, drawsRanking: true });

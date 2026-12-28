@@ -74,6 +74,7 @@ describe('a host of the same origin', () => {
       drawsRanking: false,
       note: '',
       cardTexts: null,
+      login: null,
     };
     host.say({ circles: 1, type: 'host', ...info });
     expect(onInfo.mock.calls).toEqual([[info]]);

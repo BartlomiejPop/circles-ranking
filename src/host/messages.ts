@@ -21,6 +21,8 @@ export type GameMessage = Envelope &
     /** The player pressed "Return to …". */
     | { type: 'leave' }
     | { type: 'openRanking' }
+    /** The player pressed the button of `LoginOffer`. */
+    | { type: 'login' }
     /** Where the page can draw its ranking on the result screen. */
     | { type: 'rankingArea'; area: RankingArea | null }
     /** The player pressed "Share" on the result screen. */
@@ -44,6 +46,13 @@ export interface CardTexts {
   score: string;
   level: string;
   streak: string;
+}
+
+/** For a player who has no login on the site, in the language of the page. */
+export interface LoginOffer {
+  /** Why the player can log in. */
+  note: string;
+  button: string;
 }
 
 /** In CSS pixels of the frame. */
@@ -73,6 +82,8 @@ export interface HostInfo {
   note: string;
   /** The page can share a result. `null`: the game has no "Share". */
   cardTexts: CardTexts | null;
+  /** `null`: the game has no login button. */
+  login: LoginOffer | null;
 }
 
 export type RunResult =
@@ -94,6 +105,7 @@ const MAX_REASON = 200;
 const MAX_HOST_NAME = 30;
 const MAX_NOTE = 200;
 const MAX_CARD_TEXT = 30;
+const MAX_LOGIN_BUTTON = 30;
 const RUN_ID = /^[\w-]{1,100}$/;
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>
@@ -118,6 +130,16 @@ function readCardTexts(value: unknown): CardTexts | null {
     : null;
 }
 
+function readLogin(value: unknown): LoginOffer | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { note, button } = value as Record<string, unknown>;
+  const isText = (text: unknown, max: number): text is string =>
+    typeof text === 'string' && text.trim() !== '' && text.length <= max;
+  return isText(note, MAX_NOTE) && isText(button, MAX_LOGIN_BUTTON)
+    ? { note, button }
+    : null;
+}
+
 /**
  * Gives a message with only the known fields, so that nothing else (such as a
  * name or a token) comes into the game. `null` for anything wrong.
@@ -135,7 +157,7 @@ export function readHostMessage(data: unknown): HostMessage | null {
     return { circles, type, requestId, runId, seed };
   }
   if (type === 'host') {
-    const { name, hasRanking, drawsRanking, note, cardTexts } = message;
+    const { name, hasRanking, drawsRanking, note, cardTexts, login } = message;
     if (typeof name !== 'string' || typeof hasRanking !== 'boolean')
       return null;
     if (name.trim() === '' || name.length > MAX_HOST_NAME) return null;
@@ -148,6 +170,7 @@ export function readHostMessage(data: unknown): HostMessage | null {
       drawsRanking: hasRanking && drawsRanking === true,
       note: typeof note === 'string' && note.length <= MAX_NOTE ? note : '',
       cardTexts: readCardTexts(cardTexts),
+      login: readLogin(login),
     };
   }
   if (type !== 'runResult' || !isRunId(runId)) return null;

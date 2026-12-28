@@ -7,6 +7,8 @@ import { button, el, pressWord } from './dom';
 import { formatNumber, plural } from './format';
 import { createHostButtons } from './hostButtons';
 import { icon } from './icons';
+import { createLoginOffer } from './loginOffer';
+import { mobileHint } from './mobileHint';
 import type { MenuData } from './types';
 import { createRankCard, createStageTrack } from './widgets';
 
@@ -15,6 +17,7 @@ interface MenuOptions {
   onOpenAchievements(): void;
   onOpenSettings(): void;
   onOpenRanking(): void;
+  onLogin(): void;
   onLeave(): void;
 }
 
@@ -34,6 +37,7 @@ export function createMenu(options: MenuOptions): Menu {
   const hostName = el('p', { class: 'c-hero__host', attrs: { hidden: '' } });
   const hostNote = el('p', { class: 'c-hero__note', attrs: { hidden: '' } });
   const hostButtons = createHostButtons(options);
+  const loginOffer = createLoginOffer(options.onLogin);
 
   const hero = el(
     'header',
@@ -46,7 +50,9 @@ export function createMenu(options: MenuOptions): Menu {
     ),
     button('c-play', options.onPlay, el('span', 'c-play__label', 'Play')),
     best,
-    hostNote
+    loginOffer.element,
+    hostNote,
+    ...mobileHint()
   );
   if (press === 'Click') {
     hero.append(
@@ -95,6 +101,7 @@ export function createMenu(options: MenuOptions): Menu {
       hostNote.hidden = info.note === '';
       hostNote.textContent = info.note;
       hostButtons.set(info);
+      loginOffer.set(info);
     },
   };
 }

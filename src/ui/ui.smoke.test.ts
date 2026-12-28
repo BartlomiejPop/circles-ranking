@@ -175,6 +175,7 @@ function makeHandlers() {
     onQuitToMenu: vi.fn<UiHandlers['onQuitToMenu']>(),
     onLeave: vi.fn<UiHandlers['onLeave']>(),
     onOpenRanking: vi.fn<UiHandlers['onOpenRanking']>(),
+    onLogin: vi.fn<UiHandlers['onLogin']>(),
     onRankingArea: vi.fn(),
     onShare: vi.fn(),
     onSettingsChange: vi.fn<UiHandlers['onSettingsChange']>(),
