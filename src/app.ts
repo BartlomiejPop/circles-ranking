@@ -276,7 +276,9 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   function layout(): void {
     const { width, height } = renderer.resize();
-    run.resize({ width, height, insets: ui.getPlayfieldInsets() });
+    const insets = ui.getPlayfieldInsets();
+    renderer.setInsets(insets);
+    run.resize({ width, height, insets });
   }
 
   // ---- Clock --------------------------------------------------------------

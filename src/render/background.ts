@@ -1,10 +1,11 @@
 import { getStage } from '../core/stages';
-import type { GameEvent, GameState, HitGrade } from '../core/types';
+import type { GameEvent, GameState, HitGrade, Insets } from '../core/types';
 import { createLightBar, createVignette, setAlpha } from './background/canvas';
-import { LimitReadout } from './background/limitReadout';
 import { approach, clamp, clamp01, smoothstep } from './background/math';
+import { MeterFrame } from './background/meterFrame';
 import { mixColors, TINTS } from './background/palette';
 import { Ripples } from './background/ripples';
+import { RunNumbers } from './background/runNumbers';
 import { createScene } from './background/scenes';
 import type { Scene, SceneFrame } from './background/types';
 import { WarmUp } from './background/warmUp';
@@ -62,7 +63,9 @@ class Background implements BackgroundLayer {
   private readonly ripples = new Ripples();
   private readonly warmUp = new WarmUp();
   private onMenu = true;
-  private readonly readout = new LimitReadout();
+  private readonly numbers = new RunNumbers();
+  private readonly meter = new MeterFrame();
+  private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   private readonly shade = createVignette(TINTS.shade);
   private readonly freezeEdge = createVignette(TINTS.freeze);
   private readonly lightBar = createLightBar('#ffffff');
@@ -82,10 +85,15 @@ class Background implements BackgroundLayer {
     this.frame.width = this.width;
     this.frame.height = this.height;
     this.frame.minSide = Math.min(this.width, this.height);
-    this.readout.resize(this.width, this.height);
+    this.placeDisplay();
     for (const scene of this.scenes.values()) {
       scene.resize(this.width, this.height);
     }
+  }
+
+  setInsets(insets: Insets): void {
+    this.insets = insets;
+    this.placeDisplay();
   }
 
   handleEvent(event: GameEvent): void {
@@ -100,7 +108,12 @@ class Background implements BackgroundLayer {
         return;
       }
       case 'timeBonus':
-        if (!this.frame.reducedMotion) this.readout.flash();
+        if (!this.frame.reducedMotion) this.numbers.flash();
+        return;
+      case 'multiplierChanged':
+        if (!this.frame.reducedMotion && event.to > event.from) {
+          this.numbers.bump();
+        }
         return;
       case 'stageUp':
         if (!this.frame.reducedMotion) this.sweepAge = 0;
@@ -122,7 +135,8 @@ class Background implements BackgroundLayer {
     this.updateFade(stage, dt);
     this.updateMood(state, dt);
     this.updateCrowd(state, dt);
-    this.readout.update(state, this.freeze, dt);
+    this.numbers.update(state, dt);
+    this.meter.update(state, dt);
     this.ripples.update(dt);
     if (!this.hasSize()) return;
     if (this.fade < 1) this.sceneOf(this.fromStage).update(this.frame);
@@ -142,9 +156,15 @@ class Background implements BackgroundLayer {
     this.ripples.draw(ctx, getStage(this.toStage).palette.accent);
     this.drawSweep(ctx);
     this.drawGameOver(ctx);
-    this.readout.draw(ctx);
+    this.numbers.draw(ctx);
+    this.meter.draw(ctx);
     if (this.onMenu) this.warmUp.draw(ctx);
     ctx.restore();
+  }
+
+  private placeDisplay(): void {
+    this.numbers.resize(this.width, this.height, this.insets);
+    this.meter.resize(this.width, this.height, this.insets);
   }
 
   private hasSize(): boolean {

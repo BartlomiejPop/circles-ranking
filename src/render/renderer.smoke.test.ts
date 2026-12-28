@@ -103,6 +103,7 @@ function createFakeContext(): FakeContext {
 const createFakeBackground = () =>
   ({
     resize: vi.fn(),
+    setInsets: vi.fn(),
     update: vi.fn(),
     draw: vi.fn(),
     handleEvent: vi.fn(),
