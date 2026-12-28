@@ -21,7 +21,17 @@ export type GameMessage = Envelope &
     /** The player pressed "Return to …". */
     | { type: 'leave' }
     | { type: 'openRanking' }
+    /** Where the page can draw its ranking on the result screen. */
+    | { type: 'rankingArea'; area: RankingArea | null }
   );
+
+/** In CSS pixels of the frame. */
+export interface RankingArea {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 /** The answer to `runRequest`. */
 export interface HostRun {
@@ -36,6 +46,10 @@ export interface HostInfo {
   name: string;
   /** The page can show a ranking now. */
   hasRanking: boolean;
+  /** The page draws the ranking on the result screen. The game leaves room. */
+  drawsRanking: boolean;
+  /** A short text of the page for the menu, or ''. */
+  note: string;
 }
 
 export type RunResult =
@@ -55,6 +69,7 @@ export type HostMessage = Envelope &
 
 const MAX_REASON = 200;
 const MAX_HOST_NAME = 30;
+const MAX_NOTE = 200;
 const RUN_ID = /^[\w-]{1,100}$/;
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>
@@ -83,11 +98,19 @@ export function readHostMessage(data: unknown): HostMessage | null {
     return { circles, type, requestId, runId, seed };
   }
   if (type === 'host') {
-    const { name, hasRanking } = message;
+    const { name, hasRanking, drawsRanking, note } = message;
     if (typeof name !== 'string' || typeof hasRanking !== 'boolean')
       return null;
     if (name.trim() === '' || name.length > MAX_HOST_NAME) return null;
-    return { circles, type, name, hasRanking };
+    return {
+      circles,
+      type,
+      name,
+      hasRanking,
+      // An older page does not send these.
+      drawsRanking: hasRanking && drawsRanking === true,
+      note: typeof note === 'string' && note.length <= MAX_NOTE ? note : '',
+    };
   }
   if (type !== 'runResult' || !isRunId(runId)) return null;
 
