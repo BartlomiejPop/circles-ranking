@@ -1,33 +1,28 @@
 {
-  "name": "parcel-project-template",
-  "version": "2.0.0",
-  "description": "",
-  "homepage": "https://goitacademy.github.io/circles-ranking",
+  "name": "circles",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Circles: a fast reaction game. Click the circles before the time runs out.",
+  "type": "module",
   "scripts": {
-    "start": "parcel src/*.html",
-    "build": "parcel build src/*.html --public-url /circles-ranking/"
+    "dev": "vite",
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write ."
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/goitacademy/parcel-project-template.git"
-  },
-  "keywords": [],
-  "author": "Alexander Repeta <alexander.repeta@gmail.com>",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/goitacademy/parcel-project-template/issues"
-  },
-  "dependencies": {
-    "firebase": "^9.22.1",
-    "modern-normalize": "^1.1.0",
-    "notiflix": "^3.2.6"
-  },
+  "browserslist": "> 0.5%, last 2 versions, not dead",
   "devDependencies": {
-    "@parcel/transformer-sass": "^2.6.0",
-    "parcel": "^2.6.0",
-    "parcel-reporter-clean-dist": "^1.0.4",
-    "posthtml-include": "^1.7.4",
-    "process": "^0.11.10"
-  },
-  "browserslist": "> 0.5%, last 2 versions, not dead"
+    "@fontsource-variable/outfit": "^6.0.0",
+    "@fontsource/bruno-ace-sc": "^6.0.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
 }

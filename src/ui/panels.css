@@ -1,0 +1,320 @@
+/* Modals: settings and achievements. */
+
+.c-modal {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: calc(var(--safe-t) + var(--u) * 14)
+    calc(var(--safe-r) + var(--u) * 12) calc(var(--safe-b) + var(--u) * 14)
+    calc(var(--safe-l) + var(--u) * 12);
+  background: rgb(0 0 0 / 0.72);
+  /* No fade: with a fade, the panel would be see-through for a moment. */
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.c-modal.is-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.c-modal:not(.is-active) button {
+  pointer-events: none;
+}
+
+.c-modal__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: calc(var(--u) * 460);
+  max-height: 100%;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--u) * 22);
+  /* A plain opaque colour: it does not depend on any blending. */
+  background-color: var(--bg-top);
+  box-shadow: 0 calc(var(--u) * 20) calc(var(--u) * 70) rgb(0 0 0 / 0.5);
+  transform: translateY(calc(var(--u) * 14));
+  transition: transform 0.18s ease;
+}
+
+.c-modal.is-active .c-modal__panel {
+  transform: none;
+}
+
+.c-modal--wide .c-modal__panel {
+  max-width: calc(var(--u) * 920);
+}
+
+.c-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: calc(var(--u) * 14) calc(var(--u) * 14) calc(var(--u) * 14)
+    calc(var(--u) * 20);
+  border-bottom: 1px solid var(--line);
+}
+
+.c-modal__title {
+  font: 400 calc(var(--u) * 22) / 1.2 var(--font-display);
+}
+
+.c-modal__body {
+  overflow: hidden auto;
+  padding: calc(var(--u) * 16) calc(var(--u) * 20) calc(var(--u) * 20);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Sliders */
+
+.c-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: calc(var(--u) * 6) 0;
+}
+
+.c-slider__label,
+.c-switch__label {
+  font-weight: 600;
+}
+
+.c-slider__value {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.c-slider__input {
+  --thumb: calc(var(--u) * 24);
+  --rail: linear-gradient(
+      90deg,
+      var(--accent) var(--fill, 50%),
+      rgb(255 255 255 / 0.2) var(--fill, 50%)
+    )
+    center / 100% calc(var(--u) * 6) no-repeat;
+
+  grid-column: 1 / -1;
+  width: 100%;
+  height: calc(var(--u) * 44);
+  margin: 0;
+  border-radius: calc(var(--u) * 10);
+  background: var(--rail);
+  cursor: pointer;
+  appearance: none;
+}
+
+.c-slider__input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: calc(var(--u) * 4) solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+}
+
+.c-slider__input::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: calc(var(--u) * 4) solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.c-slider__input::-moz-range-track {
+  background: transparent;
+}
+
+/* Switches: the whole row is the control. */
+
+.c-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  width: 100%;
+  min-height: calc(var(--u) * 60);
+  padding: calc(var(--u) * 8) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.c-switch__text {
+  display: grid;
+}
+
+.c-switch__note {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 14);
+}
+
+.c-switch__track {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 52);
+  height: calc(var(--u) * 30);
+  border: calc(var(--u) * 2) solid rgb(255 255 255 / 0.5);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.1);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.c-switch__track::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--u) * 3);
+  left: calc(var(--u) * 3);
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.c-switch[aria-checked='true'] .c-switch__track {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.c-switch[aria-checked='true'] .c-switch__track::after {
+  background: var(--on-accent);
+  transform: translateX(calc(var(--u) * 22));
+}
+
+/* Reset */
+
+.c-reset {
+  padding-top: calc(var(--u) * 16);
+  border-top: 1px solid var(--line);
+}
+
+.c-reset__confirm {
+  display: grid;
+  gap: calc(var(--u) * 12);
+}
+
+.c-reset__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 10);
+}
+
+.c-reset__buttons .c-btn {
+  flex: 1 1 auto;
+}
+
+.c-reset__done:not(:empty) {
+  margin-top: 0.7em;
+  color: var(--ink-soft);
+}
+
+/* Achievements */
+
+.c-ach__count {
+  margin-bottom: 0.8em;
+  color: var(--ink-soft);
+}
+
+.c-ach__count strong {
+  color: var(--gold);
+  font: 400 calc(var(--u) * 22) / 1.2 var(--font-display);
+}
+
+.c-ach {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--u) * 270), 1fr)
+  );
+  gap: calc(var(--u) * 10);
+  margin-bottom: calc(var(--u) * 24);
+}
+
+.c-ach__item {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 12);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--u) * 14);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.c-ach__item.is-unlocked {
+  border-color: rgb(255 212 71 / 0.5);
+  background: rgb(255 212 71 / 0.1);
+}
+
+.c-ach__item.is-locked .c-glyph {
+  background: rgb(255 255 255 / 0.14);
+  color: var(--ink-soft);
+}
+
+.c-ach__item.is-locked .c-ach__title {
+  color: var(--ink-soft);
+}
+
+.c-ach__text {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--u) * 2);
+  min-width: 0;
+}
+
+.c-ach__title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.c-ach__description {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 14);
+  line-height: 1.3;
+}
+
+.c-ach__progress {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  margin-top: calc(var(--u) * 3);
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.c-ach__bar {
+  flex: 1;
+}
+
+.c-ach__xp {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 0.25em;
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 13);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.is-unlocked .c-ach__xp,
+.c-over__achievement .c-ach__xp {
+  color: var(--gold);
+}
+
+.c-over__achievement .c-ach__xp {
+  align-self: center;
+}

@@ -1,0 +1,389 @@
+/* Tokens, buttons and the parts that more than one screen uses. */
+
+/* Registered, so that the browser can blend them when the stage changes. */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5ad1ff;
+}
+@property --accent-alt {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7c8cff;
+}
+@property --bg-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b1026;
+}
+@property --bg-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1a1f4d;
+}
+
+.c-ui {
+  /* The UI unit: 1px on phones and laptops, up to 2px on a 4K screen. */
+  --u: clamp(1px, min(100vw / 1920, 100vh / 1080), 2px);
+
+  --ink: #f4f6ff;
+  --ink-soft: rgb(228 233 255 / 0.8);
+  --on-accent: #070b1a;
+  --gold: #ffd447;
+  --ice: #8fd8ff;
+  --warn: #ff5d62;
+  --shield: #c4a1ff;
+  --line: rgb(255 255 255 / 0.15);
+  --panel: color-mix(in srgb, var(--bg-top) 74%, transparent);
+  --panel-solid: color-mix(in srgb, var(--bg-top) 94%, var(--accent));
+  --shadow-text: 0 1px 3px rgb(0 0 0 / 0.75), 0 0 12px rgb(0 0 0 / 0.45);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 16);
+  line-height: 1.4;
+  transition:
+    --accent 0.9s ease,
+    --accent-alt 0.9s ease,
+    --bg-top 0.9s ease,
+    --bg-bottom 0.9s ease;
+}
+
+.c-ui [hidden] {
+  display: none !important;
+}
+
+/* No specificity, so that each class below can set its own margins. */
+:where(.c-ui) :where(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.c-ui ul) {
+  list-style: none;
+}
+
+.c-ui :focus-visible {
+  outline: calc(var(--u) * 3) solid #fff;
+  outline-offset: calc(var(--u) * 3);
+}
+
+/* Containers get the focus from code only. A ring there has no use. */
+.c-ui [tabindex='-1']:focus {
+  outline: none;
+}
+
+.c-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.c-icon {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Buttons */
+
+.c-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: calc(var(--u) * 48);
+  padding: 0.5em 1.2em;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--u) * 14);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ink);
+  font: 600 calc(var(--u) * 16) / 1.2 var(--font-body);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.c-btn:active {
+  transform: scale(0.97);
+}
+
+.c-btn--primary {
+  min-height: calc(var(--u) * 56);
+  border-color: transparent;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 78%, #fff),
+    var(--accent)
+  );
+  color: var(--on-accent);
+  font-size: calc(var(--u) * 19);
+  font-weight: 700;
+  box-shadow: 0 0 calc(var(--u) * 26)
+    color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.c-btn--quiet {
+  background: transparent;
+}
+
+.c-btn--danger {
+  border-color: transparent;
+  background: var(--warn);
+  color: #1d0305;
+}
+
+.c-btn__count {
+  padding: 0.15em 0.6em;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.c-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--u) * 44);
+  height: calc(var(--u) * 44);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--u) * 13);
+  background: color-mix(in srgb, var(--bg-top) 60%, transparent);
+  color: var(--ink);
+  font-size: calc(var(--u) * 16);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.c-icon-btn:active {
+  transform: scale(0.93);
+}
+
+/* Touch screens keep a hover style after a tap, so only for a mouse. */
+@media (hover: hover) {
+  .c-btn:hover,
+  .c-icon-btn:hover {
+    border-color: var(--accent);
+    background-color: rgb(255 255 255 / 0.16);
+  }
+
+  .c-btn--primary:hover {
+    border-color: transparent;
+    box-shadow: 0 0 calc(var(--u) * 42)
+      color-mix(in srgb, var(--accent) 75%, transparent);
+  }
+
+  .c-btn--danger:hover {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--warn) 85%, #fff);
+  }
+}
+
+/* Cards */
+
+.c-card {
+  padding: calc(var(--u) * 18);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--u) * 20);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+}
+
+.c-heading {
+  margin-bottom: 0.6em;
+  font: 400 calc(var(--u) * 17) / 1.2 var(--font-display);
+}
+
+.c-heading--small {
+  margin-top: 1em;
+  color: var(--ink-soft);
+  font: 600 calc(var(--u) * 14) / 1.2 var(--font-body);
+}
+
+/* Bars: the fill moves with a transform, so there is no layout work. */
+
+.c-bar {
+  display: block;
+  overflow: hidden;
+  height: calc(var(--u) * 6);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.c-bar__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-alt), var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Rank */
+
+.c-rank {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+}
+
+.c-rank__badge {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: calc(var(--u) * 68);
+  height: calc(var(--u) * 68);
+  border: calc(var(--u) * 2) solid var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 18)
+    color-mix(in srgb, var(--accent) 35%, transparent);
+  text-align: center;
+}
+
+.c-rank__label {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 12);
+  line-height: 1.1;
+}
+
+.c-rank__level {
+  font: 400 calc(var(--u) * 26) / 1.1 var(--font-display);
+}
+
+.c-rank__body {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--u) * 6);
+  min-width: 0;
+}
+
+.c-rank__title {
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.c-rank__bar {
+  height: calc(var(--u) * 10);
+}
+
+.c-rank__xp {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stage track */
+
+.c-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 6);
+  height: calc(var(--u) * 18);
+}
+
+.c-track__dot {
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 50%;
+}
+
+.c-track__dot.is-lit {
+  border-color: transparent;
+  background: var(--dot);
+  box-shadow: 0 0 calc(var(--u) * 8) var(--dot);
+}
+
+.c-track__dot.is-last {
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  border: calc(var(--u) * 2) solid #fff;
+}
+
+/* Numbers */
+
+.c-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 106), 1fr));
+  gap: calc(var(--u) * 14) calc(var(--u) * 12);
+}
+
+.c-stats__item {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.c-stats__label {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 13);
+}
+
+.c-stats__value {
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* The round icon of an achievement */
+
+.c-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 42);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #ff9d4d);
+  color: #241500;
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Reduced motion: no movement, only short fades. It is last on purpose. */
+
+.c-ui--reduced *,
+.c-ui--reduced *::before,
+.c-ui--reduced *::after {
+  animation: none !important;
+  /* Without `visibility`: a screen must be visible at once to take the focus. */
+  transition-property: opacity !important;
+}
+
+.c-ui--reduced .c-btn:active,
+.c-ui--reduced .c-icon-btn:active,
+.c-ui--reduced .c-play:active {
+  transform: none;
+}

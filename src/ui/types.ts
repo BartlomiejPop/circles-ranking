@@ -1,0 +1,83 @@
+/**
+ * The contract of the UI module: all DOM on top of the canvas (menu, HUD,
+ * banners, pause, game over, settings, achievements).
+ * `src/ui/ui.ts` exports `createUi: CreateUi`.
+ */
+import type { UiSound } from '../audio/types';
+import type { StageDef } from '../core/stages';
+import type { GameEvent, GameState, Insets, RunSummary } from '../core/types';
+import type {
+  AchievementView,
+  LifetimeStats,
+  RankInfo,
+  Settings,
+} from '../meta/types';
+
+export type UiScreen = 'menu' | 'game' | 'paused' | 'over';
+
+export interface MenuData {
+  bestScore: number;
+  rank: RankInfo;
+  achievements: AchievementView[];
+  lifetime: LifetimeStats;
+  settings: Settings;
+}
+
+export interface GameOverData {
+  summary: RunSummary;
+  /** The highest stage of the run. */
+  stage: StageDef;
+  isNewBest: boolean;
+  /** The best score before the run. */
+  previousBest: number;
+  /** The best score now. */
+  bestScore: number;
+  xpGained: number;
+  rankBefore: RankInfo;
+  rankAfter: RankInfo;
+  /** All achievements that the run unlocked, also the ones shown as a toast. */
+  newAchievements: AchievementView[];
+}
+
+/** What the player asks for. `main.ts` gives these to the UI. */
+export interface UiHandlers {
+  /** Start a new run: from the menu, from game over, or "restart" in a pause. */
+  onPlay(): void;
+  onPause(): void;
+  onResume(): void;
+  /** Leave the run or the game over screen. `main.ts` then calls `showMenu`. */
+  onQuitToMenu(): void;
+  /** The player changed a setting. The UI sends the complete new settings. */
+  onSettingsChange(settings: Settings): void;
+  /** The player confirmed that all saved progress must go. */
+  onResetProgress(): void;
+  onUiSound(sound: UiSound): void;
+}
+
+export interface Ui {
+  /** The screen that shows now. */
+  readonly screen: UiScreen;
+  showMenu(data: MenuData): void;
+  /** The HUD of a run, with no overlay. Also after a pause. */
+  showGame(): void;
+  showPaused(): void;
+  showGameOver(data: GameOverData): void;
+  /**
+   * Once a frame. It must be cheap: change the DOM only when a value that
+   * shows has changed.
+   */
+  update(state: GameState, dtMs: number): void;
+  /** Banners and other answers to game events. */
+  handleEvent(event: GameEvent): void;
+  /** A small note that an achievement is unlocked. It works on every screen. */
+  toastAchievement(achievement: AchievementView): void;
+  /** The border of the playfield that the HUD covers, in CSS pixels. */
+  getPlayfieldInsets(): Insets;
+  destroy(): void;
+}
+
+export type CreateUi = (
+  root: HTMLElement,
+  handlers: UiHandlers,
+  settings: Settings
+) => Ui;

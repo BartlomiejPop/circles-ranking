@@ -1,0 +1,570 @@
+/* Menu, pause and game over. They lie over the live canvas. */
+
+.c-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden auto;
+  padding: calc(var(--safe-t) + var(--u) * 20)
+    calc(var(--safe-r) + var(--u) * 16) calc(var(--safe-b) + var(--u) * 20)
+    calc(var(--safe-l) + var(--u) * 16);
+  background: color-mix(in srgb, var(--bg-top) 45%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: pan-y;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s 0.22s;
+}
+
+.c-screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.22s ease;
+}
+
+/* A modal covers the screen: its content must not mix with the modal. */
+.c-screen.is-active[inert] .c-screen__inner {
+  visibility: hidden;
+}
+
+.c-screen:not(.is-active) button {
+  pointer-events: none;
+}
+
+/* Auto margins centre the content, and still let a tall one scroll. */
+.c-screen__inner {
+  width: 100%;
+  max-width: calc(var(--u) * 480);
+  margin: auto;
+}
+
+/* One column on phones, two when there is room. */
+.c-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--u) * 20);
+  align-items: center;
+}
+
+/* Menu */
+
+.c-menu {
+  background: linear-gradient(
+    color-mix(in srgb, var(--bg-top) 35%, transparent),
+    color-mix(in srgb, var(--bg-bottom) 60%, transparent)
+  );
+}
+
+.c-hero {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 14);
+  text-align: center;
+  text-shadow: var(--shadow-text);
+}
+
+.c-title {
+  display: flex;
+  justify-content: center;
+  font: 400 min(13vw, var(--u) * 84) / 1.1 var(--font-display);
+}
+
+.c-title__letter {
+  color: #fff;
+  text-shadow:
+    0 0 0.12em color-mix(in srgb, var(--accent) 80%, transparent),
+    0 0 0.5em var(--accent);
+  animation: c-float 2.8s ease-in-out calc(var(--i) * 0.16s) infinite;
+}
+
+.c-hero__tagline {
+  font-size: calc(var(--u) * 18);
+}
+
+/* The play button is a circle with a closing ring, like a target. */
+.c-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 148);
+  height: calc(var(--u) * 148);
+  /* Room for the ring at its largest size, times the beat of the button. */
+  margin: calc(var(--u) * 26) 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 26%,
+    color-mix(in srgb, var(--accent) 35%, #fff),
+    var(--accent) 48%,
+    color-mix(in srgb, var(--accent) 45%, var(--accent-alt))
+  );
+  box-shadow:
+    0 0 calc(var(--u) * 34) color-mix(in srgb, var(--accent) 65%, transparent),
+    0 0 calc(var(--u) * 90) color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--on-accent);
+  text-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: c-beat 1.8s ease-in-out infinite;
+}
+
+.c-play::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * -9);
+  border: calc(var(--u) * 4) solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: c-close-in 1.8s ease-in infinite;
+}
+
+.c-play__label {
+  font: 400 calc(var(--u) * 32) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.c-play:active {
+  transform: scale(0.94);
+  animation: none;
+}
+
+@media (hover: hover) {
+  .c-play:hover {
+    box-shadow:
+      0 0 calc(var(--u) * 50) var(--accent),
+      0 0 calc(var(--u) * 120)
+        color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+}
+
+.c-hero__keys {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 14);
+}
+
+.c-key {
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 0.4em;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+.c-best {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+.c-best__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.c-best__value {
+  font: 400 calc(var(--u) * 40) / 1.1 var(--font-display);
+}
+
+.c-best__stage {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 14);
+}
+
+.c-menu__side {
+  display: grid;
+  gap: calc(var(--u) * 14);
+}
+
+.c-menu__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 10);
+}
+
+.c-menu__actions .c-btn {
+  flex: 1 1 auto;
+  background: var(--panel);
+}
+
+.c-rules {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 15);
+}
+
+.c-rules li {
+  position: relative;
+  padding-left: 1.2em;
+}
+
+.c-rules li::before {
+  content: '';
+  position: absolute;
+  top: 0.5em;
+  left: 0;
+  width: 0.5em;
+  height: 0.5em;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.c-legend {
+  display: grid;
+  gap: calc(var(--u) * 8);
+  font-size: calc(var(--u) * 14);
+}
+
+.c-legend__item {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+}
+
+.c-legend__disc {
+  flex: none;
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fff,
+    var(--disc) 45%,
+    color-mix(in srgb, var(--disc) 70%, #000)
+  );
+  box-shadow: 0 0 calc(var(--u) * 10) var(--disc);
+}
+
+.c-legend__text {
+  color: var(--ink-soft);
+}
+
+.c-legend__name {
+  color: var(--ink);
+}
+
+/* Pause */
+
+.c-pause {
+  background: color-mix(in srgb, var(--bg-top) 62%, transparent);
+}
+
+.c-pause__panel {
+  display: grid;
+  gap: calc(var(--u) * 10);
+  max-width: calc(var(--u) * 340);
+}
+
+.c-pause__title {
+  margin-bottom: 0.3em;
+  font: 400 calc(var(--u) * 34) / 1.2 var(--font-display);
+  text-align: center;
+}
+
+/* Game over */
+
+.c-over {
+  padding-bottom: 0;
+  background: color-mix(in srgb, var(--bg-top) 66%, transparent);
+}
+
+/* A flex column, because a sticky item cannot leave its own grid row. */
+.c-over__layout {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+}
+
+.c-over__side {
+  display: grid;
+  gap: calc(var(--u) * 14);
+}
+
+.c-over__hero {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 10);
+  text-align: center;
+  text-shadow: var(--shadow-text);
+}
+
+.c-over__title {
+  color: var(--ink-soft);
+  font: 400 calc(var(--u) * 20) / 1.2 var(--font-display);
+}
+
+.c-over__score {
+  font: 400 min(20vw, var(--u) * 112) / 1 var(--font-display);
+  text-shadow:
+    0 0 0.1em color-mix(in srgb, var(--accent) 70%, transparent),
+    0 0 0.45em var(--accent);
+}
+
+/* The verdict waits for the score, with its space kept free. */
+.c-over__new-best,
+.c-over__verdict {
+  opacity: 0;
+}
+
+.c-over__hero.is-counted .c-over__verdict {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.c-over__new-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 1em;
+  border-radius: 99px;
+  background: linear-gradient(100deg, #ffd447, #fff3b8, #ffd447) 0 0 / 200% 100%;
+  box-shadow: 0 0 calc(var(--u) * 34) rgb(255 200 60 / 0.65);
+  color: #2a1a00;
+  font: 400 calc(var(--u) * 24) / 1.2 var(--font-display);
+  text-shadow: none;
+}
+
+.c-over__hero.is-counted .c-over__new-best {
+  opacity: 1;
+  animation:
+    c-stamp 0.4s cubic-bezier(0.2, 1.4, 0.4, 1),
+    c-shine 2.4s linear infinite;
+}
+
+.c-over__verdict {
+  font-size: calc(var(--u) * 18);
+  font-weight: 600;
+}
+
+.c-over__stage {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 5);
+  margin-top: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 18);
+}
+
+.c-over__next {
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 15);
+}
+
+.c-over__cheer {
+  max-width: 24em;
+  font-size: calc(var(--u) * 17);
+}
+
+.c-over__xp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.6em;
+  margin-bottom: calc(var(--u) * 10);
+  font-size: calc(var(--u) * 18);
+}
+
+.c-over__rank-up {
+  color: var(--gold);
+  font-family: var(--font-display);
+}
+
+.c-over__rank {
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.c-over__rank.is-rank-up {
+  border-color: var(--gold);
+  box-shadow: 0 0 calc(var(--u) * 34) rgb(255 200 60 / 0.35);
+}
+
+.c-over__rank.is-rank-up .c-over__rank-up {
+  animation: c-stamp 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.c-over__achievements {
+  display: grid;
+  gap: calc(var(--u) * 8);
+}
+
+/* The last line has no icon, so it starts below the titles. */
+.c-over__more {
+  padding-left: calc(var(--u) * 54);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.c-over__achievement {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+}
+
+.c-over__achievement-title {
+  flex: 1;
+  font-weight: 600;
+}
+
+/* Always in view, so that the next run is one press away. The bar has its own
+   place after the content, so at the end of the scroll it covers nothing. */
+.c-over__actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 10);
+  margin-top: calc(var(--u) * 6);
+  padding: calc(var(--u) * 14) 0 calc(var(--safe-b) + var(--u) * 16);
+}
+
+.c-over__actions::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--u) * -16);
+  background: linear-gradient(transparent, var(--bg-top) 30%);
+}
+
+.c-over__actions .c-btn {
+  min-height: calc(var(--u) * 56);
+  background-color: var(--panel-solid);
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+.c-over__actions .c-btn--primary {
+  flex: 1;
+  max-width: calc(var(--u) * 300);
+}
+
+.c-over.is-ready .c-over__actions .c-btn {
+  opacity: 1;
+}
+
+@media (min-width: 820px) {
+  .c-menu .c-screen__inner {
+    max-width: calc(var(--u) * 1120);
+  }
+
+  .c-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: calc(var(--u) * 48);
+  }
+
+  .c-title {
+    font-size: min(7vw, var(--u) * 84);
+  }
+}
+
+/* Game over in two columns: the buttons stay under the score. A short screen
+   keeps the single column, where the button bar is always in view. */
+@media (min-width: 820px) and (min-height: 600px) {
+  .c-over {
+    padding-bottom: calc(var(--safe-b) + var(--u) * 20);
+  }
+
+  .c-over__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 calc(var(--u) * 48);
+    max-width: calc(var(--u) * 1120);
+  }
+
+  .c-over__hero {
+    grid-area: 2 / 1;
+  }
+
+  .c-over__side {
+    grid-area: 1 / 2 / -1;
+    align-self: center;
+  }
+
+  .c-over__actions {
+    position: static;
+    grid-area: 3 / 1;
+    margin-top: calc(var(--u) * 24);
+    padding: 0;
+  }
+
+  .c-over__actions::before {
+    content: none;
+  }
+
+  .c-over__score {
+    font-size: min(12vw, var(--u) * 120);
+  }
+}
+
+/* Phones on their side */
+@media (max-height: 480px) {
+  .c-hero {
+    gap: calc(var(--u) * 8);
+  }
+
+  .c-play {
+    width: calc(var(--u) * 112);
+    height: calc(var(--u) * 112);
+    margin: calc(var(--u) * 22) 0;
+  }
+
+  .c-play__label {
+    font-size: calc(var(--u) * 25);
+  }
+
+  .c-over__score {
+    font-size: min(12vw, var(--u) * 64);
+  }
+
+  .c-pause__panel {
+    grid-template-columns: 1fr 1fr;
+    max-width: calc(var(--u) * 460);
+  }
+
+  .c-pause__title {
+    grid-column: 1 / -1;
+    font-size: calc(var(--u) * 26);
+  }
+}
+
+@keyframes c-float {
+  50% {
+    transform: translateY(-0.09em);
+  }
+}
+
+@keyframes c-beat {
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes c-close-in {
+  from {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes c-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}

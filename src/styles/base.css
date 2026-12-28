@@ -1,0 +1,47 @@
+/* Page base. The UI module owns everything inside #ui. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0b1026;
+  color: #f4f6ff;
+  font-family:
+    'Outfit Variable',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* No scroll, zoom or long-press menu on touch screens. */
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* The UI layer sits on the canvas. Clicks go through it to the canvas.
+   An element that must take clicks sets `pointer-events: auto`. */
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}

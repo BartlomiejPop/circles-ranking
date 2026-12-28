@@ -1,99 +1,113 @@
-# Parcel template
+# Circles
 
-Этот проект был создан при помощи Parcel. Для знакомства и настройки
-дополнительных возможностей [обратись к документации](https://parceljs.org/).
+A fast reaction game for the browser. Hit the circle before its time runs out.
+The longer you play, the less time you get.
 
-## Подготовка нового проекта
+## How to play
 
-1. Убедись что на компьютере установлена LTS-версия Node.js.
-   [Скачай и установи](https://nodejs.org/en/) её если необходимо.
-2. Склонируй этот репозиторий.
-3. Измени имя папки с `parcel-project-template` на имя своего проекта.
-4. Создай новый пустой репозиторий на GitHub.
-5. Открой проект в VSCode, запусти терминал и свяжи проект с GitHub-репозиторием
-   [по инструкции](https://docs.github.com/en/get-started/getting-started-with-git/managing-remote-repositories#changing-a-remote-repositorys-url).
-6. Установи зависимости проекта в терминале командой `npm install` .
-7. Запусти режим разработки, выполнив команду `npm start`.
-8. Перейди в браузере по адресу [http://localhost:1234](http://localhost:1234).
-   Эта страница будет автоматически перезагружаться после сохранения изменений в
-   файлах проекта.
+- Click (or tap) the circle. The clock starts with your first hit.
+- Each circle has a time limit. It starts at 1 second and loses 10 ms for each
+  second that you play.
+- A hit gives points and a new circle with the full time limit.
+- When the time runs out, the run ends.
 
-## Файлы и папки
+### More points
 
-- Все паршалы файлов стилей должны лежать в папке `src/sass` и импортироваться в
-  файлы стилей страниц. Например, для `index.html` файл стилей называется
-  `index.scss`.
-- Изображения добавляй в папку `src/images`. Сборщик оптимизирует их, но только
-  при деплое продакшн версии проекта. Все это происходит в облаке, чтобы не
-  нагружать твой компьютер, так как на слабых машинах это может занять много
-  времени.
+| Feature    | What it does                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| Grades     | A fast hit is **Perfect** and gives 2 points. A hit with almost no time left is a **Clutch**: +1. |
+| Multiplier | Each hit in a row grows your streak: x2 at 8, x3 at 20, x4 at 40, x5 at 70.                       |
+| Misclick   | A click that hits nothing sets the streak back to 0.                                              |
+| Fever      | Hits fill the fever meter. A full meter gives double points for 6 seconds.                        |
+| Stages     | The score moves you through 12 stages. Each stage has new colours, a new scene and more music.    |
 
-## Деплой
+### Bonus circles
 
-Для настройки деплоя проекта необходимо выполнить несколько дополнительных шагов
-по настройке твоего репозитория. Зайди во вкладку `Settings` и в подсекции
-`Actions` выбери выбери пункт `General`.
+They appear for a short time. You do not have to hit them.
 
-![GitHub actions settings](./assets/actions-config-step-1.png)
+| Circle | Effect                                        |
+| ------ | --------------------------------------------- |
+| Time   | +100 ms on the time limit (up to 1.2 seconds) |
+| Gold   | 5 points, times your multiplier               |
+| Freeze | The clock stops for 3 seconds                 |
+| Shield | Saves you one time when the time runs out     |
 
-Пролистай страницу до последней секции, в которой убедись что выбраны опции как
-на следующем изображении и нажми `Save`. Без этих настроек у сборки будет
-недостаточно прав для автоматизации процесса деплоя.
+### Progress between runs
 
-![GitHub actions settings](./assets/actions-config-step-2.png)
+The game keeps your best score, your XP and rank, and your achievements in the
+browser (`localStorage`). There is no account and no server. A run that you quit
+or restart from the pause menu counts too.
 
-Продакшн версия проекта будет автоматически собираться и деплоиться на GitHub
-Pages, в ветку `gh-pages`, каждый раз когда обновляется ветка `main`. Например,
-после прямого пуша или принятого пул-реквеста. Для этого необходимо в файле
-`package.json` отредактировать поле `homepage` и скрипт `build`, заменив
-`your_username` и `your_repo_name` на свои, и отправить изменения на GitHub.
+### Music
 
-```json
-"homepage": "https://your_username.github.io/your_repo_name/",
-"scripts": {
-  "build": "parcel build src/*.html --public-url /your_repo_name/"
-},
+The music is fast trance, made in code. It starts at 140 BPM and reaches 162 BPM
+in stage 12. Each stage adds or changes a layer: claps, chords, a melody, an
+arpeggio, an echo. The menu plays a soft and slower version of the same beat.
+The patterns are in `src/audio/arrangement.ts`.
+
+### Keys
+
+| Key            | Action                   |
+| -------------- | ------------------------ |
+| Space or Enter | Play, resume, play again |
+| Escape or P    | Pause and resume         |
+| M              | Sound on and off         |
+
+## Development
+
+You need Node.js 24.
+
+```bash
+npm install
+npm run dev        # the game on http://localhost:5173
+npm test           # unit tests and smoke tests
+npm run typecheck  # TypeScript, no output files
+npm run build      # type-check, then the production build in dist/
+npm run format     # Prettier
 ```
 
-Далее необходимо зайти в настройки GitHub-репозитория (`Settings` > `Pages`) и
-выставить раздачу продакшн версии файлов из папки `/root` ветки `gh-pages`, если
-это небыло сделано автоматически.
+A push to `main` runs the tests, builds the game and puts `dist/` on the
+`gh-pages` branch (`.github/workflows/deploy.yml`).
 
-![GitHub Pages settings](./assets/repo-settings.png)
+## Code
 
-### Статус деплоя
+The game has no framework. It is TypeScript, a 2D canvas, the Web Audio API and
+plain CSS.
 
-Статус деплоя крайнего коммита отображается иконкой возле его идентификатора.
+```
+src/
+  main.ts        Starts the app.
+  app.ts         Joins the modules. The only file that knows all of them.
+  core/          The rules. No DOM, no canvas, no sound. Fully tested.
+    types.ts       State, events and the Game interface.
+    config.ts      Every tuning number of the game.
+    stages.ts      The 12 stages and their colours.
+  render/        The canvas: circles, particles, effects, background scenes.
+  audio/         Sound effects and music, made in code (no audio files).
+  ui/            The DOM on top of the canvas: menu, HUD, pause, results.
+  meta/          Saved progress: best score, XP and rank, achievements.
+  sim/           Simulated players. A test that keeps the game balanced.
+```
 
-- **Желтый цвет** - выполняется сборка и деплой проекта.
-- **Зеленый цвет** - деплой завершился успешно.
-- **Красный цвет** - во время линтинга, сборки или деплоя произошла ошибка.
+Each folder has a `types.ts` with its contract. A module talks to the others
+only through these contracts:
 
-Более детальную информацию о статусе можно посмотреть кликнув по иконке, и в
-выпадающем окне перейти по ссылке `Details`.
+- The core changes one `GameState` object and sends `GameEvent`s.
+- The renderer, the audio engine and the UI read the state once a frame and
+  react to the events. They never change the game.
+- `app.ts` passes input to the core and passes results to the meta module.
 
-![Deployment status](./assets/status.png)
+To change how the game plays (time limit, points, chances, sizes), edit
+`src/core/config.ts`. The scores of the stages are in `src/core/stages.ts`. Then
+check the balance: this command plays 600 runs for each of four kinds of player
+and prints a table.
 
-### Живая страница
+```bash
+SIM_REPORT=1 npx vitest run src/sim --reporter=default
+```
 
-Через какое-то время, обычно пару минут, живую страницу можно будет посмотреть
-по адресу указанному в отредактированном свойстве `homepage`. Например, вот
-ссылка на живую версию для этого репозитория
-[https://goitacademy.github.io/parcel-project-template](https://goitacademy.github.io/parcel-project-template).
+## Version 3
 
-Если открывается пустая страница, убедись что во вкладке `Console` нет ошибок
-связанных с неправильными путями к CSS и JS файлам проекта (**404**). Скорее
-всего у тебя неправильное значение свойства `homepage` или скрипта `build` в
-файле `package.json`.
-
-## Как это работает
-
-![How it works](./assets/how-it-works.png)
-
-1. После каждого пуша в ветку `main` GitHub-репозитория, запускается специальный
-   скрипт (GitHub Action) из файла `.github/workflows/deploy.yml`.
-2. Все файлы репозитория копируются на сервер, где проект инициализируется и
-   проходит сборку перед деплоем.
-3. Если все шаги прошли успешно, собранная продакшн версия файлов проекта
-   отправляется в ветку `gh-pages`. В противном случае, в логе выполнения
-   скрипта будет указано в чем проблема.
+Version 3 is a new game, written from zero. The ranking, the login and Firebase
+of version 2 are gone, and so are its audio files and images. The old code is in
+the history of the `main` branch.

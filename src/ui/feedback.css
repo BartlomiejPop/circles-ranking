@@ -1,0 +1,130 @@
+/* Banners and toasts. They never take clicks. */
+
+.c-banners {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  height: 0;
+  padding: 0 calc(var(--u) * 12);
+  pointer-events: none;
+}
+
+.c-banner {
+  --tone: var(--accent);
+
+  display: grid;
+  justify-items: center;
+  height: max-content;
+  margin-top: calc(var(--u) * 4);
+  color: #fff;
+  text-align: center;
+  text-shadow:
+    0 0 0.35em var(--tone),
+    0 0 1em var(--tone),
+    0 2px 5px rgb(0 0 0 / 0.8);
+  white-space: nowrap;
+  animation: c-banner-in 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.c-banner.is-leaving {
+  opacity: 0;
+  transform: translateY(calc(var(--u) * -12));
+}
+
+.c-banner__title {
+  font: 400 clamp(20px, min(6.2vw, 7.5vh), var(--u) * 46) / 1.15
+    var(--font-display);
+}
+
+.c-banner__text {
+  font-size: clamp(15px, min(4vw, 4.5vh), var(--u) * 24);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.c-banner[data-tone='gold'] {
+  --tone: #ffb300;
+  color: #ffe58a;
+}
+
+.c-banner[data-tone='fever'] {
+  --tone: #ff4f6e;
+  color: #ffdca3;
+}
+
+.c-banner[data-tone='ice'] {
+  --tone: #4aa8ff;
+  color: #dcf4ff;
+}
+
+.c-banner[data-tone='shield'] {
+  --tone: #9b6bff;
+  color: #ebdfff;
+}
+
+.c-banner[data-tone='quiet'] {
+  --tone: rgb(0 0 0 / 0.6);
+  color: #ffc9cb;
+}
+
+.c-banner[data-tone='quiet'] .c-banner__title {
+  font: 700 clamp(18px, 5vw, var(--u) * 28) / 1.2 var(--font-body);
+}
+
+/* The bottom left corner, above the hint and the game over buttons. */
+.c-toasts {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--safe-b) + var(--u) * 92);
+  left: calc(var(--safe-l) + var(--u) * 12);
+  display: grid;
+  gap: calc(var(--u) * 8);
+  justify-items: start;
+  max-width: min(100% - 24px, var(--u) * 320);
+  pointer-events: none;
+}
+
+.c-toast {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 9) calc(var(--u) * 18) calc(var(--u) * 9)
+    calc(var(--u) * 10);
+  border: 1px solid rgb(255 212 71 / 0.6);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg-top) 86%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 24) rgb(255 200 60 / 0.25);
+  animation: c-toast-in 0.3s cubic-bezier(0.2, 1.2, 0.4, 1);
+  transition: opacity 0.2s ease;
+}
+
+.c-toast.is-leaving {
+  opacity: 0;
+}
+
+.c-toast__text {
+  display: grid;
+  line-height: 1.25;
+}
+
+.c-toast__label {
+  color: var(--gold);
+  font-size: calc(var(--u) * 13);
+}
+
+@keyframes c-banner-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+@keyframes c-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(-60%);
+  }
+}

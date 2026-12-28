@@ -1,0 +1,266 @@
+import type { UiSound } from '../audio/types';
+import { getStage, LAST_STAGE_INDEX } from '../core/stages';
+import type { RunSummary } from '../core/types';
+import { glyph } from './achievementsPanel';
+import { button, el, srText } from './dom';
+import { encouragement } from './encouragement';
+import {
+  formatDuration,
+  formatNumber,
+  formatPercent,
+  formatSeconds,
+  plural,
+} from './format';
+import { icon } from './icons';
+import { pop, tween } from './motion';
+import type { GameOverData } from './types';
+import {
+  createRankCard,
+  createStageTrack,
+  createStatGrid,
+  type Stat,
+} from './widgets';
+
+/** A late press from the game must not start a new run. */
+const GUARD_MS = 600;
+const TICK_GAP_MS = 55;
+const RANK_MS = 1200;
+/** More would push the numbers off the screen. */
+const MAX_ACHIEVEMENTS = 4;
+
+interface GameOverOptions {
+  onPlayAgain(): void;
+  onMenu(): void;
+  onSound(sound: UiSound): void;
+}
+
+export interface GameOver {
+  element: HTMLElement;
+  show(data: GameOverData): void;
+  /** Stops the animations and the timer. */
+  hide(): void;
+  /** The primary action. Does nothing during the guard time. */
+  playAgain(): void;
+}
+
+export function createGameOver(options: GameOverOptions): GameOver {
+  let ready = false;
+  let guardTimer = 0;
+  let stopTween = (): void => {};
+
+  const whenReady = (action: () => void) => (): void => {
+    if (ready) action();
+  };
+  const playAgain = whenReady(options.onPlayAgain);
+
+  const actions = el(
+    'div',
+    'c-over__actions',
+    button('c-btn c-btn--primary', playAgain, 'Play again'),
+    button('c-btn', whenReady(options.onMenu), 'Menu')
+  );
+  const layout = el('div', 'c-screen__inner c-over__layout', actions);
+  const element = el(
+    'section',
+    {
+      class: 'c-screen c-over',
+      attrs: { 'aria-label': 'Game over', tabindex: '-1' },
+    },
+    layout
+  );
+
+  function hide(): void {
+    window.clearTimeout(guardTimer);
+    stopTween();
+    stopTween = () => {};
+  }
+
+  return {
+    element,
+    hide,
+    playAgain,
+    show(data) {
+      hide();
+      ready = false;
+      element.classList.remove('is-ready');
+      guardTimer = window.setTimeout(() => {
+        ready = true;
+        element.classList.add('is-ready');
+      }, GUARD_MS);
+
+      const score = createScore(data);
+      const rank = createRankResult(data, options.onSound);
+      const side = el('div', 'c-over__side', rank.element);
+      if (data.newAchievements.length > 0) side.append(achievements(data));
+      side.append(
+        el('section', 'c-card', createStatGrid(runStats(data.summary)))
+      );
+      layout.replaceChildren(score.element, side, actions);
+
+      let lastTick = -Infinity;
+      stopTween = tween(
+        element,
+        Math.min(300 + data.summary.score * 6, 1100),
+        progress => {
+          const now = performance.now();
+          const changed = score.set(Math.round(data.summary.score * progress));
+          if (changed && progress < 1 && now - lastTick >= TICK_GAP_MS) {
+            lastTick = now;
+            options.onSound('tick');
+          }
+        },
+        () => {
+          score.finish();
+          stopTween = tween(element, RANK_MS, rank.set, rank.finish);
+        }
+      );
+    },
+  };
+}
+
+function createScore(data: GameOverData) {
+  const { summary, isNewBest, bestScore, stage } = data;
+  const value = el(
+    'span',
+    { class: 'c-over__score', attrs: { 'aria-hidden': 'true' } },
+    '0'
+  );
+  const verdict = isNewBest
+    ? el('p', 'c-over__new-best', icon('crown'), 'NEW BEST!')
+    : el('p', 'c-over__verdict', missedBy(summary.score, bestScore));
+
+  const nextStage =
+    stage.index >= LAST_STAGE_INDEX
+      ? 'You reached the last stage.'
+      : `${plural(Math.max(getStage(stage.index + 1).minScore - summary.score, 1), 'point')} more for ${getStage(stage.index + 1).name}.`;
+
+  const element = el(
+    'header',
+    'c-over__hero',
+    el('h2', 'c-over__title', 'Game over'),
+    value,
+    srText(plural(summary.score, 'point')),
+    verdict,
+    el(
+      'div',
+      'c-over__stage',
+      el('strong', '', `Stage ${stage.index + 1}: ${stage.name}`),
+      createStageTrack(stage.index),
+      el('span', 'c-over__next', nextStage)
+    ),
+    el('p', 'c-over__cheer', encouragement(data))
+  );
+
+  let shown = 0;
+  return {
+    element,
+    /** Returns true when the number that shows has changed. */
+    set(score: number): boolean {
+      if (score === shown) return false;
+      shown = score;
+      value.textContent = formatNumber(score);
+      return true;
+    },
+    finish(): void {
+      element.classList.add('is-counted');
+      pop(value, 1.15, 300);
+    },
+  };
+}
+
+function missedBy(score: number, best: number): string {
+  const missing = best - score;
+  if (missing <= 0) {
+    return `You matched your best score of ${formatNumber(best)}.`;
+  }
+  const points = plural(missing, 'point');
+  return missing <= best * 0.2
+    ? `Best ${formatNumber(best)}. You were only ${points} away.`
+    : `Best ${formatNumber(best)}. ${points} to go.`;
+}
+
+function createRankResult(
+  data: GameOverData,
+  onSound: (sound: UiSound) => void
+) {
+  const { rankBefore, rankAfter } = data;
+  const card = createRankCard();
+  card.set(rankBefore);
+  const rankUp = el('span', {
+    class: 'c-over__rank-up',
+    attrs: { role: 'status' },
+  });
+  const element = el(
+    'section',
+    'c-card c-over__rank',
+    el(
+      'div',
+      'c-over__xp',
+      el('strong', '', `+${formatNumber(data.xpGained)} XP`),
+      rankUp
+    ),
+    card.element
+  );
+
+  // Level plus progress is one number that only grows, over any level count.
+  const from = rankBefore.level + rankBefore.progress;
+  const to = rankAfter.level + rankAfter.progress;
+  let levelUpShown = false;
+
+  return {
+    element,
+    set(progress: number): void {
+      const value = from + (to - from) * progress;
+      const level = Math.min(Math.floor(value), rankAfter.level);
+      card.setLevel(level, value - level);
+      if (level > rankBefore.level && !levelUpShown) {
+        levelUpShown = true;
+        rankUp.textContent = 'RANK UP!';
+        element.classList.add('is-rank-up');
+        onSound('rankUp');
+      }
+    },
+    finish: (): void => card.set(rankAfter),
+  };
+}
+
+function achievements(data: GameOverData): HTMLElement {
+  const all = data.newAchievements;
+  const list = el(
+    'ul',
+    'c-over__achievements',
+    ...all
+      .slice(0, MAX_ACHIEVEMENTS)
+      .map(item =>
+        el(
+          'li',
+          'c-over__achievement',
+          glyph(item),
+          el('span', 'c-over__achievement-title', item.title),
+          el('span', 'c-ach__xp', `+${formatNumber(item.xp)} XP`)
+        )
+      )
+  );
+  const hidden = all.length - MAX_ACHIEVEMENTS;
+  if (hidden > 0) list.append(el('li', 'c-over__more', `+${hidden} more`));
+  return el(
+    'section',
+    'c-card',
+    el('h3', 'c-heading', 'New achievements'),
+    list
+  );
+}
+
+function runStats(run: RunSummary): Stat[] {
+  const withHits = (text: string): string => (run.hits > 0 ? text : '–');
+  return [
+    ['Targets hit', formatNumber(run.hits)],
+    ['Best streak', formatNumber(run.maxStreak)],
+    ['Top multiplier', `x${run.maxMultiplier}`],
+    ['Perfect hits', formatNumber(run.perfects)],
+    ['Accuracy', formatPercent(run.accuracy)],
+    ['Mean reaction', withHits(`${Math.round(run.avgReactionMs)} ms`)],
+    ['Time played', formatDuration(run.durationMs)],
+    ['Shortest limit', withHits(formatSeconds(run.lowestLimitMs, 2))],
+  ];
+}
