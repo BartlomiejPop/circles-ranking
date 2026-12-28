@@ -86,8 +86,8 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     if (message.type === 'runResult') {
       giveResult(message.runId, message);
     } else if (message.type === 'host') {
-      const { name, hasRanking, drawsRanking } = message;
-      onInfo({ name, hasRanking, drawsRanking });
+      const { name, hasRanking, drawsRanking, note } = message;
+      onInfo({ name, hasRanking, drawsRanking, note });
       post({ circles: PROTOCOL, type: 'hostShown' });
     } else if (message.requestId === request?.id) {
       const { type } = message;

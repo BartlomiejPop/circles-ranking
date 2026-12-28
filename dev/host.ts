@@ -57,6 +57,7 @@ window.addEventListener('message', event => {
       name: 'Example',
       hasRanking: true,
       drawsRanking: options.has('list'),
+      note: 'Circles is just a game inside Example.',
     });
   } else if (message.type === 'rankingArea') {
     showList(message.area);

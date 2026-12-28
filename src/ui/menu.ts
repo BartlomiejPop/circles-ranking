@@ -32,6 +32,7 @@ export function createMenu(options: MenuOptions): Menu {
   const rank = createRankCard();
   const achievementCount = el('span', 'c-btn__count');
   const hostName = el('p', { class: 'c-hero__host', attrs: { hidden: '' } });
+  const hostNote = el('p', { class: 'c-hero__note', attrs: { hidden: '' } });
   const hostButtons = createHostButtons(options);
 
   const hero = el(
@@ -44,7 +45,8 @@ export function createMenu(options: MenuOptions): Menu {
       `${press} each circle before its time runs out.`
     ),
     button('c-play', options.onPlay, el('span', 'c-play__label', 'Play')),
-    best
+    best,
+    hostNote
   );
   if (press === 'Click') {
     hero.append(
@@ -90,6 +92,8 @@ export function createMenu(options: MenuOptions): Menu {
     setHost(info) {
       hostName.hidden = false;
       hostName.textContent = info.name;
+      hostNote.hidden = info.note === '';
+      hostNote.textContent = info.note;
       hostButtons.set(info);
     },
   };
