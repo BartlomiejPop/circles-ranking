@@ -328,6 +328,42 @@ describe('the app in a frame of a host', () => {
     });
   });
 
+  const isHidden = (text: string): boolean | undefined => {
+    const found = [...app.root.querySelectorAll('button')].filter(
+      ({ textContent }) => textContent === text
+    );
+    return found.length === 0 || found.every(({ hidden }) => hidden);
+  };
+
+  it('shows the way back and the ranking only when the page says who it is', () => {
+    expect(isHidden('Ranking')).toBe(true);
+    expect(app.root.querySelector<HTMLElement>('.c-hero__host')?.hidden).toBe(
+      true
+    );
+    host.say({ circles: 1, type: 'host', name: 'Example', hasRanking: false });
+    expect(app.root.querySelector('.c-hero__host')?.textContent).toBe(
+      'Example'
+    );
+    expect(isHidden('Return to Example')).toBe(false);
+    expect(isHidden('Ranking')).toBe(true);
+    host.say({ circles: 1, type: 'host', name: 'Example', hasRanking: true });
+    expect(isHidden('Ranking')).toBe(false);
+    press(app.root, 'Ranking');
+    expect(host.last('openRanking')).toBeDefined();
+  });
+
+  it('sends the paused run before it asks to leave', () => {
+    host.say({ circles: 1, type: 'host', name: 'Example', hasRanking: true });
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(5);
+    pressKey('Escape');
+    press(app.root, 'Return to Example');
+    expect(app.game.state.phase).toBe('idle');
+    const types = host.sent.map(({ message }) => message.type);
+    expect(types.slice(-2)).toEqual(['runFinished', 'leave']);
+  });
+
   it('sends a run that the player restarts, and starts the next one', () => {
     pressKey(' ');
     giveRun('run-1');

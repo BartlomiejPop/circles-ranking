@@ -80,6 +80,21 @@
   animation: c-float 2.8s ease-in-out calc(var(--i) * 0.16s) infinite;
 }
 
+.c-hero__names {
+  display: grid;
+  justify-items: center;
+}
+
+/* The name of the page around the game. */
+.c-hero__host {
+  color: var(--accent-alt);
+  font: 400 calc(var(--u) * 22) / 1.2 var(--font-display);
+}
+
+.c-hero__host[hidden] {
+  display: none;
+}
+
 .c-hero__tagline {
   font-size: calc(var(--u) * 18);
 }
@@ -425,6 +440,7 @@
   z-index: 1;
   bottom: 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: calc(var(--u) * 10);
   margin-top: calc(var(--u) * 6);
@@ -449,6 +465,22 @@
 .c-over__actions .c-btn--primary {
   flex: 1;
   max-width: calc(var(--u) * 300);
+}
+
+.c-over__host {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--u) * 10);
+  width: 100%;
+}
+
+.c-over__host[hidden] {
+  display: none;
+}
+
+.c-over__host .c-btn {
+  min-height: 44px;
 }
 
 .c-over.is-ready .c-over__actions .c-btn {

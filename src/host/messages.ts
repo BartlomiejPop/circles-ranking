@@ -16,6 +16,11 @@ export type GameMessage = Envelope &
     | { type: 'runRequest'; requestId: number }
     /** The time ran out, or the player left the run. */
     | { type: 'runFinished'; runId: string; rulesVersion: number; log: string }
+    /** The answer to `host`: the player can now see the way back. */
+    | { type: 'hostShown' }
+    /** The player pressed "Return to …". */
+    | { type: 'leave' }
+    | { type: 'openRanking' }
   );
 
 /** The answer to `runRequest`. */
@@ -23,6 +28,14 @@ export interface HostRun {
   runId: string;
   /** A whole number from 0 to 2^32 - 1. */
   seed: number;
+}
+
+/** The page around the game, as the player sees it. */
+export interface HostInfo {
+  /** The name of the site, never of the player. */
+  name: string;
+  /** The page can show a ranking now. */
+  hasRanking: boolean;
 }
 
 export type RunResult =
@@ -37,9 +50,11 @@ export type HostMessage = Envelope &
     /** The answer when there is no ranking now. The game starts at once. */
     | { type: 'noRun'; requestId: number }
     | ({ type: 'runResult'; runId: string } & RunResult)
+    | ({ type: 'host' } & HostInfo)
   );
 
 const MAX_REASON = 200;
+const MAX_HOST_NAME = 30;
 const RUN_ID = /^[\w-]{1,100}$/;
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>
@@ -66,6 +81,13 @@ export function readHostMessage(data: unknown): HostMessage | null {
     if (!isRunId(runId)) return null;
     if (!isWhole(seed, 0, 2 ** 32 - 1)) return null;
     return { circles, type, requestId, runId, seed };
+  }
+  if (type === 'host') {
+    const { name, hasRanking } = message;
+    if (typeof name !== 'string' || typeof hasRanking !== 'boolean')
+      return null;
+    if (name.trim() === '' || name.length > MAX_HOST_NAME) return null;
+    return { circles, type, name, hasRanking };
   }
   if (type !== 'runResult' || !isRunId(runId)) return null;
 

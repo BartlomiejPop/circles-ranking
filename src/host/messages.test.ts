@@ -11,6 +11,7 @@ const accepted = {
   score: 100,
   place: 3,
 };
+const page = { circles: 1, type: 'host', name: 'Example', hasRanking: false };
 const refused = {
   circles: 1,
   type: 'runResult',
@@ -20,7 +21,7 @@ const refused = {
 };
 
 describe('a message of the host', () => {
-  it.each([run, noRun, accepted, { ...accepted, place: null }, refused])(
+  it.each([run, noRun, accepted, { ...accepted, place: null }, refused, page])(
     'is read: %o',
     message => {
       expect(readHostMessage(message)).toEqual(message);
@@ -33,6 +34,7 @@ describe('a message of the host', () => {
     expect(readHostMessage({ ...noRun, ...extra })).toEqual(noRun);
     expect(readHostMessage({ ...accepted, ...extra })).toEqual(accepted);
     expect(readHostMessage({ ...refused, ...extra })).toEqual(refused);
+    expect(readHostMessage({ ...page, ...extra })).toEqual(page);
   });
 
   it.each([
@@ -57,6 +59,10 @@ describe('a message of the host', () => {
     { ...accepted, place: 0 },
     { ...accepted, place: undefined },
     { ...refused, reason: '' },
+    { ...page, name: ' ' },
+    { ...page, name: 'x'.repeat(31) },
+    { ...page, name: undefined },
+    { ...page, hasRanking: 'yes' },
     { ...refused, reason: 'x'.repeat(201) },
     { ...refused, reason: 7 },
   ])('is refused: %o', message => {

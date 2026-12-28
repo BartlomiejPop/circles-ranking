@@ -122,6 +122,10 @@
     box-shadow 0.15s ease;
 }
 
+.c-btn[hidden] {
+  display: none;
+}
+
 .c-btn:active {
   transform: scale(0.97);
 }

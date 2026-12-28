@@ -59,9 +59,17 @@ async function testEngine(engine, url, otherUrl) {
       .waitFor({ timeout: 5000 });
     assert.deepEqual(typesOf(await received(good.page)), [
       'ready',
+      'hostShown',
       'runRequest',
       'runFinished',
     ]);
+    for (const name of ['Ranking', 'Return to Example']) {
+      await good.frame.getByRole('button', { name }).click();
+    }
+    await good.page.waitForFunction(() =>
+      window.__host.received.some(({ type }) => type === 'leave')
+    );
+    assert.equal(typesOf(await received(good.page)).at(-2), 'openRanking');
     await good.page.close();
 
     const silent = await openHost(browser, `${url}dev/host.html?silent=1`);

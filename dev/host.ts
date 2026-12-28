@@ -31,7 +31,9 @@ window.addEventListener('message', event => {
   received.push(event.data);
   if (event.origin !== window.location.origin || options.has('silent')) return;
   const message = event.data as GameMessage;
-  if (message.type === 'runRequest') {
+  if (message.type === 'ready') {
+    send({ circles: 1, type: 'host', name: 'Example', hasRanking: true });
+  } else if (message.type === 'runRequest') {
     const runId = crypto.randomUUID();
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
     seeds.set(runId, seed);

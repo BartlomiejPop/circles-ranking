@@ -9,6 +9,7 @@ import {
   PROTOCOL,
   readHostMessage,
   type GameMessage,
+  type HostInfo,
   type HostRun,
   type RunResult,
 } from './messages';
@@ -31,11 +32,14 @@ export interface HostLink {
     record: RunRecord,
     onResult: (result: RunResult | null) => void
   ): void;
+  /** Asks the page to go back to its own screens. */
+  leave(): void;
+  openRanking(): void;
   destroy(): void;
 }
 
 /** `null` for a game with its own page, or in a frame of another origin. */
-export function connectHost(): HostLink | null {
+export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
   const host = window.parent;
   const { origin } = window.location;
   if (host === window || !hasSameOrigin(host, origin)) return null;
@@ -78,6 +82,9 @@ export function connectHost(): HostLink | null {
     isSilent = false;
     if (message.type === 'runResult') {
       giveResult(message.runId, message);
+    } else if (message.type === 'host') {
+      onInfo({ name: message.name, hasRanking: message.hasRanking });
+      post({ circles: PROTOCOL, type: 'hostShown' });
     } else if (message.requestId === request?.id) {
       const { type } = message;
       answerRequest(
@@ -120,6 +127,8 @@ export function connectHost(): HostLink | null {
         log,
       });
     },
+    leave: () => post({ circles: PROTOCOL, type: 'leave' }),
+    openRanking: () => post({ circles: PROTOCOL, type: 'openRanking' }),
     destroy() {
       window.removeEventListener('message', onMessage);
       cancelRequest();

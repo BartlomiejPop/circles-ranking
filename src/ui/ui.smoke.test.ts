@@ -173,6 +173,8 @@ function makeHandlers() {
     onPause: vi.fn<UiHandlers['onPause']>(),
     onResume: vi.fn<UiHandlers['onResume']>(),
     onQuitToMenu: vi.fn<UiHandlers['onQuitToMenu']>(),
+    onLeave: vi.fn<UiHandlers['onLeave']>(),
+    onOpenRanking: vi.fn<UiHandlers['onOpenRanking']>(),
     onSettingsChange: vi.fn<UiHandlers['onSettingsChange']>(),
     onResetProgress: vi.fn<UiHandlers['onResetProgress']>(),
     onUiSound: vi.fn<UiHandlers['onUiSound']>(),

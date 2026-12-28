@@ -10,11 +10,12 @@ import {
   type HostLink,
 } from './hostLink';
 
+const onInfo = vi.fn();
 const RECORD = { rulesVersion: 1, seed: 9, log: 'abc' };
 
 describe('no host', () => {
   it('has no link on its own page', () => {
-    expect(connectHost()).toBeNull();
+    expect(connectHost(onInfo)).toBeNull();
   });
 
   it.each([
@@ -27,7 +28,7 @@ describe('no host', () => {
     ],
   ])('sends nothing to %s', (_, readOrigin) => {
     const host = installFakeHost(readOrigin);
-    expect(connectHost()).toBeNull();
+    expect(connectHost(onInfo)).toBeNull();
     expect(host.sent).toEqual([]);
     host.remove();
   });
@@ -53,7 +54,7 @@ describe('a host of the same origin', () => {
     answer.mockReset();
     onResult.mockReset();
     host = installFakeHost();
-    const connected = connectHost();
+    const connected = connectHost(onInfo);
     if (!connected) throw new Error('There is no link');
     link = connected;
   });
@@ -62,6 +63,20 @@ describe('a host of the same origin', () => {
     link.destroy();
     host.remove();
     vi.useRealTimers();
+  });
+
+  it('gives the page, and answers that the player sees the way back', () => {
+    onInfo.mockReset();
+    expect(host.last('hostShown')).toBeUndefined();
+    const info = { name: 'Example', hasRanking: true };
+    host.say({ circles: 1, type: 'host', ...info });
+    expect(onInfo.mock.calls).toEqual([[info]]);
+    expect(host.last('hostShown')).toEqual({ circles: 1, type: 'hostShown' });
+    host.say(
+      { circles: 1, type: 'host', ...info },
+      { origin: 'https://x.example' }
+    );
+    expect(onInfo).toHaveBeenCalledTimes(1);
   });
 
   it('gets "ready", and never a message for all origins', () => {
