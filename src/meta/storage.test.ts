@@ -196,11 +196,11 @@ describe('load and save', () => {
     }
   );
 
-  it('drops unknown achievement ids and bad dates', () => {
+  it('drops unknown and removed achievement ids and bad dates', () => {
     const date = '2026-01-02T03:04:05.000Z';
     const text = `{"version":1,"achievements":{"score-50":"${date}",
       "nope":"${date}","__proto__":"${date}","toString":"${date}",
-      "first-gold":5,"first-fever":"soon"}}`;
+      "first-gold":"${date}","streak-25":5,"first-fever":"soon"}}`;
     expect(loadText(text).achievements).toEqual({ 'score-50': date });
   });
 });

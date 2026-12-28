@@ -17,68 +17,36 @@ const saveWith = (lifetime: Partial<LifetimeStats>): SaveData => ({
   lifetime: { ...defaultLifetime(), ...lifetime },
 });
 
-const bonus = (kind: 'time' | 'gold' | 'freeze' | 'shield', n: number) => ({
-  bonusHits: { time: 0, gold: 0, freeze: 0, shield: 0, [kind]: n },
-});
-
 const idsFor = (run: RunSummary, save: SaveData = empty) =>
   findNewAchievements(save, run).map(view => view.id);
 
-/** `[id, the run one under the goal, the run at the goal, the save]`. */
+/** `[id, the run one under the goal, the run at the goal]`. */
 const boundaries: [string, Partial<RunSummary>, Partial<RunSummary>][] = [
-  ['score-50', { score: 199 }, { score: 200 }],
-  ['score-150', { score: 599 }, { score: 600 }],
-  ['score-400', { score: 1499 }, { score: 1500 }],
-  ['first-gold', {}, bonus('gold', 1)],
-  ['first-freeze', {}, bonus('freeze', 1)],
   ['first-fever', {}, { fevers: 1 }],
-  ['fever-3', { fevers: 2 }, { fevers: 3 }],
+  ['score-50', { score: 199 }, { score: 200 }],
+  ['score-400', { score: 1499 }, { score: 1500 }],
+  ['score-10000', { score: 9999 }, { score: 10000 }],
+  ['score-20000', { score: 19999 }, { score: 20000 }],
+  ['score-30000', { score: 29999 }, { score: 30000 }],
+  ['score-40000', { score: 39999 }, { score: 40000 }],
+  ['score-60000', { score: 59999 }, { score: 60000 }],
   ['streak-25', { maxStreak: 24 }, { maxStreak: 25 }],
   ['streak-60', { maxStreak: 59 }, { maxStreak: 60 }],
   ['streak-100', { maxStreak: 99 }, { maxStreak: 100 }],
-  ['multiplier-5', { maxMultiplier: 4 }, { maxMultiplier: 5 }],
-  ['perfect-chain-5', { bestPerfectChain: 4 }, { bestPerfectChain: 5 }],
-  ['perfect-chain-10', { bestPerfectChain: 9 }, { bestPerfectChain: 10 }],
-  ['perfect-30', { perfects: 29 }, { perfects: 30 }],
-  ['clutch-5', { clutches: 4 }, { clutches: 5 }],
-  ['time-circles-5', bonus('time', 4), bonus('time', 5)],
-  ['shield-save', {}, { shieldsUsed: 1 }],
+  ['streak-200', { maxStreak: 199 }, { maxStreak: 200 }],
+  ['streak-300', { maxStreak: 299 }, { maxStreak: 300 }],
+  ['streak-400', { maxStreak: 399 }, { maxStreak: 400 }],
+  ['streak-500', { maxStreak: 499 }, { maxStreak: 500 }],
+  ['streak-750', { maxStreak: 749 }, { maxStreak: 750 }],
+  ['streak-1000', { maxStreak: 999 }, { maxStreak: 1000 }],
   ['stage-6', { stageIndex: 1 }, { stageIndex: 2 }],
   ['stage-9', { stageIndex: 4 }, { stageIndex: 5 }],
+  ['stage-17500', { stageIndex: 6 }, { stageIndex: 7 }],
   ['stage-12', { stageIndex: 9 }, { stageIndex: 10 }],
+  ['stage-35000', { stageIndex: 11 }, { stageIndex: 12 }],
   ['stage-50000', { stageIndex: 14 }, { stageIndex: 15 }],
+  ['stage-75000', { stageIndex: 16 }, { stageIndex: 17 }],
   ['stage-100000', { stageIndex: 17 }, { stageIndex: 18 }],
-  ['clean-40', { hits: 39 }, { hits: 40 }],
-  ['run-60s', { durationMs: 59_999 }, { durationMs: 60_000 }],
-  ['run-90s', { durationMs: 89_999 }, { durationMs: 90_000 }],
-  [
-    'limit-500',
-    { hits: 1, lowestLimitMs: 500 },
-    { hits: 1, lowestLimitMs: 499 },
-  ],
-  [
-    'limit-400',
-    { hits: 1, lowestLimitMs: 400 },
-    { hits: 1, lowestLimitMs: 399 },
-  ],
-];
-
-/** `[id, the save one under the goal of the run that follows, the run]`. */
-const lifetimeBoundaries: [
-  string,
-  Partial<LifetimeStats>,
-  Partial<LifetimeStats>,
-  Partial<RunSummary>,
-][] = [
-  ['runs-10', { runs: 8 }, { runs: 9 }, {}],
-  ['runs-50', { runs: 48 }, { runs: 49 }, {}],
-  ['total-5000', { totalScore: 19_989 }, { totalScore: 19_990 }, { score: 10 }],
-  [
-    'gold-25',
-    { bonusHits: { time: 0, gold: 22, freeze: 0, shield: 0 } },
-    { bonusHits: { time: 0, gold: 23, freeze: 0, shield: 0 } },
-    bonus('gold', 2),
-  ],
 ];
 
 describe('the list', () => {
@@ -91,7 +59,7 @@ describe('the list', () => {
       expect(a.glyph).not.toMatch(/\p{Emoji_Presentation}/u);
       expect(a.description).toMatch(/\.$/);
       expect(a.xp).toBeGreaterThanOrEqual(10);
-      expect(a.xp).toBeLessThanOrEqual(250);
+      expect(a.xp).toBeLessThanOrEqual(3000);
     }
   });
 
@@ -101,7 +69,7 @@ describe('the list', () => {
   });
 
   it('has a boundary test for every achievement', () => {
-    const tested = [...boundaries, ...lifetimeBoundaries].map(([id]) => id);
+    const tested = boundaries.map(([id]) => id);
     expect(tested.sort()).toEqual(all.map(a => a.id).sort());
   });
 
@@ -109,7 +77,7 @@ describe('the list', () => {
     expect(idsFor(makeRun())).toEqual([]);
   });
 
-  it('unlocks 2 to 4 for a short first run', () => {
+  it('unlocks only easy ones for a short first run', () => {
     const first = makeRun({
       score: 360,
       hits: 45,
@@ -121,9 +89,8 @@ describe('the list', () => {
       bestPerfectChain: 3,
       fevers: 1,
       lowestLimitMs: 700,
-      ...bonus('gold', 1),
     });
-    expect(idsFor(first)).toEqual(['score-50', 'first-gold', 'first-fever']);
+    expect(idsFor(first)).toEqual(['score-50', 'first-fever']);
   });
 });
 
@@ -133,18 +100,13 @@ describe('boundaries', () => {
     expect(idsFor(makeRun(at))).toContain(id);
   });
 
-  it.each(lifetimeBoundaries)('%s', (id, under, at, run) => {
-    expect(idsFor(makeRun(run), saveWith(under))).not.toContain(id);
-    expect(idsFor(makeRun(run), saveWith(at))).toContain(id);
-  });
-
-  it('needs a hit for the time limit goals', () => {
-    expect(idsFor(makeRun({ lowestLimitMs: 0 }))).toEqual([]);
-  });
-
-  it('needs no misclick for the accuracy goal', () => {
-    const run = makeRun({ hits: 60, misclicks: 1 });
-    expect(idsFor(run)).not.toContain('clean-40');
+  it('gives the goals that the save reached before they existed', () => {
+    const save = { ...saveWith({ bestStreak: 320 }), bestScore: 21_000 };
+    const ids = idsFor(makeRun(), save);
+    expect(ids).toContain('score-20000');
+    expect(ids).toContain('streak-300');
+    expect(ids).not.toContain('score-30000');
+    expect(ids).not.toContain('streak-400');
   });
 });
 
@@ -177,30 +139,22 @@ describe('progress', () => {
 
   it('uses the saved best score', () => {
     const save = { ...defaultSave(), bestScore: 120 };
-    expect(progressOf('score-150', save)).toEqual({
+    expect(progressOf('score-400', save)).toEqual({
       current: 120,
-      target: 600,
+      target: 1500,
     });
   });
 
-  it('counts only the run where the save keeps no best', () => {
-    const save = saveWith({ perfects: 500 });
-    expect(progressOf('perfect-30', save)?.current).toBe(0);
-    const run = makeRun({ perfects: 12 });
-    expect(progressOf('perfect-30', save, run)?.current).toBe(12);
-  });
-
   it('adds the run to the lifetime totals', () => {
-    const save = saveWith({ totalScore: 1000, runs: 3 });
-    const run = makeRun({ score: 200 });
-    expect(progressOf('total-5000', save, run)?.current).toBe(1200);
-    expect(progressOf('runs-10', save, run)?.current).toBe(4);
-    expect(progressOf('runs-10', save)?.current).toBe(3);
+    const save = saveWith({ fevers: 0 });
+    expect(progressOf('first-fever', save)?.current).toBe(0);
+    const run = makeRun({ fevers: 1 });
+    expect(progressOf('first-fever', save, run)?.current).toBe(1);
   });
 
   it('stays full after the unlock', () => {
-    const save = unlockAchievements(empty, ['perfect-30']);
-    expect(progressOf('perfect-30', save)?.current).toBe(30);
+    const save = unlockAchievements(empty, ['streak-300']);
+    expect(progressOf('streak-300', save)?.current).toBe(300);
   });
 });
 
