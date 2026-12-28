@@ -2,7 +2,12 @@ import type { UiSound } from '../audio/types';
 import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import type { RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
-import type { HostInfo, RankingArea } from '../host/messages';
+import type {
+  CardTexts,
+  HostInfo,
+  RankingArea,
+  SharedResult,
+} from '../host/messages';
 import { glyph } from './achievementsPanel';
 import { button, el, srText } from './dom';
 import { encouragement } from './encouragement';
@@ -16,6 +21,7 @@ import {
 import { createHostButtons } from './hostButtons';
 import { icon } from './icons';
 import { pop, tween } from './motion';
+import { createScoreCard } from './scoreCard';
 import type { GameOverData, RankingStatus } from './types';
 import {
   createRankCard,
@@ -44,6 +50,7 @@ interface GameOverOptions {
   onLeave(): void;
   onSound(sound: UiSound): void;
   onRankingArea(area: RankingArea | null): void;
+  onShare(result: SharedResult): void;
 }
 
 export interface GameOver {
@@ -71,10 +78,41 @@ export function createGameOver(options: GameOverOptions): GameOver {
     onOpenRanking: whenReady(options.onOpenRanking),
     onLeave: whenReady(options.onLeave),
   });
+  let cardTexts: CardTexts | null = null;
+  let shown: GameOverData | null = null;
+  let isSharing = false;
+
+  /** The drawing takes a moment, and a second press must not open two. */
+  async function share(): Promise<void> {
+    if (!cardTexts || !shown || isSharing) return;
+    const data = shown;
+    const { summary, stage } = data;
+    isSharing = true;
+    options.onSound('open');
+    const picture = await createScoreCard(summary, cardTexts);
+    isSharing = false;
+    // The player went on to the next run.
+    if (data !== shown) return;
+    options.onShare({
+      score: summary.score,
+      level: stage.index + 1,
+      levelName: stage.name,
+      streak: summary.maxStreak,
+      picture,
+    });
+  }
+  const shareButton = button(
+    'c-btn',
+    whenReady(() => void share()),
+    'Share'
+  );
+  shareButton.hidden = true;
+
   const hostActions = el(
     'div',
     { class: 'c-over__host', attrs: { hidden: '' } },
     hostButtons.ranking,
+    shareButton,
     hostButtons.leave
   );
   const actions = el(
@@ -126,6 +164,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
 
   function hide(): void {
     isShown = false;
+    shown = null;
     sendArea();
     window.clearTimeout(guardTimer);
     stopTween();
@@ -139,6 +178,8 @@ export function createGameOver(options: GameOverOptions): GameOver {
     setHost(info) {
       hostActions.hidden = false;
       hostButtons.set(info);
+      cardTexts = info.cardTexts;
+      shareButton.hidden = cardTexts === null;
       element.classList.toggle('has-list', info.drawsRanking);
       if (info.drawsRanking) hostButtons.ranking.hidden = true;
       sendArea();
@@ -165,6 +206,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
       );
       layout.replaceChildren(score.element, side, listArea, actions);
       isShown = true;
+      shown = data;
       sendArea();
 
       let lastTick = -Infinity;

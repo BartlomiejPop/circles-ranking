@@ -18,6 +18,7 @@ const page = {
   hasRanking: true,
   drawsRanking: true,
   note: 'Just a game.',
+  cardTexts: { score: 'Score', level: 'Level', streak: 'Best streak' },
 };
 const refused = {
   circles: 1,
@@ -46,6 +47,15 @@ describe('a message of the host', () => {
   it('has no note when it is missing or too long', () => {
     for (const note of [undefined, 7, 'x'.repeat(201)]) {
       expect(readHostMessage({ ...page, note })).toMatchObject({ note: '' });
+    }
+  });
+
+  it('shares nothing when a word of the picture is missing or too long', () => {
+    for (const streak of [undefined, 7, ' ', 'x'.repeat(31)]) {
+      const cardTexts = { ...page.cardTexts, streak };
+      expect(readHostMessage({ ...page, cardTexts })).toMatchObject({
+        cardTexts: null,
+      });
     }
   });
 

@@ -13,6 +13,7 @@ import {
   type HostRun,
   type RankingArea,
   type RunResult,
+  type SharedResult,
 } from './messages';
 
 /** After this time, the run starts without the host. */
@@ -38,6 +39,7 @@ export interface HostLink {
   openRanking(): void;
   /** `null` when the result screen closes. */
   showRankingArea(area: RankingArea | null): void;
+  share(result: SharedResult): void;
   destroy(): void;
 }
 
@@ -86,8 +88,8 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     if (message.type === 'runResult') {
       giveResult(message.runId, message);
     } else if (message.type === 'host') {
-      const { name, hasRanking, drawsRanking, note } = message;
-      onInfo({ name, hasRanking, drawsRanking, note });
+      const { name, hasRanking, drawsRanking, note, cardTexts } = message;
+      onInfo({ name, hasRanking, drawsRanking, note, cardTexts });
       post({ circles: PROTOCOL, type: 'hostShown' });
     } else if (message.requestId === request?.id) {
       const { type } = message;
@@ -135,6 +137,7 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     openRanking: () => post({ circles: PROTOCOL, type: 'openRanking' }),
     showRankingArea: area =>
       post({ circles: PROTOCOL, type: 'rankingArea', area }),
+    share: result => post({ circles: PROTOCOL, type: 'share', ...result }),
     destroy() {
       window.removeEventListener('message', onMessage);
       cancelRequest();

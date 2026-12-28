@@ -282,6 +282,37 @@ describe('the app in a frame of a host', () => {
     expect(rankingText()).toBe(`Place 4 in the ranking with ${score} points.`);
   });
 
+  it('sends the result to a page that can share it', async () => {
+    const page = { circles: 1, type: 'host', name: 'Example' };
+    const cardTexts = { score: 'Score', level: 'Level', streak: 'Streak' };
+    const shareButton = () =>
+      [...app.root.querySelectorAll<HTMLButtonElement>('.c-over button')].find(
+        item => item.textContent === 'Share'
+      );
+    host.say({ ...page, hasRanking: false });
+    expect(shareButton()?.hidden).toBe(true);
+    host.say({ ...page, hasRanking: false, cardTexts });
+    expect(shareButton()?.hidden).toBe(false);
+
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(3);
+    letTimeRunOut();
+    vi.advanceTimersByTime(2000);
+    shareButton()?.click();
+    shareButton()?.click();
+    await vi.advanceTimersByTimeAsync(100);
+    const shared = host.sent.filter(({ message }) => message.type === 'share');
+    expect(shared.map(({ message }) => message)).toEqual([
+      expect.objectContaining({
+        score: app.game.state.score,
+        level: 1,
+        levelName: 'Bunny Meadow',
+        streak: 3,
+      }),
+    ]);
+  });
+
   it('shows why a run is not in the ranking, as text', () => {
     pressKey(' ');
     giveRun('run-1');
