@@ -2,6 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import type { Game } from './core/types';
+import { installFakeHost, type FakeHost } from './host/fakeHost';
+import { RUN_TIMEOUT_MS } from './host/hostLink';
+import { replayRun } from './replay/replay';
+import type { RunDriver } from './replay/runDriver';
 
 const SAVE_KEY = 'circles.save.v1';
 
@@ -27,6 +31,7 @@ function fakeContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 interface TestApp {
   game: Game;
+  run: RunDriver;
   root: HTMLElement;
   destroy: () => void;
 }
@@ -36,10 +41,12 @@ function startApp(): TestApp {
   const root = document.createElement('div');
   document.body.append(canvas, root);
   const app = createApp(canvas, root);
-  const { game } = (window as unknown as { __circles: { game: Game } })
-    .__circles;
+  const { game, run } = (
+    window as unknown as { __circles: { game: Game; run: RunDriver } }
+  ).__circles;
   return {
     game,
+    run,
     root,
     destroy() {
       app.destroy();
@@ -97,18 +104,22 @@ function pausedRun(app: TestApp): number {
   return app.game.state.score;
 }
 
+function prepareBrowser(): void {
+  window.localStorage.clear();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    function getContext(this: HTMLCanvasElement) {
+      return fakeContext(this);
+    } as unknown as HTMLCanvasElement['getContext']
+  );
+  // The DOM of the tests says that a program controls it.
+  vi.spyOn(navigator, 'webdriver', 'get').mockReturnValue(false);
+}
+
 describe('the app', () => {
   let app: TestApp;
 
   beforeEach(() => {
-    window.localStorage.clear();
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
-      function getContext(this: HTMLCanvasElement) {
-        return fakeContext(this);
-      } as unknown as HTMLCanvasElement['getContext']
-    );
-    // The DOM of the tests says that a program controls it.
-    vi.spyOn(navigator, 'webdriver', 'get').mockReturnValue(false);
+    prepareBrowser();
     app = startApp();
   });
 
@@ -190,5 +201,193 @@ describe('the app', () => {
     press(app.root, 'Delete my progress');
     expect(app.game.state.phase).toBe('idle');
     expect(savedBestScore()).toBe(0);
+  });
+});
+
+describe('the app in a frame of a host', () => {
+  let app: TestApp;
+  let host: FakeHost;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    prepareBrowser();
+    host = installFakeHost();
+    app = startApp();
+  });
+
+  afterEach(() => {
+    app.destroy();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function giveRun(runId: string, seed = 77): void {
+    const requestId = host.last('runRequest')?.requestId;
+    host.say({ circles: 1, type: 'run', requestId, runId, seed });
+  }
+
+  /** Hits through the run driver, as a real press does. */
+  function pressTargets(count: number): void {
+    for (let i = 0; i < count; i += 1) {
+      const target = app.game.state.circles.find(
+        ({ kind }) => kind === 'target'
+      );
+      if (!target) throw new Error('There is no target');
+      const offset = target.radius * 0.3;
+      vi.advanceTimersByTime(200 + ((i * 37) % 120));
+      app.run.press(target.x + offset, target.y - offset, performance.now());
+    }
+  }
+
+  function letTimeRunOut(): void {
+    for (let i = 0; i < 100 && app.game.state.phase !== 'over'; i += 1) {
+      vi.advanceTimersByTime(100);
+      app.run.advanceTo(performance.now());
+    }
+    expect(app.game.state.phase).toBe('over');
+  }
+
+  const sentRuns = () =>
+    host.sent.filter(({ message }) => message.type === 'runFinished');
+  const rankingText = () =>
+    app.root.querySelector<HTMLElement>('.c-over__ranking:not([hidden])')
+      ?.textContent;
+
+  it('plays the run of the host, sends it and shows the result', () => {
+    pressKey(' ');
+    expect(app.game.state.phase).toBe('idle');
+    giveRun('run-1');
+    expect(app.game.state.phase).toBe('ready');
+    pressTargets(12);
+    letTimeRunOut();
+
+    const sent = host.last('runFinished');
+    expect(sent).toMatchObject({ runId: 'run-1', rulesVersion: 1 });
+    const { score } = app.game.state;
+    expect(replayRun(77, sent?.log)).toMatchObject({
+      ok: true,
+      ended: true,
+      summary: { score },
+    });
+    vi.advanceTimersByTime(2000);
+    expect(rankingText()).toContain('Checking');
+    host.say({
+      circles: 1,
+      type: 'runResult',
+      runId: 'run-1',
+      accepted: true,
+      score,
+      place: 4,
+    });
+    expect(rankingText()).toBe(`Place 4 in the ranking with ${score} points.`);
+  });
+
+  it('shows why a run is not in the ranking, as text', () => {
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(3);
+    letTimeRunOut();
+    const reason = '<img src=x> too late';
+    host.say({
+      circles: 1,
+      type: 'runResult',
+      runId: 'run-1',
+      accepted: false,
+      reason,
+    });
+    vi.advanceTimersByTime(2000);
+    expect(rankingText()).toBe(`Not in the ranking: ${reason}`);
+  });
+
+  it('plays without a ranking when the host is silent', () => {
+    pressKey(' ');
+    vi.advanceTimersByTime(RUN_TIMEOUT_MS);
+    expect(app.game.state.phase).toBe('ready');
+    // The late answer must not change the run.
+    const [target] = app.game.state.circles;
+    giveRun('late');
+    expect(app.game.state.circles[0]).toEqual(target);
+    pressTargets(12);
+    letTimeRunOut();
+    vi.advanceTimersByTime(2000);
+    expect(rankingText()).toBeUndefined();
+    expect(sentRuns()).toEqual([]);
+    expect(savedBestScore()).toBeGreaterThan(0);
+  });
+
+  it('sends a run that the player quits', () => {
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(5);
+    pressKey('Escape');
+    press(app.root, 'Quit to menu');
+    expect(sentRuns()).toHaveLength(1);
+    expect(replayRun(77, host.last('runFinished')?.log)).toMatchObject({
+      ok: true,
+      ended: false,
+    });
+  });
+
+  it('sends a run that the player restarts, and starts the next one', () => {
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(5);
+    pressKey('Escape');
+    press(app.root, 'Restart');
+    expect(app.game.state.phase).toBe('paused');
+    giveRun('run-2', 78);
+    expect(host.last('runFinished')?.runId).toBe('run-1');
+    expect(app.game.state).toMatchObject({ phase: 'ready', score: 0 });
+    expect(app.run.record()?.seed).toBe(78);
+    // The result of the last run must not show on the next one.
+    host.say({
+      circles: 1,
+      type: 'runResult',
+      runId: 'run-1',
+      accepted: true,
+      score: 1,
+      place: 1,
+    });
+    expect(rankingText()).toBeUndefined();
+  });
+
+  it('goes on with a run when the player resumes before the answer', () => {
+    pressKey(' ');
+    giveRun('run-1');
+    pressTargets(5);
+    pressKey('Escape');
+    press(app.root, 'Restart');
+    press(app.root, 'Resume');
+    giveRun('run-2');
+    vi.advanceTimersByTime(RUN_TIMEOUT_MS);
+    expect(app.game.state.hits).toBe(5);
+    expect(sentRuns()).toEqual([]);
+  });
+
+  it('does not start a run after the player went to the menu', () => {
+    pressKey(' ');
+    giveRun('run-1');
+    pressKey('Escape');
+    press(app.root, 'Restart');
+    press(app.root, 'Quit to menu');
+    giveRun('run-2');
+    vi.advanceTimersByTime(RUN_TIMEOUT_MS);
+    expect(app.game.state.phase).toBe('idle');
+  });
+
+  it('does not send a run that looks like a program', () => {
+    pressKey(' ');
+    giveRun('run-1');
+    for (let i = 0; i < 40; i += 1) {
+      const [target] = app.game.state.circles.filter(
+        ({ kind }) => kind === 'target'
+      );
+      vi.advanceTimersByTime(300);
+      app.run.press(target?.x ?? 0, target?.y ?? 0, performance.now());
+    }
+    letTimeRunOut();
+    vi.advanceTimersByTime(2000);
+    expect(sentRuns()).toEqual([]);
+    expect(rankingText()).toBeUndefined();
   });
 });

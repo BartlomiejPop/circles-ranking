@@ -30,6 +30,8 @@ import type {
   SaveData,
   Settings,
 } from './meta/types';
+import { connectHost } from './host/hostLink';
+import type { HostRun } from './host/messages';
 import { createBackground } from './render/background';
 import { createRenderer } from './render/renderer';
 import type { RenderOptions } from './render/types';
@@ -59,6 +61,9 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   // Only the browser of a test or a bot sets this.
   const judge = createRunJudge({ automated: navigator.webdriver === true });
   const run = createRunDriver(game, judge);
+  const host = connectHost();
+  /** The run ID of the host. `null` for a run without the ranking. */
+  let rankedRunId: string | null = null;
   const background = createBackground(renderOptions(save.settings));
   const renderer = createRenderer(
     canvas,
@@ -86,16 +91,25 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   // ---- Runs ---------------------------------------------------------------
 
+  /** The screen stays as it is until the host answers. */
   function startRun(): void {
-    clearTimeout(gameOverTimer);
+    // The browser allows sound only in the press itself.
     audio.unlock();
+    if (host) host.requestRun(beginRun);
+    else beginRun(null);
+  }
+
+  function beginRun(hostRun: HostRun | null): void {
+    clearTimeout(gameOverTimer);
     keepLiveRun();
+    rankedRunId = hostRun?.runId ?? null;
+    ui.showRanking(null);
     rankAtRunStart = getRank(save.totalXp);
     xpAtRunStart = save.totalXp;
     runAchievements = [];
     ui.showGame();
     layout();
-    const seed = createFairSeed();
+    const seed = hostRun?.seed ?? createFairSeed();
     run.start({ seed, bestScore: save.bestScore }, clockNow());
   }
 
@@ -108,6 +122,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   function resumeRun(): void {
     if (game.state.phase !== 'paused') return;
+    host?.cancelRequest();
     audio.unlock();
     ui.showGame();
     layout();
@@ -121,6 +136,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   /** Ends a run without the result screen. */
   function endRunNow(): void {
+    host?.cancelRequest();
     clearTimeout(gameOverTimer);
     keepLiveRun();
     if (game.state.phase !== 'idle') game.abort();
@@ -138,6 +154,22 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     if (summary.hits === 0 || judge.suspicion) return;
     save = applyRun(save, summary).save;
     store.save(save);
+    sendRankedRun();
+  }
+
+  /** The host checks the run. The result shows only on its own result screen. */
+  function sendRankedRun(): void {
+    const runId = rankedRunId;
+    if (!host || runId === null) return;
+    const record = run.record();
+    if (!record) {
+      ui.showRanking({ accepted: false, reason: 'The run is too long.' });
+      return;
+    }
+    ui.showRanking('checking');
+    host.sendRun(runId, record, result => {
+      if (runId === rankedRunId) ui.showRanking(result ?? 'silent');
+    });
   }
 
   function finishRun(event: Extract<GameEvent, { type: 'gameOver' }>): void {
@@ -152,6 +184,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       : applyRun(save, event.summary);
     save = result.save;
     store.save(save);
+    if (!suspicion) sendRankedRun();
 
     const data: GameOverData = {
       summary: event.summary,
@@ -212,6 +245,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   function resetProgress(): void {
     // The Settings of a pause can call this: the run must end without a save.
     clearTimeout(gameOverTimer);
+    host?.cancelRequest();
     if (game.state.phase !== 'idle') game.abort();
     store.clear();
     save = { ...defaultSave(), settings: save.settings };
@@ -315,6 +349,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       cancelFrame(frameId);
       clearTimeout(gameOverTimer);
       stopListening();
+      host?.destroy();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('contextmenu', preventDefault);
       window.removeEventListener('pointerdown', onFirstGesture, {

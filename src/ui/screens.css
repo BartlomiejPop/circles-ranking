@@ -343,6 +343,17 @@
   font-weight: 600;
 }
 
+.c-over__ranking {
+  max-width: 24em;
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.c-over__ranking[hidden] {
+  display: none;
+}
+
 .c-over__stage {
   display: grid;
   justify-items: center;

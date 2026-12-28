@@ -84,6 +84,10 @@ describe('programs', () => {
     expect(bot.suspicion).toBe('speed');
   });
 
+  it('finds hits that take no time at all', () => {
+    expect(playBot(() => 0, loose).suspicion).toBe('speed');
+  });
+
   it('finds hits at a fixed pace', () => {
     expect(playBot(() => 300, loose).suspicion).toBe('precision');
   });

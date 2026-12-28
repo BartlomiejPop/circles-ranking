@@ -257,6 +257,7 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
       setScreen('over');
       gameOver.show(data);
     },
+    showRanking: gameOver.showRanking,
     update(state) {
       if (screen === 'game') hud.update(state);
     },

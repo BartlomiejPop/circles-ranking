@@ -72,6 +72,17 @@ export function playArea(field: Playfield, padding: number): Area {
   };
 }
 
+/**
+ * How far apart targets can be: the diagonal of the play area, in target
+ * radii. A small one makes the game easier.
+ */
+export function targetSpread(field: Playfield, config: GameConfig): number {
+  const radius = targetRadiusFor(field.width, field.height, config.circle);
+  const area = playArea(field, config.spawn.edgePaddingRadii * radius);
+  const corner = { x: area.left, y: area.top };
+  return distance(corner, { x: area.right, y: area.bottom }) / radius;
+}
+
 export function clampToArea(point: Point, area: Area): Point {
   return {
     x: clamp(point.x, area.left, area.right),

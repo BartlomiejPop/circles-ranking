@@ -13,35 +13,13 @@ import { writeFile } from 'node:fs/promises';
 import playwright from 'playwright';
 import { createServer } from 'vite';
 import { replayRun } from '../dist-replay/circles-replay.js';
+import { hitTargets, launchOptions, sleep, startServer } from './play.mjs';
 
 const FIXTURE = 'src/replay/browserRuns.json';
 const args = process.argv.slice(2);
 const save = args.includes('--save');
 const chosen = args.filter(arg => !arg.startsWith('--'));
 const engines = chosen.length ? chosen : ['chromium', 'firefox', 'webkit'];
-
-const launchOptions = engine =>
-  engine === 'firefox' && process.env.FIREFOX === 'system'
-    ? { channel: 'moz-firefox' }
-    : {};
-
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-/** Hits targets with the mouse until the count is reached or the run ends. */
-async function hitTargets(page, count) {
-  for (let hits = 0; hits < count; hits += 1) {
-    const target = await page.evaluate(() => {
-      const { state } = window.__circles.game;
-      const circle = state.circles.find(({ kind }) => kind === 'target');
-      return circle && { x: circle.x, y: circle.y, radius: circle.radius };
-    });
-    if (!target) return;
-    // Not on a whole pixel, and not on the centre.
-    const offset = () => (Math.random() - 0.5) * target.radius * 0.9;
-    await page.mouse.click(target.x + offset(), target.y + offset());
-    await sleep(80 + 150 * Math.random());
-  }
-}
 
 const phaseOf = page => page.evaluate(() => window.__circles.game.state.phase);
 
@@ -75,11 +53,11 @@ async function playIn(engine, url) {
     await page.evaluate(() => document.fonts.ready);
     await page.keyboard.press('Space');
 
-    await hitTargets(page, 25);
+    await hitTargets(page, page, 25);
     await page.setViewportSize({ width: 903, height: 701 });
-    await hitTargets(page, 10);
+    await hitTargets(page, page, 10);
     if ((await phaseOf(page)) !== 'over') await pauseAndResume(page);
-    await hitTargets(page, 25);
+    await hitTargets(page, page, 25);
     await page.waitForFunction(
       () => window.__circles.game.state.phase === 'over'
     );
@@ -92,7 +70,7 @@ async function playIn(engine, url) {
     await page.waitForFunction(
       () => window.__circles.game.state.phase === 'ready'
     );
-    await hitTargets(page, 8);
+    await hitTargets(page, page, 8);
     const left = await readRun(page);
     return { version: browser.version(), runs: [finished, left] };
   } finally {
@@ -112,9 +90,7 @@ function check(engine, { record, summary }) {
   );
 }
 
-const server = await createServer({ server: { port: 0 }, logLevel: 'error' });
-await server.listen();
-const [url] = server.resolvedUrls.local;
+const { server, url } = await startServer(createServer);
 const saved = {};
 let failed = false;
 

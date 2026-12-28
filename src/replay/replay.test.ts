@@ -3,7 +3,7 @@ import { createGame } from '../core/game';
 import { createRunJudge } from '../fairplay/runJudge';
 import { PROFILES, type Profile, type ProfileName } from '../sim/player';
 import { createLogWriter, LIMITS } from './log';
-import { replayRun } from './replay';
+import { replayInParts, replayRun } from './replay';
 import { createRunDriver } from './runDriver';
 import { playTestRun, type PlayedRun } from './testRuns';
 
@@ -79,6 +79,31 @@ describe('a replay', () => {
     expectSameReplay(played);
   });
 
+  it('gives the spread of the smallest playfield', () => {
+    const spreadOf = (log: string): number => {
+      const result = replayRun(1, log);
+      return result.ok ? result.smallestSpread : NaN;
+    };
+    const phone = {
+      width: 390,
+      height: 700,
+      insets: { ...FIELD.insets, top: 100, bottom: 30 },
+    };
+    const tiny = { ...FIELD, width: 120, height: 120 };
+    const falseInsets = {
+      ...FIELD,
+      insets: { ...FIELD.insets, left: 700, top: 500 },
+    };
+    expect(spreadOf(logWith(log => log.resize(phone)))).toBeCloseTo(11.6, 1);
+    // The playfield counts also when it was small for a moment only.
+    for (const small of [tiny, falseInsets]) {
+      const log = logWith(
+        writer => (writer.resize(small), writer.resize(phone))
+      );
+      expect(spreadOf(log)).toBeLessThan(1);
+    }
+  });
+
   it('gives other circles for another seed', () => {
     const { record, summary } = playTestRun({
       seed: 4,
@@ -138,6 +163,59 @@ describe('the run driver', () => {
       driver.resume(0);
     }
     expect(driver.record()).toBeNull();
+  });
+});
+
+describe('the limits of a server', () => {
+  const limits = { minSpread: 6.5, maxPauses: 2 };
+  const reasonOf = (log: string): string => {
+    const result = replayRun(1, log, limits);
+    return result.ok ? 'ok' : result.reason;
+  };
+
+  it('stop a small playfield, also for a moment', () => {
+    const small = { ...FIELD, width: 200, height: 200 };
+    expect(reasonOf(logWith(() => {}))).toBe('ok');
+    expect(
+      reasonOf(logWith(log => (log.resize(small), log.resize(FIELD))))
+    ).toBe('playfield');
+  });
+
+  it('stop a run with many pauses', () => {
+    const withPauses = (count: number): string =>
+      logWith(log => {
+        for (let i = 0; i < count; i += 1) (log.pause(), log.resume());
+      });
+    expect(reasonOf(withPauses(2))).toBe('ok');
+    expect(reasonOf(withPauses(3))).toBe('pauses');
+  });
+
+  it('stop a program that needs no time', () => {
+    const game = createGame();
+    const driver = createRunDriver(game, createRunJudge());
+    driver.resize(FIELD);
+    driver.start({ seed: 1, bestScore: 0 }, 0);
+    for (let i = 0; i < 200; i += 1) {
+      const target = game.state.circles.find(({ kind }) => kind === 'target');
+      driver.press((target?.x ?? 0) + (i % 9) * 4, target?.y ?? 0, 0);
+    }
+    expect(reasonOf(driver.record()?.log ?? '')).toBe('suspicion');
+  });
+
+  it('do not change a fair run, and it stops between the parts', () => {
+    const { record, summary } = playTestRun({
+      seed: 6,
+      field: 'phone',
+      profile: PROFILES.expert,
+      framesPerSecond: 144,
+    });
+    const { seed, log = '' } = record ?? {};
+    const replay = replayInParts(seed, log, limits);
+    let parts = 1;
+    let step = replay.next();
+    for (; !step.done; step = replay.next()) parts += 1;
+    expect(step.value).toMatchObject({ ok: true, summary });
+    expect(parts).toBeGreaterThanOrEqual(Math.floor(log.length / 2100));
   });
 });
 

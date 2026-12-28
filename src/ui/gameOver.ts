@@ -14,7 +14,7 @@ import {
 } from './format';
 import { icon } from './icons';
 import { pop, tween } from './motion';
-import type { GameOverData } from './types';
+import type { GameOverData, RankingStatus } from './types';
 import {
   createRankCard,
   createStageTrack,
@@ -44,6 +44,7 @@ interface GameOverOptions {
 export interface GameOver {
   element: HTMLElement;
   show(data: GameOverData): void;
+  showRanking(status: RankingStatus | null): void;
   /** Stops the animations and the timer. */
   hide(): void;
   /** The primary action. Does nothing during the guard time. */
@@ -66,6 +67,10 @@ export function createGameOver(options: GameOverOptions): GameOver {
     button('c-btn c-btn--primary', playAgain, 'Play again'),
     button('c-btn', whenReady(options.onMenu), 'Menu')
   );
+  const ranking = el('p', {
+    class: 'c-over__ranking',
+    attrs: { role: 'status', hidden: '' },
+  });
   const layout = el('div', 'c-screen__inner c-over__layout', actions);
   const element = el(
     'section',
@@ -86,6 +91,10 @@ export function createGameOver(options: GameOverOptions): GameOver {
     element,
     hide,
     playAgain,
+    showRanking(status) {
+      ranking.hidden = status === null;
+      ranking.textContent = status === null ? '' : rankingText(status);
+    },
     show(data) {
       hide();
       ready = false;
@@ -95,7 +104,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
         element.classList.add('is-ready');
       }, GUARD_MS);
 
-      const score = createScore(data);
+      const score = createScore(data, ranking);
       const rank = createRankResult(data, options.onSound);
       const side = el('div', 'c-over__side', rank.element);
       if (data.newAchievements.length > 0) side.append(achievements(data));
@@ -126,7 +135,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
   };
 }
 
-function createScore(data: GameOverData) {
+function createScore(data: GameOverData, ranking: HTMLElement) {
   const { summary, isNewBest, bestScore, stage, suspicion } = data;
   const value = el(
     'span',
@@ -152,6 +161,7 @@ function createScore(data: GameOverData) {
     value,
     srText(plural(summary.score, 'point')),
     verdict,
+    ranking,
     el(
       'div',
       'c-over__stage',
@@ -181,6 +191,16 @@ function createScore(data: GameOverData) {
       pop(value, 1.15, 300);
     },
   };
+}
+
+function rankingText(status: RankingStatus): string {
+  if (status === 'checking') return 'Checking your score for the ranking…';
+  if (status === 'silent') return 'The ranking did not answer.';
+  if (!status.accepted) return `Not in the ranking: ${status.reason}`;
+  const points = plural(status.score, 'point');
+  return status.place === null
+    ? `The ranking checked your ${points}.`
+    : `Place ${formatNumber(status.place)} in the ranking with ${points}.`;
 }
 
 function missedBy(score: number, best: number): string {
