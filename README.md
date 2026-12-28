@@ -208,6 +208,9 @@ this contract. The types are in `src/host/messages.ts`.
 
 - Send `noRun` with the `requestId` when there is no ranking now. The game then
   starts at once with its own seed.
+- The built `index.html` names the rules version:
+  `<meta name="circles-rules" content="1">`. A site can check it against its
+  server.
 - `requestId` and `seed` are whole numbers from 0 to 2^32 - 1. Send the
   `requestId` back as it is. A `runId` has 1 to 100 letters, digits, `-` or `_`.
 - `place` is a whole number from 1, or `null` for no place. `reason` is a text
