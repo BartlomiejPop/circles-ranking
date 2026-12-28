@@ -17,6 +17,7 @@ const page = {
   name: 'Example',
   hasRanking: true,
   drawsRanking: true,
+  note: 'Just a game.',
 };
 const refused = {
   circles: 1,
@@ -39,6 +40,12 @@ describe('a message of the host', () => {
     const off = { ...page, hasRanking: false };
     for (const message of [older, off]) {
       expect(readHostMessage(message)).toMatchObject({ drawsRanking: false });
+    }
+  });
+
+  it('has no note when it is missing or too long', () => {
+    for (const note of [undefined, 7, 'x'.repeat(201)]) {
+      expect(readHostMessage({ ...page, note })).toMatchObject({ note: '' });
     }
   });
 

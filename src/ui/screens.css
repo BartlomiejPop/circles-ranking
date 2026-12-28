@@ -95,6 +95,12 @@
   display: none;
 }
 
+.c-hero__note {
+  max-width: 34em;
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 15);
+}
+
 .c-hero__tagline {
   font-size: calc(var(--u) * 18);
 }

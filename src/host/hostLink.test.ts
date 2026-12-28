@@ -68,7 +68,12 @@ describe('a host of the same origin', () => {
   it('gives the page, and answers that the player sees the way back', () => {
     onInfo.mockReset();
     expect(host.last('hostShown')).toBeUndefined();
-    const info = { name: 'Example', hasRanking: true, drawsRanking: false };
+    const info = {
+      name: 'Example',
+      hasRanking: true,
+      drawsRanking: false,
+      note: '',
+    };
     host.say({ circles: 1, type: 'host', ...info });
     expect(onInfo.mock.calls).toEqual([[info]]);
     expect(host.last('hostShown')).toEqual({ circles: 1, type: 'hostShown' });

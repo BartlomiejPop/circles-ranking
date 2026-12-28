@@ -346,6 +346,14 @@ describe('the app in a frame of a host', () => {
     );
     expect(isHidden('Return to Example')).toBe(false);
     expect(isHidden('Ranking')).toBe(true);
+    const note = app.root.querySelector<HTMLElement>('.c-hero__note');
+    expect(note?.hidden).toBe(true);
+    host.say({
+      ...{ circles: 1, type: 'host', name: 'Example', hasRanking: false },
+      note: 'Just a <b>game</b>.',
+    });
+    expect(note?.hidden).toBe(false);
+    expect(note?.textContent).toBe('Just a <b>game</b>.');
     host.say({ circles: 1, type: 'host', name: 'Example', hasRanking: true });
     expect(isHidden('Ranking')).toBe(false);
     press(app.root, 'Ranking');
