@@ -8,7 +8,7 @@ export default defineConfig({
     outDir: 'dist-replay',
     lib: {
       entry: 'src/replay/index.ts',
-      formats: ['es'],
+      formats: ['es', 'cjs'],
       fileName: 'circles-replay',
     },
   },
