@@ -204,6 +204,25 @@ describe('the app', () => {
   });
 });
 
+it('offers the login of the site that serves the page', () => {
+  prepareBrowser();
+  const meta = document.createElement('meta');
+  meta.name = 'circles-login';
+  meta.content = '/circles';
+  Object.assign(meta.dataset, { note: 'Log in to climb.', button: 'Log in' });
+  document.head.append(meta);
+  const assign = vi.spyOn(window.location, 'assign').mockReturnValue(undefined);
+  const app = startApp();
+  expect(app.root.querySelector('.c-hero .c-login')?.textContent).toBe(
+    'Log in to climb.Log in'
+  );
+  press(app.root, 'Log in');
+  expect(assign.mock.calls).toEqual([[`${window.location.origin}/circles`]]);
+  app.destroy();
+  vi.restoreAllMocks();
+  meta.remove();
+});
+
 describe('the app in a frame of a host', () => {
   let app: TestApp;
   let host: FakeHost;

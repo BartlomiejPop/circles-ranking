@@ -229,6 +229,10 @@ this contract. The types are in `src/host/messages.ts`.
 - `login` is for a player without a login on the site, or `null`. It has a
   `note` (at most 200 characters) and the text of the `button` (at most 30). The
   menu and the result screen show both.
+- A game without a page around it can have the same offer. The site adds this
+  tag to its copy of `index.html`. The button opens the address, which must be
+  on the same site:
+  `<meta name="circles-login" content="/login" data-note="…" data-button="Log in">`
 - With `drawsRanking: true`, the page draws its ranking on the result screen
   itself. The game shows a short result and leaves room: `rankingArea` gives the
   `left`, `top`, `width` and `height` in CSS pixels of the frame, or `null` when

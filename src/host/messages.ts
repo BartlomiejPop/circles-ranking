@@ -130,7 +130,7 @@ function readCardTexts(value: unknown): CardTexts | null {
     : null;
 }
 
-function readLogin(value: unknown): LoginOffer | null {
+export function readLogin(value: unknown): LoginOffer | null {
   if (typeof value !== 'object' || value === null) return null;
   const { note, button } = value as Record<string, unknown>;
   const isText = (text: unknown, max: number): text is string =>

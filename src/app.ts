@@ -32,6 +32,7 @@ import type {
 } from './meta/types';
 import { connectHost } from './host/hostLink';
 import type { HostRun } from './host/messages';
+import { readSiteLogin } from './host/siteLogin';
 import { createBackground } from './render/background';
 import { createRenderer } from './render/renderer';
 import type { RenderOptions } from './render/types';
@@ -63,6 +64,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   const run = createRunDriver(game, judge);
   // The answer of the page comes later, when the UI is there.
   const host = connectHost(info => ui.setHost(info));
+  const siteLogin = host ? null : readSiteLogin();
   /** The run ID of the host. `null` for a run without the ranking. */
   let rankedRunId: string | null = null;
   const background = createBackground(renderOptions(save.settings));
@@ -90,7 +92,10 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       host?.leave();
     },
     onOpenRanking: () => host?.openRanking(),
-    onLogin: () => host?.login(),
+    onLogin() {
+      if (host) host.login();
+      else if (siteLogin) window.location.assign(siteLogin.address);
+    },
     onRankingArea: area => host?.showRankingArea(area),
     onShare: result => host?.share(result),
     onSettingsChange: applySettings,
@@ -347,6 +352,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   // ---- Start --------------------------------------------------------------
 
   layout();
+  ui.setLogin(siteLogin);
   ui.showMenu(menuData());
   layout();
   frameId = requestFrame(frame);

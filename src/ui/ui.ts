@@ -289,6 +289,10 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
       pauseButtons.set(info);
       gameOver.setHost(info);
     },
+    setLogin(offer) {
+      menu.setLogin(offer);
+      gameOver.setLogin(offer);
+    },
     update(state) {
       if (screen === 'game') hud.update(state);
     },
