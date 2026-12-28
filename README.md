@@ -205,7 +205,18 @@ this contract. The types are in `src/host/messages.ts`.
 | Game | `runFinished` | `runId`, `rulesVersion`, `log`              | The run ended, or the player left it.    |
 | Host | `runResult`   | `runId`, `accepted: true`, `score`, `place` | The score that the host checked.         |
 | Host | `runResult`   | `runId`, `accepted: false`, `reason`        | The run is not in the ranking.           |
+| Host | `host`        | `name`, `hasRanking`                        | After `ready`, and after each change.    |
+| Game | `hostShown`   |                                             | The answer: the way back now shows.      |
+| Game | `leave`       |                                             | The player pressed "Return to …".        |
+| Game | `openRanking` |                                             | The player pressed "Ranking".            |
 
+- After `host`, the game shows the `name` of the site (at most 30 characters)
+  above its title, and "Return to …" in the menu, the pause and the result. With
+  `hasRanking`, the menu and the result also have a "Ranking" button. Without
+  `host`, the game shows none of them.
+- Give the player another way back until `hostShown` comes: the game can fail to
+  load.
+- `leave` comes after the `runFinished` of a run that the player leaves.
 - Send `noRun` with the `requestId` when there is no ranking now. The game then
   starts at once with its own seed.
 - The built `index.html` names the rules version:
@@ -225,7 +236,8 @@ this contract. The types are in `src/host/messages.ts`.
   `runRequest` can come before the `runFinished` of the run before.
 - Some runs never come back: the player closed the page, the run had no hit, it
   was too long, or it looked like a program. So let an open run expire.
-- The game ignores all other fields. Never send it a login token or a name.
+- The game ignores all other fields. Never send it a login token or the name of
+  the player.
 - Do not trust the log. Send it to a server, and let the server compare the
   rules version, use its own seed for `replayRun`, take each run once, and
   compare `realMs` with its own clock. A small playfield makes the game easier,

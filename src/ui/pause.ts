@@ -5,6 +5,7 @@ interface PauseOptions {
   onRestart(): void;
   onOpenSettings(): void;
   onQuit(): void;
+  leave: HTMLElement;
 }
 
 export function createPause(options: PauseOptions): HTMLElement {
@@ -21,7 +22,8 @@ export function createPause(options: PauseOptions): HTMLElement {
       button('c-btn c-btn--primary', options.onResume, 'Resume'),
       button('c-btn', options.onRestart, 'Restart'),
       button('c-btn', options.onOpenSettings, 'Settings'),
-      button('c-btn c-btn--quiet', options.onQuit, 'Quit to menu')
+      button('c-btn c-btn--quiet', options.onQuit, 'Quit to menu'),
+      options.leave
     )
   );
 }

@@ -61,7 +61,8 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   // Only the browser of a test or a bot sets this.
   const judge = createRunJudge({ automated: navigator.webdriver === true });
   const run = createRunDriver(game, judge);
-  const host = connectHost();
+  // The answer of the page comes later, when the UI is there.
+  const host = connectHost(info => ui.setHost(info));
   /** The run ID of the host. `null` for a run without the ranking. */
   let rankedRunId: string | null = null;
   const background = createBackground(renderOptions(save.settings));
@@ -83,6 +84,12 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     onPause: pauseRun,
     onResume: resumeRun,
     onQuitToMenu: quitToMenu,
+    onLeave() {
+      // First, so that the page gets the run before the request to leave.
+      quitToMenu();
+      host?.leave();
+    },
+    onOpenRanking: () => host?.openRanking(),
     onSettingsChange: applySettings,
     onResetProgress: resetProgress,
     onUiSound: sound => audio.playUi(sound),

@@ -1,9 +1,11 @@
 import { BONUS_COLORS, BONUS_LABELS, CONFIG } from '../core/config';
 import { getStage } from '../core/stages';
 import type { BonusKind } from '../core/types';
+import type { HostInfo } from '../host/messages';
 import { countUnlocked } from './achievementsPanel';
 import { button, el, pressWord } from './dom';
 import { formatNumber, plural } from './format';
+import { createHostButtons } from './hostButtons';
 import { icon } from './icons';
 import type { MenuData } from './types';
 import { createRankCard, createStageTrack } from './widgets';
@@ -12,11 +14,14 @@ interface MenuOptions {
   onPlay(): void;
   onOpenAchievements(): void;
   onOpenSettings(): void;
+  onOpenRanking(): void;
+  onLeave(): void;
 }
 
 export interface Menu {
   element: HTMLElement;
   render(data: MenuData): void;
+  setHost(info: HostInfo): void;
 }
 
 const LEGEND_ORDER: readonly BonusKind[] = ['time', 'gold', 'freeze', 'shield'];
@@ -26,11 +31,13 @@ export function createMenu(options: MenuOptions): Menu {
   const best = el('div', 'c-best');
   const rank = createRankCard();
   const achievementCount = el('span', 'c-btn__count');
+  const hostName = el('p', { class: 'c-hero__host', attrs: { hidden: '' } });
+  const hostButtons = createHostButtons(options);
 
   const hero = el(
     'header',
     'c-hero',
-    title(),
+    el('div', 'c-hero__names', hostName, title()),
     el(
       'p',
       'c-hero__tagline',
@@ -59,7 +66,9 @@ export function createMenu(options: MenuOptions): Menu {
         'Achievements',
         achievementCount
       ),
-      button('c-btn', options.onOpenSettings, icon('settings'), 'Settings')
+      button('c-btn', options.onOpenSettings, icon('settings'), 'Settings'),
+      hostButtons.ranking,
+      hostButtons.leave
     ),
     howToPlay(press)
   );
@@ -77,6 +86,11 @@ export function createMenu(options: MenuOptions): Menu {
       rank.set(data.rank);
       achievementCount.textContent = countUnlocked(data.achievements);
       renderBest(best, data);
+    },
+    setHost(info) {
+      hostName.hidden = false;
+      hostName.textContent = info.name;
+      hostButtons.set(info);
     },
   };
 }

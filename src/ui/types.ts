@@ -7,7 +7,7 @@ import type { UiSound } from '../audio/types';
 import type { StageDef } from '../core/stages';
 import type { GameEvent, GameState, Insets, RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
-import type { RunResult } from '../host/messages';
+import type { HostInfo, RunResult } from '../host/messages';
 import type {
   AchievementView,
   LifetimeStats,
@@ -58,6 +58,9 @@ export interface UiHandlers {
   onResume(): void;
   /** Leave the run or the game over screen. `main.ts` then calls `showMenu`. */
   onQuitToMenu(): void;
+  /** Leave the game for the page around it. */
+  onLeave(): void;
+  onOpenRanking(): void;
   /** The player changed a setting. The UI sends the complete new settings. */
   onSettingsChange(settings: Settings): void;
   /** The player confirmed that all saved progress must go. */
@@ -75,6 +78,8 @@ export interface Ui {
   showGameOver(data: GameOverData): void;
   /** `null` for a run without a ranking. It can come before or after the screen. */
   showRanking(status: RankingStatus | null): void;
+  /** Shows the name of the page around the game, and the ways to it. */
+  setHost(info: HostInfo): void;
   /**
    * Once a frame. It must be cheap: change the DOM only when a value that
    * shows has changed.

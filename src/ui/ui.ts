@@ -6,6 +6,7 @@ import { createAchievementsPanel } from './achievementsPanel';
 import { bannerFor, createBanners } from './banners';
 import { matchesMedia } from './dom';
 import { createGameOver } from './gameOver';
+import { createHostButtons } from './hostButtons';
 import { createHud } from './hud';
 import { createMenu } from './menu';
 import type { Modal } from './modal';
@@ -46,6 +47,14 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     handlers.onUiSound('click');
     handlers.onQuitToMenu();
   };
+  const leave = (): void => {
+    handlers.onUiSound('click');
+    handlers.onLeave();
+  };
+  const openRanking = (): void => {
+    handlers.onUiSound('open');
+    handlers.onOpenRanking();
+  };
   const toggleMute = (): void => {
     changeSettings({ muted: !settings.muted });
     handlers.onUiSound('toggle');
@@ -66,21 +75,30 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
   });
   const menu = createMenu({
     onPlay: play,
+    onLeave: leave,
+    onOpenRanking: openRanking,
     onOpenSettings: openSettings,
     onOpenAchievements() {
       handlers.onUiSound('open');
       showModal(achievementsPanel.modal, achievementsPanel.modal.open);
     },
   });
+  const pauseButtons = createHostButtons({
+    onLeave: leave,
+    onOpenRanking: openRanking,
+  });
   const pauseScreen = createPause({
     onResume: resume,
     onRestart: play,
     onOpenSettings: openSettings,
     onQuit: quit,
+    leave: pauseButtons.leave,
   });
   const gameOver = createGameOver({
     onPlayAgain: play,
     onMenu: quit,
+    onLeave: leave,
+    onOpenRanking: openRanking,
     onSound: handlers.onUiSound,
   });
   const achievementsPanel = createAchievementsPanel(requestCloseModal);
@@ -258,6 +276,11 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
       gameOver.show(data);
     },
     showRanking: gameOver.showRanking,
+    setHost(info) {
+      menu.setHost(info);
+      pauseButtons.set(info);
+      gameOver.setHost(info);
+    },
     update(state) {
       if (screen === 'game') hud.update(state);
     },

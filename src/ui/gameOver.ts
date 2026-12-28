@@ -2,6 +2,7 @@ import type { UiSound } from '../audio/types';
 import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import type { RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
+import type { HostInfo } from '../host/messages';
 import { glyph } from './achievementsPanel';
 import { button, el, srText } from './dom';
 import { encouragement } from './encouragement';
@@ -12,6 +13,7 @@ import {
   formatSeconds,
   plural,
 } from './format';
+import { createHostButtons } from './hostButtons';
 import { icon } from './icons';
 import { pop, tween } from './motion';
 import type { GameOverData, RankingStatus } from './types';
@@ -38,6 +40,8 @@ const NOT_COUNTED: Record<Suspicion, string> = {
 interface GameOverOptions {
   onPlayAgain(): void;
   onMenu(): void;
+  onOpenRanking(): void;
+  onLeave(): void;
   onSound(sound: UiSound): void;
 }
 
@@ -45,6 +49,7 @@ export interface GameOver {
   element: HTMLElement;
   show(data: GameOverData): void;
   showRanking(status: RankingStatus | null): void;
+  setHost(info: HostInfo): void;
   /** Stops the animations and the timer. */
   hide(): void;
   /** The primary action. Does nothing during the guard time. */
@@ -61,11 +66,22 @@ export function createGameOver(options: GameOverOptions): GameOver {
   };
   const playAgain = whenReady(options.onPlayAgain);
 
+  const hostButtons = createHostButtons({
+    onOpenRanking: whenReady(options.onOpenRanking),
+    onLeave: whenReady(options.onLeave),
+  });
+  const hostActions = el(
+    'div',
+    { class: 'c-over__host', attrs: { hidden: '' } },
+    hostButtons.ranking,
+    hostButtons.leave
+  );
   const actions = el(
     'div',
     'c-over__actions',
     button('c-btn c-btn--primary', playAgain, 'Play again'),
-    button('c-btn', whenReady(options.onMenu), 'Menu')
+    button('c-btn', whenReady(options.onMenu), 'Menu'),
+    hostActions
   );
   const ranking = el('p', {
     class: 'c-over__ranking',
@@ -91,6 +107,10 @@ export function createGameOver(options: GameOverOptions): GameOver {
     element,
     hide,
     playAgain,
+    setHost(info) {
+      hostActions.hidden = false;
+      hostButtons.set(info);
+    },
     showRanking(status) {
       ranking.hidden = status === null;
       ranking.textContent = status === null ? '' : rankingText(status);
