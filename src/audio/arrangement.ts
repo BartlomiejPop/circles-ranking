@@ -16,7 +16,10 @@ export const STEPS_PER_BAR = 16;
 export const PHRASE_BARS = 4;
 
 const FIRST_BPM = 140;
-const LAST_BPM = 162;
+const BPM_STEP = 2.2;
+/** From this stage on, the tempo grows more slowly, or it is too fast to enjoy. */
+const LATE_STAGE = 10;
+const LATE_BPM_STEP = 1;
 const LOBBY_BPM = 126;
 
 const SOFT_HIT = 0.55;
@@ -31,13 +34,18 @@ const KICK: LayerPlan = [
   [0, 'x...x...x...x...'],
   [9, 'x...x...x...x.o.'],
   [10, 'x...x..ox...x.o.'],
+  [14, 'x...x..ox...x.oo'],
 ];
 
-const OPEN_HAT: LayerPlan = [[0, '..x...x...x...x.']];
+const OPEN_HAT: LayerPlan = [
+  [0, '..x...x...x...x.'],
+  [12, '..x...x...x.o.x.'],
+];
 
 const CLAP: LayerPlan = [
   [1, '....x.......x...'],
   [10, '....x..o....x..o'],
+  [17, '....x..o.o..x..o'],
 ];
 
 const HAT: LayerPlan = [
@@ -50,18 +58,22 @@ const BASS: LayerPlan = [
   [0, '.000.000.000.000'],
   [3, '.001.001.001.011'],
   [8, '.011.001.011.011'],
+  [15, '.011.011.101.011'],
 ];
 
 /** Three steps, three steps, two steps: the rhythm that pushes a bar on. */
 const STAB: LayerPlan = [
   [2, 'x..x..x.x..x..x.'],
   [10, 'x..x..x.x..x.ox.'],
+  [13, 'x..x.ox.x..x.ox.'],
 ];
 
 const ARP: LayerPlan = [
   [5, '0..2..3.0..2..3.'],
   [7, '0213021302130213'],
   [10, '0214021402140214'],
+  [11, '0241024102410241'],
+  [16, '0124013402140234'],
 ];
 
 /** The main notes of the melody alone, one on each beat. */
@@ -108,11 +120,24 @@ const FAST_MELODY = [
   '8.557.558.559.ab',
 ];
 
+/** The fast rhythm at the top of the scale, only for the last stage. */
+const FINAL_MELODY = [
+  'a.77b.77a.779.77',
+  '9.77a.779.778.77',
+  'a.77b.77a.77b.77',
+  '9.77a.77b.77a.9b',
+  'b.77a.77b.77a.77',
+  'a.779.77a.779.77',
+  '9.77a.77b.77a.77',
+  '8.779.77a.77b.ab',
+];
+
 const LEAD: Plan<readonly string[]> = [
   [3, MOTIF],
   [4, MELODY],
   [6, HIGH_MELODY],
   [9, FAST_MELODY],
+  [18, FINAL_MELODY],
 ];
 
 /** The last bar of a phrase: the kick stops and the snare rolls into the next. */
@@ -185,7 +210,10 @@ function noteBar(pattern = REST_BAR): NoteBar {
 const ARRANGEMENTS: readonly Arrangement[] = STAGES.map(({ index }) => {
   const kick = patternAt(KICK, index);
   return {
-    bpm: FIRST_BPM + ((LAST_BPM - FIRST_BPM) * index) / (STAGES.length - 1),
+    bpm:
+      FIRST_BPM +
+      Math.min(index, LATE_STAGE) * BPM_STEP +
+      Math.max(index - LATE_STAGE, 0) * LATE_BPM_STEP,
     kick: loudness(kick),
     clap: loudness(patternAt(CLAP, index)),
     hat: loudness(patternAt(HAT, index)),

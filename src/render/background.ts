@@ -7,6 +7,7 @@ import { mixColors, TINTS } from './background/palette';
 import { Ripples } from './background/ripples';
 import { createScene } from './background/scenes';
 import type { Scene, SceneFrame } from './background/types';
+import { WarmUp } from './background/warmUp';
 import type { BackgroundLayer, CreateBackground, RenderOptions } from './types';
 
 const FADE_SECONDS = 1.2;
@@ -59,6 +60,8 @@ class Background implements BackgroundLayer {
   };
 
   private readonly ripples = new Ripples();
+  private readonly warmUp = new WarmUp();
+  private onMenu = true;
   private readonly readout = new LimitReadout();
   private readonly shade = createVignette(TINTS.shade);
   private readonly freezeEdge = createVignette(TINTS.freeze);
@@ -112,6 +115,7 @@ class Background implements BackgroundLayer {
 
   update(state: GameState, dtMs: number): void {
     const dt = clamp(finite(dtMs), 0, MAX_STEP_MS) / 1000;
+    this.onMenu = state.phase === 'idle';
     // The menu always shows the first stage, also after a run that got far.
     const stage =
       state.phase === 'idle' ? 0 : getStage(finite(state.stageIndex)).index;
@@ -139,6 +143,7 @@ class Background implements BackgroundLayer {
     this.drawSweep(ctx);
     this.drawGameOver(ctx);
     this.readout.draw(ctx);
+    if (this.onMenu) this.warmUp.draw(ctx);
     ctx.restore();
   }
 

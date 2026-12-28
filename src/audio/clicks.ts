@@ -300,6 +300,244 @@ const spaceBell: Click = (pool, at, freq, peak) => {
   });
 };
 
+const sonarDrop: Click = (pool, at, freq, peak) => {
+  // The pitch jumps up like a drop that falls into deep water.
+  pool.play(at, {
+    wave: 'sine',
+    freq: freq * 0.55,
+    toFreq: freq,
+    glide: 0.05,
+    peak: peak * 0.59,
+    attack: 0.003,
+    hold: 0.03,
+    release: 0.4,
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'triangle',
+    freq: freq * 1.1,
+    toFreq: freq * 2,
+    glide: 0.04,
+    peak: peak * 0.2,
+    attack: 0.003,
+    release: 0.2,
+    pan: 0.4,
+    wet: true,
+    priority: 'extra',
+  });
+};
+
+const iceChime: Click = (pool, at, freq, peak) => {
+  pool.play(at, {
+    wave: 'triangle',
+    freq,
+    peak: peak * 0.9,
+    attack: 0.001,
+    release: 0.3,
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'sine',
+    freq: overtone(freq * 3),
+    peak: peak * 0.45,
+    attack: 0.001,
+    release: 0.45,
+    pan: -0.4,
+    wet: true,
+    priority: 'extra',
+  });
+  // The crack of the ice.
+  pool.play(at, {
+    wave: 'noise',
+    peak: peak * 0.5,
+    attack: 0.001,
+    release: 0.03,
+    filter: { type: 'highpass', from: 3000 },
+    priority: 'extra',
+  });
+};
+
+const goldHorn: Click = (pool, at, freq, peak) => {
+  // The filter opens and closes, like the start of a brass note.
+  pool.play(at, {
+    wave: 'sawtooth',
+    freq,
+    peak: peak * 0.64,
+    attack: 0.004,
+    hold: 0.04,
+    release: 0.24,
+    filter: { type: 'lowpass', from: cutoff(freq * 5), to: freq * 1.2, q: 1 },
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'sawtooth',
+    freq: freq / 2,
+    detune: 8,
+    peak: peak * 0.4,
+    attack: 0.004,
+    hold: 0.04,
+    release: 0.22,
+    filter: { type: 'lowpass', from: cutoff(freq * 3), to: freq, q: 1 },
+    priority: 'extra',
+  });
+};
+
+const stoneGong: Click = (pool, at, freq, peak) => {
+  pool.play(at, {
+    wave: 'sine',
+    freq,
+    peak: peak * 0.7,
+    attack: 0.003,
+    release: 0.45,
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'triangle',
+    freq: freq / 2,
+    peak: peak * 0.53,
+    attack: 0.002,
+    release: 0.35,
+    wet: true,
+    priority: 'extra',
+  });
+  // Between two notes of the scale: stone, not a bell.
+  pool.play(at, {
+    wave: 'triangle',
+    freq: overtone(freq * 2.4),
+    peak: peak * 0.28,
+    attack: 0.001,
+    release: 0.09,
+    priority: 'extra',
+  });
+};
+
+const musicBox: Click = (pool, at, freq, peak) => {
+  pool.play(at, {
+    wave: 'sine',
+    freq,
+    peak: peak * 0.72,
+    attack: 0.001,
+    release: 0.4,
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'sine',
+    freq: overtone(freq * 4),
+    peak: peak * 0.34,
+    attack: 0.001,
+    release: 0.25,
+    pan: 0.3,
+    wet: true,
+    priority: 'extra',
+  });
+  // The second tooth of the comb comes with the first one, an octave up.
+  pool.play(at, {
+    wave: 'triangle',
+    freq: freq * 2,
+    detune: -6,
+    peak: peak * 0.36,
+    attack: 0.001,
+    release: 0.14,
+    pan: -0.3,
+    priority: 'extra',
+  });
+};
+
+const neonPulse: Click = (pool, at, freq, peak) => {
+  pool.play(at, {
+    wave: 'sawtooth',
+    freq,
+    detune: -9,
+    peak: peak * 1.05,
+    attack: 0.002,
+    release: 0.2,
+    filter: { type: 'lowpass', from: cutoff(freq * 8), to: freq, q: 5 },
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'square',
+    freq,
+    detune: 9,
+    peak: peak * 0.49,
+    attack: 0.002,
+    release: 0.16,
+    filter: { type: 'lowpass', from: cutoff(freq * 5), to: freq, q: 3 },
+    pan: 0.4,
+    wet: true,
+    priority: 'extra',
+  });
+};
+
+const deepBubble: Click = (pool, at, freq, peak) => {
+  // From above and wobbly: a big bubble that breaks.
+  pool.play(at, {
+    wave: 'triangle',
+    freq: freq * 0.7,
+    toFreq: freq,
+    glide: 0.09,
+    peak: peak * 0.95,
+    attack: 0.004,
+    hold: 0.05,
+    release: 0.2,
+    filter: { type: 'bandpass', from: freq, to: freq * 2, q: 1.4 },
+    wet: true,
+    priority: 'key',
+  });
+  pool.play(at, {
+    wave: 'sine',
+    freq: freq * 0.5,
+    toFreq: freq * 1.5,
+    glide: 0.08,
+    peak: peak * 0.5,
+    attack: 0.004,
+    release: 0.14,
+    pan: -0.4,
+    wet: true,
+    priority: 'extra',
+  });
+};
+
+const fireBell: Click = (pool, at, freq, peak) => {
+  pool.play(at, {
+    wave: 'triangle',
+    freq,
+    peak: peak * 0.8,
+    attack: 0.002,
+    release: 0.5,
+    wet: true,
+    priority: 'key',
+  });
+  // A bright octave and a spark of fire: the richest click is the last one.
+  pool.play(at, {
+    wave: 'sawtooth',
+    freq: freq * 2,
+    detune: 7,
+    peak: peak * 0.4,
+    attack: 0.003,
+    release: 0.4,
+    filter: { type: 'lowpass', from: cutoff(freq * 6), to: freq * 2, q: 1 },
+    pan: 0.5,
+    wet: true,
+    priority: 'extra',
+  });
+  pool.play(at, {
+    wave: 'noise',
+    peak: peak * 0.35,
+    attack: 0.002,
+    release: 0.12,
+    filter: { type: 'bandpass', from: 3600, to: 1400, q: 1.2 },
+    pan: -0.5,
+    wet: true,
+    priority: 'extra',
+  });
+};
+
 /** In the order of `STAGES`. */
 export const CLICKS: readonly Click[] = [
   marimba,
@@ -313,6 +551,14 @@ export const CLICKS: readonly Click[] = [
   koto,
   electricBell,
   spaceBell,
+  sonarDrop,
+  iceChime,
+  goldHorn,
+  stoneGong,
+  musicBox,
+  neonPulse,
+  deepBubble,
+  fireBell,
 ];
 
 export const clickOf = (stageIndex: number): Click =>

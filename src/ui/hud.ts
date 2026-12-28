@@ -24,6 +24,9 @@ export interface Hud {
   insets(): Insets;
 }
 
+/** A name with more letters gets a smaller size on a phone. */
+const LONG_NAME = 13;
+
 export function createHud(banners: HTMLElement, options: HudOptions): Hud {
   const press = pressWord();
 
@@ -143,7 +146,9 @@ export function createHud(banners: HTMLElement, options: HudOptions): Hud {
   });
   const setStage = onChange<number>((index, previous) => {
     stageNumber.textContent = `Level ${index + 1}`;
-    stageName.textContent = getStage(index).name;
+    const { name } = getStage(index);
+    stageName.textContent = name;
+    stageName.classList.toggle('is-long', name.length > LONG_NAME);
     if (previous !== undefined && index > previous) pop(stage, 1.06, 360);
   });
   const setStageLeft = onChange<string>(text => {

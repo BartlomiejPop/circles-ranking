@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LAST_STAGE_INDEX } from '../core/stages';
 import { PROFILES, type ProfileName } from './player';
 import { FIELDS, simulate, type FieldName, type Report } from './runner';
 import { rhythmRows, tableRows } from './table';
@@ -43,10 +44,10 @@ const TARGETS: Record<ProfileName, Target> = {
     timeCircles: [9, 18],
   },
   expert: {
-    seconds: [170, 230],
-    stage: [6, 8],
-    fevers: [8, 12],
-    timeCircles: [20, 32],
+    seconds: [170, 270],
+    stage: [6, 10],
+    fevers: [8, 14],
+    timeCircles: [20, 50],
   },
 };
 const SLACK = 0.2;
@@ -125,9 +126,10 @@ describe.each(fields)('balance on the %s playfield', field => {
   });
 
   it('ends every run, and keeps the last stage special', () => {
-    expect(expert.seconds.p95).toBeLessThan(360);
-    // 25000 points must feel very far, but an expert can get there.
-    expectInRange(expert.lastStageShare, [0.001, 0.15]);
-    expect(skilled.lastStageShare).toBeLessThan(0.01);
+    expect(expert.seconds.p95).toBeLessThan(900);
+    // An expert sees the late stages. The last one must stay a rare event.
+    expect(expert.stageShares[10]).toBeGreaterThan(0.05);
+    expect(expert.stageShares[LAST_STAGE_INDEX]).toBeLessThan(0.02);
+    expect(skilled.stageShares[LAST_STAGE_INDEX]).toBe(0);
   });
 });

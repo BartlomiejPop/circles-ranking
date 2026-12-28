@@ -23,7 +23,7 @@ export type FieldName = keyof typeof FIELDS;
 
 const STEP_MS = 16;
 /** Stops a run that never ends, so that bad numbers fail and do not hang. */
-const MAX_RUN_MS = 10 * 60_000;
+const MAX_RUN_MS = 45 * 60_000;
 /** A limit under this is "late in a run". */
 export const LATE_LIMIT_MS = 600;
 
@@ -113,8 +113,8 @@ export interface Report {
   misclickShare: number;
   /** Part of the runs with at least one fever. */
   feverShare: number;
-  /** Part of the runs that reached the last stage. */
-  lastStageShare: number;
+  /** Part of the runs that reached each stage. */
+  stageShares: number[];
   shieldsPerRun: number;
   timeCirclesPerRun: number;
   /** Median seconds to x2, in the runs that reached it. */
@@ -184,8 +184,8 @@ export function simulate(
     latePerfectShare: total(r => r.latePerfects) / total(r => r.lateHits),
     misclickShare: misclicks / (hits + misclicks),
     feverShare: share(({ summary }) => summary.fevers > 0),
-    lastStageShare: share(
-      ({ summary }) => summary.stageIndex === STAGES.length - 1
+    stageShares: STAGES.map(({ index }) =>
+      share(({ summary }) => summary.stageIndex >= index)
     ),
     shieldsPerRun: total(({ summary }) => summary.bonusHits.shield) / runs,
     timeCirclesPerRun: total(({ summary }) => summary.bonusHits.time) / runs,

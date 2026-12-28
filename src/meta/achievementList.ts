@@ -204,6 +204,8 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   achievement('limit-400', 'Lightning Reflexes', '↯', 150, hitUnderLimit(400)),
   achievement('runs-50', 'Dedicated', '∞', 150, playRuns(50)),
   achievement('stage-12', 'Dragon Rider', '♛', 250, reachStage(11)),
+  achievement('stage-50000', 'Bear Friend', '♛', 250, reachStage(16)),
+  achievement('stage-100000', 'Reborn', '♛', 250, reachStage(19)),
 ];
 
 export const ACHIEVEMENTS_BY_ID: ReadonlyMap<string, AchievementDef> = new Map(

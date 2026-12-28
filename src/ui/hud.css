@@ -361,6 +361,17 @@
   animation: c-breathe 1.4s ease-in-out infinite alternate;
 }
 
+/* Phones: a level name must fit next to a score with six digits. */
+@media (max-width: 400px) {
+  .c-stage__name {
+    font-size: calc(var(--u) * 15);
+  }
+
+  .c-stage__name.is-long {
+    font-size: calc(var(--u) * 13);
+  }
+}
+
 /* Small phones: the bars and numbers stay, the extra words go. */
 @media (max-width: 359px) {
   .c-stage__left,

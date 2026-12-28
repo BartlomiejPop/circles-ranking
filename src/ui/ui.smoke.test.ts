@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getStage } from '../core/stages';
+import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import { formatNumber } from './format';
 import type {
   CircleState,
@@ -271,7 +271,7 @@ describe('game', () => {
   it('shows the special states', () => {
     ui.update(
       state({
-        stageIndex: 10,
+        stageIndex: LAST_STAGE_INDEX,
         stageProgress: 1,
         multiplier: 5,
         beatBest: true,

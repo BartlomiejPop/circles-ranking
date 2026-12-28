@@ -28,16 +28,24 @@ export interface StageDef {
   palette: StagePalette;
 }
 
-/** A new stage starts each time the score passes a multiple of this. */
-export const POINTS_PER_STAGE = 2500;
+/** The score at which each stage starts. The way to a late stage is longer. */
+const MIN_SCORES = [
+  0, 2500, 5000, 7500, 10000, 12500, 15000, 17500, 20000, 22500, 25000, 30000,
+  35000, 40000, 45000, 50000, 60000, 75000, 100000,
+] as const;
 
 const stage = (
   index: number,
   name: string,
   palette: StagePalette
-): StageDef => ({ index, name, minScore: index * POINTS_PER_STAGE, palette });
+): StageDef => ({
+  index,
+  name,
+  minScore: MIN_SCORES[index] ?? Infinity,
+  palette,
+});
 
-/** Each stage has its own animal. The last one starts at 25000 points. */
+/** Each stage has its own animal. The last one starts at 100000 points. */
 export const STAGES: readonly StageDef[] = [
   stage(0, 'Bunny Meadow', {
     bgTop: '#0b1f33',
@@ -124,6 +132,70 @@ export const STAGES: readonly StageDef[] = [
     bgBottom: '#1c0b3a',
     accent: '#ffffff',
     accentAlt: '#ffd700',
+    hueFrom: 0,
+    hueTo: 360,
+  }),
+  stage(11, 'Cosmic Whale', {
+    bgTop: '#00050f',
+    bgBottom: '#06395e',
+    accent: '#5fd8ff',
+    accentAlt: '#c9a6ff',
+    hueFrom: 335,
+    hueTo: 350,
+  }),
+  stage(12, 'Crystal Mammoth', {
+    bgTop: '#0b0a24',
+    bgBottom: '#463a80',
+    accent: '#dfe8ff',
+    accentAlt: '#ff9ff0',
+    hueFrom: 96,
+    hueTo: 112,
+  }),
+  stage(13, 'Thunder Griffin', {
+    bgTop: '#07060c',
+    bgBottom: '#4a3510',
+    accent: '#ffe27a',
+    accentAlt: '#8fb4ff',
+    hueFrom: 218,
+    hueTo: 232,
+  }),
+  stage(14, 'World Turtle', {
+    bgTop: '#0a0418',
+    bgBottom: '#0d4a3a',
+    accent: '#7dffb0',
+    accentAlt: '#ffb3e6',
+    hueFrom: 304,
+    hueTo: 322,
+  }),
+  stage(15, 'Astral Bear', {
+    bgTop: '#03061c',
+    bgBottom: '#1d2a6e',
+    accent: '#a9b8ff',
+    accentAlt: '#ffd59a',
+    hueFrom: 10,
+    hueTo: 20,
+  }),
+  stage(16, 'Void Panther', {
+    bgTop: '#020203',
+    bgBottom: '#2a0838',
+    accent: '#ff5cf0',
+    accentAlt: '#4df0ff',
+    hueFrom: 78,
+    hueTo: 94,
+  }),
+  stage(17, 'Galaxy Kraken', {
+    bgTop: '#04010c',
+    bgBottom: '#0b4450',
+    accent: '#ff8f6b',
+    accentAlt: '#52ffe0',
+    hueFrom: 226,
+    hueTo: 242,
+  }),
+  stage(18, 'Infinity Phoenix', {
+    bgTop: '#12000a',
+    bgBottom: '#7a1c0a',
+    accent: '#fff1c4',
+    accentAlt: '#ff5a3c',
     hueFrom: 0,
     hueTo: 360,
   }),

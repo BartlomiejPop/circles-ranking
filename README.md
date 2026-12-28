@@ -7,19 +7,19 @@ The longer you play, the less time you get.
 
 - Click (or tap) the circle. The clock starts with your first hit.
 - Each circle has a time limit. It starts at 1 second and loses 10 ms for each
-  second that you play. It loses 2.5 ms more for each level.
+  second that you play. It loses 2.5 ms more for each level, up to level 6.
 - A hit gives points and a new circle with the full time limit.
 - When the time runs out, the run ends.
 
 ### More points
 
-| Feature    | What it does                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------- |
-| Grades     | A fast hit is **Perfect** and gives 6 points. A hit with almost no time left is a **Clutch**: +3. |
-| Multiplier | Each hit in a row grows your streak: x2 at 8, x3 at 20, x4 at 40, x5 at 70.                       |
-| Misclick   | A click that hits nothing sets the streak back to 0.                                              |
-| Fever      | Hits fill the fever meter. A full meter gives double points for 6 seconds.                        |
-| Levels     | Each 2500 points start a new level, up to level 11 at 25000 points.                               |
+| Feature    | What it does                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| Grades     | A fast hit is **Perfect** and gives 6 points. A hit with almost no time left is a **Clutch**: +3.  |
+| Multiplier | Each hit in a row grows your streak: x2 at 8, x3 at 20, x4 at 40, x5 at 70.                        |
+| Misclick   | A click that hits nothing sets the streak back to 0.                                               |
+| Fever      | Hits fill the fever meter. A full meter gives double points for 6 seconds.                         |
+| Levels     | Each 2500 points start a new level. After level 11 it takes more points. The last one is level 19. |
 
 ### Levels
 
@@ -27,14 +27,18 @@ Each level has its own animal in the moving background and in the sound of a
 hit, and its own circle colour. Inside a level, more animals come after each
 quarter.
 
-| Points | Level        | Points | Level         |
-| ------ | ------------ | ------ | ------------- |
-| 0      | Bunny Meadow | 15000  | Sun Lion      |
-| 2500   | Alley Cat    | 17500  | Aurora Stag   |
-| 5000   | Autumn Fox   | 20000  | Spirit Fox    |
-| 7500   | Bamboo Panda | 22500  | Storm Unicorn |
-| 10000  | Moon Wolf    | 25000  | Star Dragon   |
-| 12500  | Jungle Tiger |        |               |
+| Points | Level         | Points | Level            |
+| ------ | ------------- | ------ | ---------------- |
+| 0      | Bunny Meadow  | 25000  | Star Dragon      |
+| 2500   | Alley Cat     | 30000  | Cosmic Whale     |
+| 5000   | Autumn Fox    | 35000  | Crystal Mammoth  |
+| 7500   | Bamboo Panda  | 40000  | Thunder Griffin  |
+| 10000  | Moon Wolf     | 45000  | World Turtle     |
+| 12500  | Jungle Tiger  | 50000  | Astral Bear      |
+| 15000  | Sun Lion      | 60000  | Void Panther     |
+| 17500  | Aurora Stag   | 75000  | Galaxy Kraken    |
+| 20000  | Spirit Fox    | 100000 | Infinity Phoenix |
+| 22500  | Storm Unicorn |        |                  |
 
 ### Bonus circles
 
@@ -57,7 +61,7 @@ screen, not during the run.
 
 ### Music
 
-The music is fast trance, made in code. It starts at 140 BPM and reaches 162 BPM
+The music is fast trance, made in code. It starts at 140 BPM and reaches 170 BPM
 in the last level. Each level adds or changes a layer: claps, chords, a melody,
 an arpeggio, an echo. The menu plays a soft and slower version of the same beat.
 The patterns are in `src/audio/arrangement.ts`.
@@ -87,7 +91,7 @@ A push to `main` runs the tests, builds the game and puts `dist/` on the
 `gh-pages` branch (`.github/workflows/deploy.yml`).
 
 To see one level without a run, start the dev server and open
-`http://localhost:5173/dev/level.html?stage=4&live=1` (stage 0 to 10).
+`http://localhost:5173/dev/level.html?stage=4&live=1` (stage 0 to 18).
 
 ## Code
 
@@ -101,7 +105,7 @@ src/
   core/          The rules. No DOM, no canvas, no sound. Fully tested.
     types.ts       State, events and the Game interface.
     config.ts      Every tuning number of the game.
-    stages.ts      The 11 levels ("stages" in the code) and their colours.
+    stages.ts      The 19 levels ("stages" in the code) and their colours.
   render/        The canvas: circles, particles, effects.
     background/    The moving scenes, one file for each level.
   audio/         Sound effects and music, made in code (no audio files).

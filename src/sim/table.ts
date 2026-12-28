@@ -48,7 +48,7 @@ export function rhythmRows(
       `${report.profile} ${report.field}`,
       {
         'fever runs': percent(report.feverShare),
-        'last stage': percent(report.lastStageShare),
+        'levels 11 to 19': report.stageShares.slice(10).map(percent).join(' '),
         'late perfect': percent(report.latePerfectShare),
         misclicks: percent(report.misclickShare),
         'time circles': report.timeCirclesPerRun.toFixed(2),

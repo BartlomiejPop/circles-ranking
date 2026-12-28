@@ -46,6 +46,8 @@ const boundaries: [string, Partial<RunSummary>, Partial<RunSummary>][] = [
   ['stage-6', { stageIndex: 1 }, { stageIndex: 2 }],
   ['stage-9', { stageIndex: 4 }, { stageIndex: 5 }],
   ['stage-12', { stageIndex: 9 }, { stageIndex: 10 }],
+  ['stage-50000', { stageIndex: 14 }, { stageIndex: 15 }],
+  ['stage-100000', { stageIndex: 17 }, { stageIndex: 18 }],
   ['clean-40', { hits: 39 }, { hits: 40 }],
   ['run-60s', { durationMs: 59_999 }, { durationMs: 60_000 }],
   ['run-90s', { durationMs: 89_999 }, { durationMs: 90_000 }],

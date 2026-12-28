@@ -241,6 +241,164 @@ const dragonRoar: AnimalCall = (pool, at, root) => {
   });
 };
 
+const whaleSong: AnimalCall = (pool, at, root) => {
+  // A slow rise, then a fall: the long call, made short for the game.
+  for (const [delay, from, to, side] of [
+    [0, 0.75, 1.5, -0.4],
+    [0.22, 1.5, 0.9, 0.4],
+  ] as const) {
+    pool.play(at + delay, {
+      wave: 'triangle',
+      freq: root * from,
+      toFreq: root * to,
+      peak: 0.13,
+      attack: 0.09,
+      hold: 0.06,
+      release: 0.22,
+      pan: side,
+      wet: true,
+    });
+  }
+};
+
+const mammothTrumpet: AnimalCall = (pool, at, root) => {
+  for (const detune of [-14, 14]) {
+    pool.play(at, {
+      wave: 'sawtooth',
+      freq: root * 1.2,
+      toFreq: root * 2.25,
+      glide: 0.12,
+      detune,
+      peak: 0.1,
+      attack: 0.03,
+      hold: 0.2,
+      release: 0.26,
+      filter: { type: 'bandpass', from: 1100, to: 1800, q: 1.8 },
+      wet: true,
+    });
+  }
+};
+
+const griffinCry: AnimalCall = (pool, at, root) => {
+  // The scream of an eagle over the growl of a lion.
+  pool.play(at, {
+    wave: 'sawtooth',
+    freq: root * 5,
+    toFreq: root * 3.2,
+    peak: 0.13,
+    attack: 0.02,
+    hold: 0.14,
+    release: 0.3,
+    filter: { type: 'bandpass', from: 2600, to: 1700, q: 2 },
+    wet: true,
+  });
+  growl(pool, at + 0.1, root * 0.6, root * 0.42, 34, 0.09, {
+    attack: 0.06,
+    hold: 0.08,
+    release: 0.3,
+    filter: { type: 'bandpass', from: 800, to: 450, q: 0.9 },
+  });
+};
+
+const turtleHum: AnimalCall = (pool, at, root) => {
+  // Two deep notes, a fifth apart, like a wide old horn.
+  for (const [pitch, side] of [
+    [0.5, -0.2],
+    [0.75, 0.2],
+  ] as const) {
+    pool.play(at, {
+      wave: 'sawtooth',
+      freq: root * pitch * 0.92,
+      toFreq: root * pitch,
+      glide: 0.16,
+      peak: 0.13,
+      attack: 0.12,
+      hold: 0.14,
+      release: 0.34,
+      filter: { type: 'lowpass', from: 500, to: 1000, q: 1 },
+      pan: side,
+      wet: true,
+    });
+  }
+};
+
+const bearRumble: AnimalCall = (pool, at, root) => {
+  for (const [delay, pitch] of [
+    [0, 0.55],
+    [0.2, 0.7],
+  ] as const) {
+    growl(pool, at + delay, root * pitch, root * pitch * 0.75, 22, 0.13, {
+      attack: 0.04,
+      hold: 0.06,
+      release: 0.24,
+      filter: { type: 'bandpass', from: 850, to: 420, q: 0.9 },
+    });
+  }
+};
+
+const pantherSnarl: AnimalCall = (pool, at, root) => {
+  growl(pool, at, root * 0.45, root * 0.8, 52, 0.12, {
+    attack: 0.03,
+    hold: 0.12,
+    release: 0.28,
+    filter: { type: 'bandpass', from: 700, to: 1700, q: 1.4 },
+  });
+  // The hiss of a cat.
+  pool.play(at + 0.1, {
+    wave: 'noise',
+    peak: 0.06,
+    attack: 0.05,
+    hold: 0.08,
+    release: 0.24,
+    filter: { type: 'highpass', from: 2200, to: 3400 },
+    wet: true,
+  });
+};
+
+const krakenCall: AnimalCall = (pool, at, root) => {
+  growl(pool, at, root * 0.8, root * 0.3, 17, 0.19, {
+    attack: 0.08,
+    hold: 0.12,
+    release: 0.38,
+    filter: { type: 'bandpass', from: 1200, to: 380, q: 1.6 },
+  });
+  // Bubbles that rise from it.
+  for (const [delay, pitch] of [
+    [0.18, 2],
+    [0.27, 2.7],
+    [0.35, 3.4],
+  ] as const) {
+    pool.play(at + delay, {
+      wave: 'sine',
+      freq: root * pitch * 0.7,
+      toFreq: root * pitch,
+      glide: 0.05,
+      peak: 0.08,
+      attack: 0.006,
+      release: 0.1,
+      wet: true,
+    });
+  }
+};
+
+const phoenixSong: AnimalCall = (pool, at, root) => {
+  // It climbs over two octaves: the end of the long way up.
+  for (const [i, pitch] of [2, 3, 4, 6].entries()) {
+    pool.play(at + i * 0.09, {
+      wave: 'triangle',
+      freq: root * pitch * 0.9,
+      toFreq: root * pitch,
+      glide: 0.04,
+      peak: 0.12 - i * 0.012,
+      attack: 0.01,
+      hold: 0.05,
+      release: 0.22,
+      pan: (i % 2 === 0 ? -1 : 1) * 0.3,
+      wet: true,
+    });
+  }
+};
+
 /** In the order of `STAGES`. A run starts in the first stage, without a call. */
 export const ANIMAL_CALLS: readonly (AnimalCall | null)[] = [
   null,
@@ -254,6 +412,14 @@ export const ANIMAL_CALLS: readonly (AnimalCall | null)[] = [
   spiritYip,
   unicornWhinny,
   dragonRoar,
+  whaleSong,
+  mammothTrumpet,
+  griffinCry,
+  turtleHum,
+  bearRumble,
+  pantherSnarl,
+  krakenCall,
+  phoenixSong,
 ];
 
 export const animalCallOf = (stageIndex: number): AnimalCall | null =>

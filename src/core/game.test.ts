@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from './config';
-import { STAGES, getStage } from './stages';
+import { getStage, LAST_STAGE_INDEX, STAGES } from './stages';
 import {
   alwaysBonus,
   circleOf,
@@ -531,6 +531,23 @@ describe('bonus circles', () => {
     game.update(100);
     const perSecond = timer.decayMsPerSecond + 4 * timer.extraDecayPerStage;
     expect(game.state.limitMs).toBeCloseTo(timer.startLimitMs - perSecond / 10);
+  });
+
+  it('takes the same from the last harder stage on', () => {
+    const lossIn = (stageIndex: number): number => {
+      const { game } = playRun(
+        quietConfig(c => {
+          c.scoring.targetBase.good = getStage(stageIndex).minScore;
+          c.timer.stageUpBonusMs = 0;
+        })
+      );
+      expect(game.state.stageIndex).toBe(stageIndex);
+      game.update(100);
+      return timer.startLimitMs - game.state.limitMs;
+    };
+    const last = timer.extraDecayLastStage;
+    expect(lossIn(last)).toBeGreaterThan(lossIn(last - 1));
+    expect(lossIn(LAST_STAGE_INDEX)).toBeCloseTo(lossIn(last));
   });
 
   it('comes more often in the fever', () => {

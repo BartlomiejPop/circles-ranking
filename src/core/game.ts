@@ -425,7 +425,9 @@ export function createGame(options: GameOptions = {}): Game {
 
     if (decays) {
       const decayPerSecond =
-        timer.decayMsPerSecond + timer.extraDecayPerStage * state.stageIndex;
+        timer.decayMsPerSecond +
+        timer.extraDecayPerStage *
+          Math.min(state.stageIndex, timer.extraDecayLastStage);
       const decayMs = (decayPerSecond * dtMs) / 1000;
       state.limitMs = Math.max(state.limitMs - decayMs, timer.minLimitMs);
     }

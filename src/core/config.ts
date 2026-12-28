@@ -21,6 +21,8 @@ export interface GameConfig {
     decayMsPerSecond: number;
     /** Added to `decayMsPerSecond` for each stage, so that a run always ends. */
     extraDecayPerStage: number;
+    /** The extra decay stops growing at this stage, or no player could go far. */
+    extraDecayLastStage: number;
     /** The limit never goes under this. */
     minLimitMs: number;
     /** The limit never goes over this. */
@@ -136,6 +138,7 @@ export const CONFIG: GameConfig = {
     startLimitMs: 1000,
     decayMsPerSecond: 10,
     extraDecayPerStage: 2.5,
+    extraDecayLastStage: 5,
     minLimitMs: 250,
     maxLimitMs: 1500,
     timeBonusMs: 100,
