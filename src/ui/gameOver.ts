@@ -2,7 +2,7 @@ import type { UiSound } from '../audio/types';
 import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import type { RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
-import type { HostInfo } from '../host/messages';
+import type { HostInfo, RankingArea } from '../host/messages';
 import { glyph } from './achievementsPanel';
 import { button, el, srText } from './dom';
 import { encouragement } from './encouragement';
@@ -43,6 +43,7 @@ interface GameOverOptions {
   onOpenRanking(): void;
   onLeave(): void;
   onSound(sound: UiSound): void;
+  onRankingArea(area: RankingArea | null): void;
 }
 
 export interface GameOver {
@@ -87,6 +88,11 @@ export function createGameOver(options: GameOverOptions): GameOver {
     class: 'c-over__ranking',
     attrs: { role: 'status', hidden: '' },
   });
+  /** Empty: the page around the game draws its ranking over it. */
+  const listArea = el('div', {
+    class: 'c-over__list',
+    attrs: { 'aria-hidden': 'true' },
+  });
   const layout = el('div', 'c-screen__inner c-over__layout', actions);
   const element = el(
     'section',
@@ -97,7 +103,30 @@ export function createGameOver(options: GameOverOptions): GameOver {
     layout
   );
 
+  let isShown = false;
+  let sentArea = '';
+
+  /** Tells the page each change of the area once. */
+  function sendArea(): void {
+    let area: RankingArea | null = null;
+    if (isShown && element.classList.contains('has-list')) {
+      const { left, top, width, height } = listArea.getBoundingClientRect();
+      area = { left, top, width, height };
+    }
+    const text = JSON.stringify(area);
+    if (text === (sentArea || 'null')) return;
+    sentArea = text;
+    options.onRankingArea(area);
+  }
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(sendArea);
+    observer.observe(listArea);
+    observer.observe(element);
+  }
+
   function hide(): void {
+    isShown = false;
+    sendArea();
     window.clearTimeout(guardTimer);
     stopTween();
     stopTween = () => {};
@@ -110,6 +139,9 @@ export function createGameOver(options: GameOverOptions): GameOver {
     setHost(info) {
       hostActions.hidden = false;
       hostButtons.set(info);
+      element.classList.toggle('has-list', info.drawsRanking);
+      if (info.drawsRanking) hostButtons.ranking.hidden = true;
+      sendArea();
     },
     showRanking(status) {
       ranking.hidden = status === null;
@@ -131,7 +163,9 @@ export function createGameOver(options: GameOverOptions): GameOver {
       side.append(
         el('section', 'c-card', createStatGrid(runStats(data.summary)))
       );
-      layout.replaceChildren(score.element, side, actions);
+      layout.replaceChildren(score.element, side, listArea, actions);
+      isShown = true;
+      sendArea();
 
       let lastTick = -Infinity;
       stopTween = tween(
@@ -193,6 +227,22 @@ function createScore(data: GameOverData, ranking: HTMLElement) {
       'p',
       'c-over__cheer',
       suspicion ? NOT_COUNTED[suspicion] : encouragement(data)
+    )
+  );
+
+  // Takes the place of the cards when the page draws its ranking.
+  const news = data.newAchievements.length;
+  const brief = [
+    `Level ${stage.index + 1}`,
+    `+${formatNumber(data.xpGained)} XP`,
+  ];
+  if (data.rankAfter.level > data.rankBefore.level) brief.push('Rank up!');
+  if (news > 0) brief.push(plural(news, 'new achievement'));
+  element.append(
+    el(
+      'p',
+      'c-over__brief',
+      suspicion ? NOT_COUNTED[suspicion] : brief.join(' · ')
     )
   );
 

@@ -196,24 +196,31 @@ origin gets no messages, and the game plays there as on its own page.
 The messages go with `postMessage`. Each one has `circles: 1`, the version of
 this contract. The types are in `src/host/messages.ts`.
 
-| From | `type`        | Fields                                      | When                                     |
-| ---- | ------------- | ------------------------------------------- | ---------------------------------------- |
-| Game | `ready`       | `rulesVersion`                              | The game is loaded.                      |
-| Game | `runRequest`  | `requestId`                                 | The player pressed Play.                 |
-| Host | `run`         | `requestId`, `runId`, `seed`                | The answer.                              |
-| Host | `noRun`       | `requestId`                                 | The answer when there is no ranking now. |
-| Game | `runFinished` | `runId`, `rulesVersion`, `log`              | The run ended, or the player left it.    |
-| Host | `runResult`   | `runId`, `accepted: true`, `score`, `place` | The score that the host checked.         |
-| Host | `runResult`   | `runId`, `accepted: false`, `reason`        | The run is not in the ranking.           |
-| Host | `host`        | `name`, `hasRanking`                        | After `ready`, and after each change.    |
-| Game | `hostShown`   |                                             | The answer: the way back now shows.      |
-| Game | `leave`       |                                             | The player pressed "Return to …".        |
-| Game | `openRanking` |                                             | The player pressed "Ranking".            |
+| From | `type`        | Fields                                      | When                                      |
+| ---- | ------------- | ------------------------------------------- | ----------------------------------------- |
+| Game | `ready`       | `rulesVersion`                              | The game is loaded.                       |
+| Game | `runRequest`  | `requestId`                                 | The player pressed Play.                  |
+| Host | `run`         | `requestId`, `runId`, `seed`                | The answer.                               |
+| Host | `noRun`       | `requestId`                                 | The answer when there is no ranking now.  |
+| Game | `runFinished` | `runId`, `rulesVersion`, `log`              | The run ended, or the player left it.     |
+| Host | `runResult`   | `runId`, `accepted: true`, `score`, `place` | The score that the host checked.          |
+| Host | `runResult`   | `runId`, `accepted: false`, `reason`        | The run is not in the ranking.            |
+| Host | `host`        | `name`, `hasRanking`, `drawsRanking`        | After `ready`, and after each change.     |
+| Game | `hostShown`   |                                             | The answer: the way back now shows.       |
+| Game | `leave`       |                                             | The player pressed "Return to …".         |
+| Game | `openRanking` |                                             | The player pressed "Ranking".             |
+| Game | `rankingArea` | `area`                                      | The result screen opens, changes, closes. |
 
 - After `host`, the game shows the `name` of the site (at most 30 characters)
   above its title, and "Return to …" in the menu, the pause and the result. With
   `hasRanking`, the menu and the result also have a "Ranking" button. Without
   `host`, the game shows none of them.
+- With `drawsRanking: true`, the page draws its ranking on the result screen
+  itself. The game shows a short result and leaves room: `rankingArea` gives the
+  `left`, `top`, `width` and `height` in CSS pixels of the frame, or `null` when
+  the screen closes. Draw over the frame, so that the game never gets the names
+  of the players. Take no press in the first 0.7 seconds: a late one can come
+  from the run.
 - Give the player another way back until `hostShown` comes: the game can fail to
   load.
 - `leave` comes after the `runFinished` of a run that the player leaves.

@@ -72,6 +72,16 @@ async function testEngine(engine, url, otherUrl) {
     assert.equal(typesOf(await received(good.page)).at(-2), 'openRanking');
     await good.page.close();
 
+    const lists = await openHost(browser, `${url}dev/host.html?list=1`);
+    await playToEnd(lists.page, lists.frame);
+    const list = lists.page.locator('#list');
+    await list.waitFor();
+    const { height } = await list.boundingBox();
+    assert.ok(height > 300, `the list has ${height} px`);
+    await lists.frame.getByRole('button', { name: 'Play again' }).click();
+    await list.waitFor({ state: 'hidden' });
+    await lists.page.close();
+
     const silent = await openHost(browser, `${url}dev/host.html?silent=1`);
     assert.ok(silent.waitedMs >= 1900 && silent.waitedMs < 4000);
     await playToEnd(silent.page, silent.frame);

@@ -11,7 +11,13 @@ const accepted = {
   score: 100,
   place: 3,
 };
-const page = { circles: 1, type: 'host', name: 'Example', hasRanking: false };
+const page = {
+  circles: 1,
+  type: 'host',
+  name: 'Example',
+  hasRanking: true,
+  drawsRanking: true,
+};
 const refused = {
   circles: 1,
   type: 'runResult',
@@ -27,6 +33,14 @@ describe('a message of the host', () => {
       expect(readHostMessage(message)).toEqual(message);
     }
   );
+
+  it('has no list from an older page, or without a ranking', () => {
+    const older = { ...page, drawsRanking: undefined };
+    const off = { ...page, hasRanking: false };
+    for (const message of [older, off]) {
+      expect(readHostMessage(message)).toMatchObject({ drawsRanking: false });
+    }
+  });
 
   it('loses all fields that the game does not know', () => {
     const extra = { token: 'secret', userName: 'somebody' };

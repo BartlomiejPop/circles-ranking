@@ -90,6 +90,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
       host?.leave();
     },
     onOpenRanking: () => host?.openRanking(),
+    onRankingArea: area => host?.showRankingArea(area),
     onSettingsChange: applySettings,
     onResetProgress: resetProgress,
     onUiSound: sound => audio.playUi(sound),
