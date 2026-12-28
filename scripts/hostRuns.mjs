@@ -73,11 +73,28 @@ async function testEngine(engine, url, otherUrl) {
     await good.page.close();
 
     const lists = await openHost(browser, `${url}dev/host.html?list=1`);
-    await playToEnd(lists.page, lists.frame);
+    const listScore = await playToEnd(lists.page, lists.frame);
     const list = lists.page.locator('#list');
     await list.waitFor();
     const { height } = await list.boundingBox();
     assert.ok(height > 300, `the list has ${height} px`);
+    await lists.frame.getByRole('button', { name: 'Share' }).click();
+    await lists.page.waitForFunction(() =>
+      window.__host.received.some(({ type }) => type === 'share')
+    );
+    const card = await lists.page.evaluate(async () => {
+      const { picture, score } = window.__host.received.find(
+        ({ type }) => type === 'share'
+      );
+      const { width, height } = await createImageBitmap(picture);
+      return { type: picture.type, width, height, score };
+    });
+    assert.deepEqual(card, {
+      type: 'image/jpeg',
+      width: 1080,
+      height: 1080,
+      score: listScore,
+    });
     await lists.frame.getByRole('button', { name: 'Play again' }).click();
     await list.waitFor({ state: 'hidden' });
     await lists.page.close();

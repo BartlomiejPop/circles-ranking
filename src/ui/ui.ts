@@ -101,6 +101,7 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     onOpenRanking: openRanking,
     onSound: handlers.onUiSound,
     onRankingArea: handlers.onRankingArea,
+    onShare: handlers.onShare,
   });
   const achievementsPanel = createAchievementsPanel(requestCloseModal);
   const settingsPanel = createSettingsPanel({
