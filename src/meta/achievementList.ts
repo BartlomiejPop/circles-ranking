@@ -1,9 +1,10 @@
 /**
- * The achievements as data, in display order: easy to hard. The ids are in the
- * saves of the players, so they stay the same when a target changes.
+ * The achievements as data, in display order: easy to hard. Most of them are
+ * for good players: a high score, a long streak or a late level. The ids are in
+ * the saves of the players, so a harder goal gets a new id. With the old id,
+ * players would own it without reaching it.
  */
 import { getStage } from '../core/stages';
-import type { RunSummary } from '../core/types';
 import type { LifetimeStats } from './types';
 
 /** What a goal can measure. */
@@ -12,7 +13,6 @@ export interface Standing {
   lifetime: LifetimeStats;
   /** With the run in progress, when there is one. */
   bestScore: number;
-  run: RunSummary | undefined;
 }
 
 export interface AchievementDef {
@@ -35,17 +35,6 @@ const achievement = (
   xp: number,
   goal: Goal
 ): AchievementDef => ({ id, title, glyph, xp, ...goal });
-
-/** A goal that only one run can reach, because the save keeps no best for it. */
-const inOneRun = (
-  description: string,
-  target: number,
-  value: (run: RunSummary) => number
-): Goal => ({
-  description,
-  target,
-  measure: ({ run }) => (run ? value(run) : 0),
-});
 
 const goal = (
   description: string,
@@ -71,36 +60,8 @@ const reachStage = (stage: number): Goal =>
     s => s.lifetime.bestStageIndex + 1
   );
 
-const perfectChain = (hits: number): Goal =>
-  inOneRun(
-    `Get ${hits} perfect hits in a row.`,
-    hits,
-    run => run.bestPerfectChain
-  );
-
-const surviveSeconds = (seconds: number): Goal =>
-  inOneRun(`Keep one run going for ${seconds} seconds.`, seconds, run =>
-    Math.floor(run.durationMs / 1000)
-  );
-
-const hitUnderLimit = (ms: number): Goal =>
-  inOneRun(`Hit a circle when the time limit is under ${ms} ms.`, 1, run =>
-    // `lowestLimitMs` has no meaning before the first hit.
-    run.hits > 0 && run.lowestLimitMs < ms ? 1 : 0
-  );
-
-const playRuns = (runs: number): Goal =>
-  goal(`Play ${runs} runs.`, runs, s => s.lifetime.runs);
-
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   achievement('score-50', 'First Steps', '★', 10, score(200)),
-  achievement(
-    'first-gold',
-    'Golden Touch',
-    '◆',
-    10,
-    goal('Hit a gold circle.', 1, s => s.lifetime.bonusHits.gold)
-  ),
   achievement(
     'first-fever',
     'Feeling the Heat',
@@ -109,103 +70,28 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     goal('Start a fever.', 1, s => s.lifetime.fevers)
   ),
   achievement('streak-25', 'On a Roll', '●', 20, streak(25)),
-  achievement(
-    'first-freeze',
-    'Cold Snap',
-    '✱',
-    20,
-    goal('Hit a freeze circle.', 1, s => s.lifetime.bonusHits.freeze)
-  ),
-  achievement('score-150', 'Warming Up', '★', 25, score(600)),
-  achievement('perfect-chain-5', 'Clean Five', '♦', 25, perfectChain(5)),
-  achievement(
-    'shield-save',
-    'Close Call',
-    '✚',
-    30,
-    goal(
-      'Let a shield save you when the time runs out.',
-      1,
-      s => s.lifetime.shieldsUsed
-    )
-  ),
-  achievement('runs-10', 'Regular', '∞', 30, playRuns(10)),
-  achievement(
-    'time-circles-5',
-    'Time Keeper',
-    '✚',
-    40,
-    inOneRun('Hit 5 time circles in one run.', 5, run => run.bonusHits.time)
-  ),
-  achievement('run-60s', 'One Full Minute', '■', 50, surviveSeconds(60)),
-  achievement(
-    'clutch-5',
-    'Last Second',
-    '↯',
-    50,
-    inOneRun(
-      'Get 5 clutch hits (almost no time left) in one run.',
-      5,
-      run => run.clutches
-    )
-  ),
-  achievement('stage-6', 'Fox Trail', '▲', 50, reachStage(3)),
-  achievement('streak-60', 'Unstoppable', '●', 60, streak(60)),
-  achievement('score-400', 'Big Score', '★', 60, score(1500)),
-  achievement(
-    'gold-25',
-    'Treasure Chest',
-    '◆',
-    60,
-    goal('Hit 25 gold circles in total.', 25, s => s.lifetime.bonusHits.gold)
-  ),
-  achievement(
-    'multiplier-5',
-    'Top Gear',
-    '✦',
-    70,
-    goal('Reach the x5 multiplier.', 5, s => s.lifetime.bestMultiplier)
-  ),
-  achievement('limit-500', 'Quick Draw', '↯', 70, hitUnderLimit(500)),
-  achievement(
-    'fever-3',
-    'On Fire',
-    '▲',
-    80,
-    inOneRun('Start 3 fevers in one run.', 3, run => run.fevers)
-  ),
-  achievement(
-    'perfect-30',
-    'Sharpshooter',
-    '✦',
-    90,
-    inOneRun('Get 30 perfect hits in one run.', 30, run => run.perfects)
-  ),
-  achievement(
-    'clean-40',
-    'Flawless',
-    '♦',
-    90,
-    inOneRun('Hit 40 targets in one run with no misclick.', 40, run =>
-      run.misclicks === 0 ? run.hits : 0
-    )
-  ),
-  achievement(
-    'total-5000',
-    'Point Collector',
-    '∞',
-    100,
-    goal('Score 20000 points in total.', 20000, s => s.lifetime.totalScore)
-  ),
-  achievement('perfect-chain-10', 'Perfect Ten', '♦', 100, perfectChain(10)),
-  achievement('streak-100', 'Hundred Club', '●', 120, streak(100)),
-  achievement('stage-9', 'Eye of the Tiger', '▲', 130, reachStage(6)),
-  achievement('run-90s', 'Marathon', '■', 130, surviveSeconds(90)),
-  achievement('limit-400', 'Lightning Reflexes', '↯', 150, hitUnderLimit(400)),
-  achievement('runs-50', 'Dedicated', '∞', 150, playRuns(50)),
-  achievement('stage-12', 'Dragon Rider', '♛', 250, reachStage(11)),
-  achievement('stage-50000', 'Bear Friend', '♛', 250, reachStage(16)),
-  achievement('stage-100000', 'Reborn', '♛', 250, reachStage(19)),
+  achievement('score-400', 'Good Start', '★', 30, score(1500)),
+  achievement('streak-60', 'Steady Hand', '●', 40, streak(60)),
+  achievement('streak-100', 'Hundred Club', '●', 80, streak(100)),
+  achievement('stage-6', 'Fox Trail', '▲', 100, reachStage(3)),
+  achievement('score-10000', 'Five Figures', '★', 150, score(10000)),
+  achievement('streak-200', 'Locked In', '●', 200, streak(200)),
+  achievement('stage-9', 'Eye of the Tiger', '▲', 250, reachStage(6)),
+  achievement('stage-17500', 'Northern Lights', '▲', 350, reachStage(8)),
+  achievement('streak-300', 'Unbroken', '●', 400, streak(300)),
+  achievement('score-20000', 'High Flyer', '★', 450, score(20000)),
+  achievement('stage-12', 'Dragon Rider', '♛', 600, reachStage(11)),
+  achievement('streak-400', 'Iron Focus', '●', 700, streak(400)),
+  achievement('score-30000', 'Elite', '★', 800, score(30000)),
+  achievement('stage-35000', 'Ice Age', '♛', 900, reachStage(13)),
+  achievement('streak-500', 'Machine', '●', 1000, streak(500)),
+  achievement('score-40000', 'Master Class', '★', 1100, score(40000)),
+  achievement('stage-50000', 'Bear Friend', '♛', 1300, reachStage(16)),
+  achievement('score-60000', 'Legendary', '★', 1600, score(60000)),
+  achievement('streak-750', 'Unstoppable', '●', 2000, streak(750)),
+  achievement('stage-75000', 'Release the Kraken', '♛', 2200, reachStage(18)),
+  achievement('stage-100000', 'Reborn', '♛', 3000, reachStage(19)),
+  achievement('streak-1000', 'One Thousand', '●', 3000, streak(1000)),
 ];
 
 export const ACHIEVEMENTS_BY_ID: ReadonlyMap<string, AchievementDef> = new Map(

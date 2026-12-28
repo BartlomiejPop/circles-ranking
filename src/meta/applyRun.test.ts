@@ -28,13 +28,11 @@ const run = deepFreeze(
 describe('applyRun', () => {
   it('records a first run', () => {
     const result = applyRun(first, run, now);
-    // score-50 10, first-gold 10, first-fever 15, shield-save 30.
-    const xp = xpForScore(320) + 65;
+    // score-50 10, first-fever 15.
+    const xp = xpForScore(320) + 25;
     expect(result.newAchievements.map(a => a.id)).toEqual([
       'score-50',
-      'first-gold',
       'first-fever',
-      'shield-save',
     ]);
     expect(result.newAchievements.every(a => a.unlocked)).toBe(true);
     expect(result).toMatchObject({

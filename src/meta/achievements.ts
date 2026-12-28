@@ -12,7 +12,6 @@ function standingOf(save: SaveData, run?: RunSummary): Standing {
   return {
     lifetime: run ? addRun(save.lifetime, run) : save.lifetime,
     bestScore: Math.max(save.bestScore, run?.score ?? 0),
-    run,
   };
 }
 

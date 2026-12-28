@@ -60,6 +60,9 @@ add a ranking: see [Messages with a host page](#messages-with-a-host-page).) A
 run that you quit or restart from the pause menu counts too. New achievements
 show on the result screen, not during the run.
 
+There are 25 achievements, for the score, the streak and the level. Five are for
+new players. Most of the others need a very good run.
+
 ### Fair play
 
 A run that looks like cheating goes on, but it does not count: no best score, no
