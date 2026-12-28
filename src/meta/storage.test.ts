@@ -20,7 +20,7 @@ const loadObject = (value: unknown) => loadText(JSON.stringify(value));
 
 const full: SaveData = {
   version: 1,
-  bestScore: 5321,
+  bestScore: 13321,
   totalXp: 4567,
   lifetime: {
     runs: 12,
@@ -181,7 +181,7 @@ describe('load and save', () => {
 
   it('keeps the stage index at or below the stage of the best score', () => {
     const path = 'lifetime.bestStageIndex';
-    // `full` has 5321 points. An older version had stage 11 at 3500.
+    // `full` has 13321 points. An older version had stage 11 at 3500.
     expect(read(loadObject(withField(path, 11)), path)).toBe(5);
     expect(read(loadObject(withField(path, 2.9)), path)).toBe(2);
   });

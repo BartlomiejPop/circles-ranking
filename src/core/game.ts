@@ -87,11 +87,13 @@ export function createGame(options: GameOptions = {}): Game {
     beatBest: false,
     circles: [],
   };
-  const { kinds, lowLimit } = config.bonus;
-  const bonusKindsInHelp = {
+  const { kinds, lowLimit, highLimit } = config.bonus;
+  const withTimeWeight = (weight: number): typeof kinds => ({
     ...kinds,
-    time: { ...kinds.time, weight: lowLimit.timeWeight },
-  };
+    time: { ...kinds.time, weight },
+  });
+  const kindsAtLowLimit = withTimeWeight(lowLimit.timeWeight);
+  const kindsAtHighLimit = withTimeWeight(highLimit.timeWeight);
   let stats = createStats(timer.startLimitMs);
   let insets = NO_INSETS;
   let targetRadius = 0;
@@ -198,17 +200,20 @@ export function createGame(options: GameOptions = {}): Game {
     const alive = state.circles.filter(({ kind }) => kind !== 'target').length;
     if (alive >= bonus.maxAlive) return;
 
-    const help = state.limitMs < bonus.lowLimit.belowMs ? bonus.lowLimit : null;
+    const help = state.limitMs < lowLimit.belowMs ? lowLimit : null;
     const chance =
       (bonus.chancePerHit + (help?.extraChance ?? 0)) *
       (state.fever.active ? fever.bonusChanceMultiplier : 1);
     const pityHits = help?.pityHits ?? bonus.pityHits;
     if (hitsSinceBonus < pityHits && random() >= chance) return;
 
+    let kindsNow = kinds;
+    if (help) kindsNow = kindsAtLowLimit;
+    else if (state.limitMs > highLimit.aboveMs) kindsNow = kindsAtHighLimit;
     const canHoldShield = state.shields < shield.max;
     const kind = pickBonusKind(
       random,
-      help ? bonusKindsInHelp : bonus.kinds,
+      kindsNow,
       state.stageIndex,
       canHoldShield
     );

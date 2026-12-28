@@ -1,4 +1,3 @@
-import { BACK_REACH } from './animals/types';
 import type { CircleState, GameState } from '../core/types';
 import { getStage, type StagePalette } from '../core/stages';
 import {
@@ -64,7 +63,7 @@ export function popIn(ageMs: number): number {
 export function targetHue(id: number, palette: StagePalette): number {
   const spread = (id * 0.618034) % 1;
   const hue = palette.hueFrom + spread * (palette.hueTo - palette.hueFrom);
-  // Few steps: a new head is slow to paint, so the sprites must be used again.
+  // Steps, so that the sprites can be used again.
   return (Math.round(hue / HUE_STEP) * HUE_STEP) % 360;
 }
 
@@ -100,8 +99,7 @@ export function drawTarget(
 
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
-  stamp(ctx, sprites.animalBack(index, hue, r), 0, 0, r * BACK_REACH);
-  stamp(ctx, sprites.animalHead(index, hue, r), 0, 0, r * ORB_MARGIN);
+  stamp(ctx, sprites.orb(hue, r), 0, 0, r * ORB_MARGIN);
   if (state.shields > 0) drawBubble(ctx, r, view.clock);
   drawSatellites(ctx, sprites, r, state, palette, turn);
   // Last, so that nothing covers it: this is the clock of the game.

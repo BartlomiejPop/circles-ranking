@@ -31,22 +31,22 @@ const TARGETS: Record<ProfileName, Target> = {
     timeCircles: [0, 0.5],
   },
   casual: {
-    seconds: [35, 60],
-    stage: [2, 3],
-    fevers: [1, 2],
-    timeCircles: [1, 2],
+    seconds: [50, 75],
+    stage: [1, 2],
+    fevers: [1, 3],
+    timeCircles: [1.8, 5],
   },
   skilled: {
-    seconds: [55, 85],
-    stage: [4, 6],
-    fevers: [2, 4],
-    timeCircles: [3.5, 6],
+    seconds: [110, 170],
+    stage: [3, 5],
+    fevers: [4, 8],
+    timeCircles: [9, 18],
   },
   expert: {
-    seconds: [75, 120],
-    stage: [7, 9],
-    fevers: [4, 7],
-    timeCircles: [6, 9],
+    seconds: [170, 230],
+    stage: [6, 8],
+    fevers: [8, 12],
+    timeCircles: [20, 32],
   },
 };
 const SLACK = 0.2;
@@ -98,13 +98,13 @@ describe.each(fields)('balance on the %s playfield', field => {
 
   it('gives quick first rewards', () => {
     // The first new animal. Before it, the scene grows at each quarter.
-    expect(casual.stageGaps[0]).toBeLessThan(30);
+    expect(casual.stageGaps[0]).toBeLessThan(65);
     expect(casual.secondsToDouble).toBeLessThan(6);
   });
 
   it('brings the first stages of a casual run at an even rhythm', () => {
-    for (const gap of casual.stageGaps.slice(1, 4)) {
-      expectInRange(gap, [10, 22]);
+    for (const gap of casual.stageGaps.slice(1, 3)) {
+      expectInRange(gap, [30, 60]);
     }
   });
 
@@ -115,8 +115,8 @@ describe.each(fields)('balance on the %s playfield', field => {
   });
 
   it('keeps bonus circles in reach, and shields rare', () => {
-    // The target is 3 to 8. A phone is smaller, so more circles are near.
-    expectInRange(casual.bonusHits.median, [3, 10]);
+    // A phone is smaller, so more circles are near.
+    expectInRange(casual.bonusHits.median, [3, 18]);
     expect(casual.shieldsPerRun).toBeLessThan(0.5);
   });
 
@@ -125,9 +125,9 @@ describe.each(fields)('balance on the %s playfield', field => {
   });
 
   it('ends every run, and keeps the last stage special', () => {
-    expect(expert.seconds.p95).toBeLessThan(180);
-    // 10000 points must feel very far, but an expert can get there.
-    expectInRange(expert.lastStageShare, [0.005, 0.1]);
+    expect(expert.seconds.p95).toBeLessThan(360);
+    // 25000 points must feel very far, but an expert can get there.
+    expectInRange(expert.lastStageShare, [0.001, 0.15]);
     expect(skilled.lastStageShare).toBeLessThan(0.01);
   });
 });

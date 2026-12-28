@@ -16,8 +16,8 @@ export interface SceneFrame {
   /** 0 to 1. It rises with the multiplier and the fever. */
   energy: number;
   /**
-   * 0 to 1: how much life the scene has. It goes to 1/3, 2/3 and 1 at 250, 500
-   * and 750 points into the stage, with a short fade between the steps.
+   * 0 to 1: how much life the scene has. It goes to 1/3, 2/3 and 1 after
+   * each quarter of the stage, with a short fade between the steps.
    */
   crowd: number;
   /**

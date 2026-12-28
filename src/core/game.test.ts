@@ -492,7 +492,7 @@ describe('bonus circles', () => {
     expect(spawnsAfter(1)).toBe(1);
   });
 
-  it('gives more time circles while the limit is short', () => {
+  describe('time circles and the limit', () => {
     const timeCircles = (startLimitMs: number) => {
       const config = structuredClone(CONFIG);
       Object.assign(config.timer, { startLimitMs, decayMsPerSecond: 0 });
@@ -507,10 +507,18 @@ describe('bonus circles', () => {
       ).length;
     };
     const { belowMs } = bonus.lowLimit;
-    // The stage bonus moves the limit up a little, so start well below it.
-    expect(timeCircles(belowMs - 300)).toBeGreaterThan(
-      2 * timeCircles(belowMs + 100)
-    );
+    const { aboveMs } = bonus.highLimit;
+    const normal = timeCircles(belowMs + 100);
+
+    it('gives more while the limit is short', () => {
+      // The stage bonus moves the limit up a little, so start well below it.
+      expect(timeCircles(belowMs - 300)).toBeGreaterThan(2 * normal);
+    });
+
+    it('gives fewer while the limit is long', () => {
+      expect(timer.maxLimitMs).toBeGreaterThan(aboveMs);
+      expect(timeCircles(aboveMs + 50)).toBeLessThan(normal);
+    });
   });
 
   it('takes more of the limit in a later stage', () => {

@@ -94,6 +94,13 @@ export interface GameConfig {
       /** Used in place of the weight of the time circle. */
       timeWeight: number;
     };
+    /** While the time limit is long, time circles appear less often. */
+    highLimit: {
+      /** Active while `limitMs` is above this. Keep it below `maxLimitMs`. */
+      aboveMs: number;
+      /** Used in place of the weight of the time circle. */
+      timeWeight: number;
+    };
     /** The most bonus circles on the playfield at one time. */
     maxAlive: number;
     /** Radius of a bonus circle, as a part of the target radius. */
@@ -130,7 +137,7 @@ export const CONFIG: GameConfig = {
     decayMsPerSecond: 10,
     extraDecayPerStage: 2.5,
     minLimitMs: 250,
-    maxLimitMs: 1200,
+    maxLimitMs: 1500,
     timeBonusMs: 100,
     stageUpBonusMs: 5,
   },
@@ -167,9 +174,13 @@ export const CONFIG: GameConfig = {
     pityHits: 13,
     lowLimit: {
       belowMs: 800,
-      extraChance: 0.04,
-      pityHits: 9,
-      timeWeight: 4,
+      extraChance: 0.07,
+      pityHits: 8,
+      timeWeight: 7,
+    },
+    highLimit: {
+      aboveMs: 1200,
+      timeWeight: 0.3,
     },
     maxAlive: 2,
     radiusFactor: 0.95,

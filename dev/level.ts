@@ -1,6 +1,8 @@
 /** See `level.html`. */
+import { BONUS_COLORS } from '../src/core/config';
 import { getStage, STAGES } from '../src/core/stages';
-import type { CircleState, GameState } from '../src/core/types';
+import type { BonusKind, CircleState, GameState } from '../src/core/types';
+import { drawBonusCircle } from '../src/render/bonusCircle';
 import { createBackground } from '../src/render/background';
 import { createRenderer } from '../src/render/renderer';
 import { SpriteStore } from '../src/render/sprites';
@@ -51,11 +53,19 @@ const stateFor = (
   circles,
 });
 
+const BONUS_KINDS = Object.keys(BONUS_COLORS) as BonusKind[];
+
+const bonusAt = (index: number, x: number, y: number): CircleState => ({
+  ...targetAt(5, x, y, 44),
+  kind: BONUS_KINDS[index % BONUS_KINDS.length]!,
+  lifeMs: 1600,
+});
+
 const canvas = document.createElement('canvas');
 document.body.append(canvas);
 
-if (query.has('heads')) {
-  canvas.id = 'heads';
+if (query.has('circles')) {
+  canvas.id = 'circles';
   canvas.width = 1100;
   canvas.height = 700;
   const ctx = canvas.getContext('2d')!;
@@ -68,16 +78,16 @@ if (query.has('heads')) {
     ctx.fillRect(x - 91, y - 119, 182, 348);
     const big = targetAt(3, x, y, 50);
     drawTarget(ctx, sprites, big, stateFor(index, 0, [big]), view);
-    // The real size on a phone with one pixel for each CSS pixel is smallest.
-    const small = targetAt(5, x, y + 160, 33);
-    drawTarget(ctx, sprites, small, stateFor(index, 0, [small]), view);
+    drawBonusCircle(ctx, sprites, bonusAt(index, x, y + 160), view);
   });
 } else {
   const options = { reducedMotion: query.has('calm'), screenShake: false };
   const renderer = createRenderer(canvas, createBackground(options), options);
   renderer.resize();
-  const state = stateFor(number('stage', 0), number('crowd', 0.9), [
+  const stage = number('stage', 0);
+  const state = stateFor(stage, number('crowd', 0.9), [
     targetAt(3, 200, 420, 46),
+    bonusAt(stage, 290, 250),
   ]);
   for (let ms = 0; ms < number('t', 4) * 1000; ms += 16) {
     renderer.render(state, 16);

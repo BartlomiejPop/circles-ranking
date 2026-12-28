@@ -12,7 +12,10 @@ export interface StagePalette {
   accent: string;
   /** Second accent, for gradients and a second kind of particle. */
   accentAlt: string;
-  /** Hue range in degrees for the fill of a target. `hueTo` can be above 360. */
+  /**
+   * Hue range in degrees for the fill of a target. `hueTo` can be above 360.
+   * Keep it away from the colours of the bonus circles and of the next level.
+   */
   hueFrom: number;
   hueTo: number;
 }
@@ -26,7 +29,7 @@ export interface StageDef {
 }
 
 /** A new stage starts each time the score passes a multiple of this. */
-export const POINTS_PER_STAGE = 1000;
+export const POINTS_PER_STAGE = 2500;
 
 const stage = (
   index: number,
@@ -34,31 +37,31 @@ const stage = (
   palette: StagePalette
 ): StageDef => ({ index, name, minScore: index * POINTS_PER_STAGE, palette });
 
-/** Each stage has its own animal. The last one starts at 10000 points. */
+/** Each stage has its own animal. The last one starts at 25000 points. */
 export const STAGES: readonly StageDef[] = [
   stage(0, 'Bunny Meadow', {
     bgTop: '#0b1f33',
     bgBottom: '#1d4a3a',
     accent: '#8df0a0',
     accentAlt: '#ffc2dd',
-    hueFrom: 325,
-    hueTo: 345,
+    hueFrom: 312,
+    hueTo: 326,
   }),
   stage(1, 'Alley Cat', {
     bgTop: '#0d1030',
     bgBottom: '#33265e',
     accent: '#ffb35c',
     accentAlt: '#8f9bff',
-    hueFrom: 22,
-    hueTo: 36,
+    hueFrom: 14,
+    hueTo: 24,
   }),
   stage(2, 'Autumn Fox', {
     bgTop: '#220f14',
     bgBottom: '#6a2c14',
     accent: '#ff8a3d',
     accentAlt: '#ffd9a0',
-    hueFrom: 12,
-    hueTo: 26,
+    hueFrom: 350,
+    hueTo: 360,
   }),
   stage(3, 'Bamboo Panda', {
     bgTop: '#06231f',
@@ -81,40 +84,40 @@ export const STAGES: readonly StageDef[] = [
     bgBottom: '#0f4a2a',
     accent: '#ff9b2f',
     accentAlt: '#5dffa0',
-    hueFrom: 18,
-    hueTo: 32,
+    hueFrom: 12,
+    hueTo: 22,
   }),
   stage(6, 'Sun Lion', {
     bgTop: '#2b0f12',
     bgBottom: '#8a3a12',
     accent: '#ffc04d',
     accentAlt: '#ff6b4a',
-    hueFrom: 28,
-    hueTo: 40,
+    hueFrom: 345,
+    hueTo: 358,
   }),
   stage(7, 'Aurora Stag', {
     bgTop: '#03141f',
     bgBottom: '#0b4a4a',
     accent: '#6dffc0',
     accentAlt: '#b48bff',
-    hueFrom: 150,
-    hueTo: 170,
+    hueFrom: 125,
+    hueTo: 140,
   }),
   stage(8, 'Spirit Fox', {
     bgTop: '#1a0626',
     bgBottom: '#5a1048',
     accent: '#ff6fae',
     accentAlt: '#ffe0f0',
-    hueFrom: 325,
-    hueTo: 345,
+    hueFrom: 296,
+    hueTo: 310,
   }),
   stage(9, 'Storm Unicorn', {
     bgTop: '#0a0620',
     bgBottom: '#3a1a80',
     accent: '#b79bff',
     accentAlt: '#7df9ff',
-    hueFrom: 255,
-    hueTo: 285,
+    hueFrom: 236,
+    hueTo: 250,
   }),
   stage(10, 'Star Dragon', {
     bgTop: '#000006',

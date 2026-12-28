@@ -19,31 +19,31 @@ The longer you play, the less time you get.
 | Multiplier | Each hit in a row grows your streak: x2 at 8, x3 at 20, x4 at 40, x5 at 70.                       |
 | Misclick   | A click that hits nothing sets the streak back to 0.                                              |
 | Fever      | Hits fill the fever meter. A full meter gives double points for 6 seconds.                        |
-| Levels     | Each 1000 points start a new level, up to level 11 at 10000 points.                               |
+| Levels     | Each 2500 points start a new level, up to level 11 at 25000 points.                               |
 
 ### Levels
 
-Each level has its own animal: on the circles, in the moving background and in
-the sound of a hit. Inside a level, more animals come at 250, 500 and 750
-points.
+Each level has its own animal in the moving background and in the sound of a
+hit, and its own circle colour. Inside a level, more animals come after each
+quarter.
 
 | Points | Level        | Points | Level         |
 | ------ | ------------ | ------ | ------------- |
-| 0      | Bunny Meadow | 6000   | Sun Lion      |
-| 1000   | Alley Cat    | 7000   | Aurora Stag   |
-| 2000   | Autumn Fox   | 8000   | Spirit Fox    |
-| 3000   | Bamboo Panda | 9000   | Storm Unicorn |
-| 4000   | Moon Wolf    | 10000  | Star Dragon   |
-| 5000   | Jungle Tiger |        |               |
+| 0      | Bunny Meadow | 15000  | Sun Lion      |
+| 2500   | Alley Cat    | 17500  | Aurora Stag   |
+| 5000   | Autumn Fox   | 20000  | Spirit Fox    |
+| 7500   | Bamboo Panda | 22500  | Storm Unicorn |
+| 10000  | Moon Wolf    | 25000  | Star Dragon   |
+| 12500  | Jungle Tiger |        |               |
 
 ### Bonus circles
 
 They appear for a short time. You do not have to hit them. Time circles come
-more often while the time limit is below 800 ms.
+more often while the time limit is below 800 ms, and less often above 1200 ms.
 
 | Circle | Effect                                        |
 | ------ | --------------------------------------------- |
-| Time   | +100 ms on the time limit (up to 1.2 seconds) |
+| Time   | +100 ms on the time limit (up to 1.5 seconds) |
 | Gold   | 15 points, times your multiplier              |
 | Freeze | The clock stops for 3 seconds                 |
 | Shield | Saves you one time when the time runs out     |
@@ -103,7 +103,6 @@ src/
     config.ts      Every tuning number of the game.
     stages.ts      The 11 levels ("stages" in the code) and their colours.
   render/        The canvas: circles, particles, effects.
-    animals/       The animal heads on the circles, one file for each level.
     background/    The moving scenes, one file for each level.
   audio/         Sound effects and music, made in code (no audio files).
   ui/            The DOM on top of the canvas: menu, HUD, pause, results.
