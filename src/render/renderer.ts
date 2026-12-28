@@ -1,4 +1,4 @@
-import type { CircleState, GameEvent, GameState } from '../core/types';
+import type { CircleState, GameEvent, GameState, Insets } from '../core/types';
 import { drawBonusCircle } from './bonusCircle';
 import { Effects } from './effects';
 import { clamp } from './math';
@@ -59,6 +59,10 @@ class CanvasRenderer implements Renderer {
     this.effects.resize(width, height);
     this.background.resize(width, height);
     return { width, height };
+  }
+
+  setInsets(insets: Insets): void {
+    this.background.setInsets(insets);
   }
 
   render(state: GameState, dtMs: number): void {

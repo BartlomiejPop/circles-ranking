@@ -19,6 +19,7 @@ const INITIAL_PROPS = {
   strokeStyle: '#000000',
   lineWidth: 1,
   lineCap: 'butt',
+  lineJoin: 'miter',
   font: '10px sans-serif',
   textAlign: 'start',
   textBaseline: 'alphabetic',
@@ -171,6 +172,7 @@ function setUp(width: number, height: number, reducedMotion = false) {
   const fake = createFakeContext();
   const state = createState(width, height);
   background.resize(width, height);
+  background.setInsets({ top: 104, right: 0, bottom: 56, left: 0 });
   const run = (frames: number) => {
     for (let i = 0; i < frames; i++) {
       background.update(state, STEPS[i % STEPS.length] ?? 16);
@@ -256,6 +258,22 @@ describe('background', () => {
     run(10);
   });
 
+  it('shows the multiplier, the streak and the fever time', () => {
+    const { fake, state, run } = setUp(390, 844);
+    state.phase = 'playing';
+    run(5);
+    expect(fake.texts).toContain('x1');
+    expect(fake.texts.join()).not.toMatch(/STREAK|FEVER/);
+    state.multiplier = 3;
+    state.streak = 27;
+    state.fever = { charge: 1, active: true, remainingMs: 3800 };
+    fake.texts.length = 0;
+    run(5);
+    expect(fake.texts).toEqual(
+      expect.arrayContaining(['x3', 'STREAK 27', 'FEVER 3.8'])
+    );
+  });
+
   it('shows the time limit in a run only', () => {
     const { fake, state, run } = setUp(800, 600);
     run(20);
@@ -263,7 +281,10 @@ describe('background', () => {
     state.phase = 'playing';
     state.limitMs = 873.4;
     run(20);
-    expect(fake.texts.at(-1)).toBe('873ms');
+    expect(fake.texts).toContain('0.87 s');
+    state.freezeMs = 2100;
+    run(1);
+    expect(fake.texts).toContain('FREEZE 2.1');
     state.phase = 'over';
     run(60);
     fake.texts.length = 0;

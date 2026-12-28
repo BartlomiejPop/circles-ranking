@@ -35,6 +35,5 @@ export const TINTS = {
   /** Dark enough to warm the scene without more light. */
   fever: '#d96a14',
   freeze: '#8fd8ff',
-  text: '#ffffff',
   shade: '#000000',
 } as const;

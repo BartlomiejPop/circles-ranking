@@ -3,7 +3,7 @@
  * `src/render/renderer.ts` exports `createRenderer: CreateRenderer`.
  * `src/render/background.ts` exports `createBackground: CreateBackground`.
  */
-import type { GameEvent, GameState } from '../core/types';
+import type { GameEvent, GameState, Insets } from '../core/types';
 
 export interface RenderOptions {
   /** Less movement: no screen shake, no flashes, fewer particles. */
@@ -12,14 +12,16 @@ export interface RenderOptions {
 }
 
 /**
- * Everything behind the circles: the gradient, the moving shapes and the big
- * faint number that shows the time limit. The renderer owns the canvas and
- * calls the layer: it passes on `resize`, `handleEvent` and `setOptions`, so
- * no other code calls them.
+ * Everything behind the circles: the gradient, the moving shapes, the big
+ * numbers and the frame around the playfield. The renderer owns the canvas and
+ * calls the layer: it passes on `resize`, `setInsets`, `handleEvent` and
+ * `setOptions`, so no other code calls them.
  */
 export interface BackgroundLayer {
   /** The size of the canvas, in CSS pixels. */
   resize(width: number, height: number): void;
+  /** The border that the HUD covers, in CSS pixels. */
+  setInsets(insets: Insets): void;
   /** Once a frame, before `draw`. `dtMs` is real time, also in the menu and in a pause. */
   update(state: GameState, dtMs: number): void;
   /**
@@ -38,6 +40,8 @@ export interface Renderer {
    * size of the bitmap and tells the background. Returns the CSS size.
    */
   resize(): { width: number; height: number };
+  /** The border that the HUD covers, in CSS pixels. */
+  setInsets(insets: Insets): void;
   /**
    * Draws one frame: the background, the circles and all effects.
    * `dtMs` is real time since the last frame, also in the menu and in a pause.
