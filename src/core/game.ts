@@ -1,6 +1,6 @@
 import { CONFIG, type GameConfig } from './config';
 import { createEventQueue } from './events';
-import type { Random } from './rng';
+import { mulberry32, type Random } from './rng';
 import {
   gradeForFraction,
   milestonePassed,
@@ -29,6 +29,7 @@ import type {
   GameState,
   HitGrade,
   Insets,
+  StartOptions,
 } from './types';
 
 export interface GameOptions {
@@ -61,7 +62,7 @@ const usableSize = (value: number): number =>
   Number.isFinite(value) ? Math.max(value, 0) : 0;
 
 export function createGame(options: GameOptions = {}): Game {
-  const { config = CONFIG, random = Math.random } = options;
+  const { config = CONFIG } = options;
   const { timer, scoring, spawn } = config;
   const events = createEventQueue();
   const { emit } = events;
@@ -99,6 +100,7 @@ export function createGame(options: GameOptions = {}): Game {
   let targetRadius = 0;
   let nextId = 1;
   let hitsSinceBonus = 0;
+  let random = options.random ?? Math.random;
 
   // --- Derived state ---
 
@@ -503,7 +505,8 @@ export function createGame(options: GameOptions = {}): Game {
     }
   }
 
-  function start({ bestScore }: { bestScore: number }): void {
+  function start({ bestScore, seed }: StartOptions): void {
+    if (seed !== undefined) random = mulberry32(seed);
     stats = createStats(timer.startLimitMs);
     hitsSinceBonus = 0;
     setStreak(0);

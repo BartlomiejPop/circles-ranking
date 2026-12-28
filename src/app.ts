@@ -20,7 +20,7 @@ import {
 import {
   cancelFrame,
   clockNow,
-  createFairRandom,
+  createFairSeed,
   requestFrame,
 } from './fairplay/natives';
 import { createRunJudge } from './fairplay/runJudge';
@@ -33,11 +33,10 @@ import type {
 import { createBackground } from './render/background';
 import { createRenderer } from './render/renderer';
 import type { RenderOptions } from './render/types';
+import { createRunDriver, MAX_STEP_MS } from './replay/runDriver';
 import type { GameOverData, MenuData, UiHandlers } from './ui/types';
 import { createUi } from './ui/ui';
 
-/** A longer frame (a slow device, a tab switch) counts as this much game time. */
-const MAX_STEP_MS = 100;
 /** Time for the end of the run on the canvas, before the result shows. */
 const GAME_OVER_DELAY_MS = 1100;
 /** After these events an achievement can be new. */
@@ -56,9 +55,10 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
   const store = createSaveStore();
   let save = withBrowserDefaults(store.load());
 
-  const game = createGame({ random: createFairRandom() });
+  const game = createGame();
   // Only the browser of a test or a bot sets this.
   const judge = createRunJudge({ automated: navigator.webdriver === true });
+  const run = createRunDriver(game, judge);
   const background = createBackground(renderOptions(save.settings));
   const renderer = createRenderer(
     canvas,
@@ -95,14 +95,14 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     runAchievements = [];
     ui.showGame();
     layout();
-    game.start({ bestScore: save.bestScore });
-    lastStepAt = clockNow();
+    const seed = createFairSeed();
+    run.start({ seed, bestScore: save.bestScore }, clockNow());
   }
 
   function pauseRun(): void {
     const { phase } = game.state;
     if (phase !== 'ready' && phase !== 'playing') return;
-    game.pause();
+    run.pause();
     ui.showPaused();
   }
 
@@ -111,8 +111,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     audio.unlock();
     ui.showGame();
     layout();
-    game.resume();
-    lastStepAt = clockNow();
+    run.resume(clockNow());
   }
 
   function quitToMenu(): void {
@@ -234,32 +233,19 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   function layout(): void {
     const { width, height } = renderer.resize();
-    game.resize(width, height, ui.getPlayfieldInsets());
+    run.resize({ width, height, insets: ui.getPlayfieldInsets() });
   }
 
   // ---- Clock --------------------------------------------------------------
 
-  let lastStepAt = clockNow();
-  let lastFrameAt = lastStepAt;
+  let lastFrameAt = clockNow();
   let frameId = 0;
-
-  /** Moves the game to `now`. A press calls it too, so a hit uses the exact time. */
-  function stepGameTo(now: number): void {
-    // A frame time can be earlier than the press before it. The clock must
-    // not go back, or the next step counts that time again.
-    if (now <= lastStepAt) return;
-    const realDt = now - lastStepAt;
-    const dt = Math.min(realDt, MAX_STEP_MS);
-    if (game.state.phase === 'playing') judge.addStep(realDt, dt);
-    lastStepAt = now;
-    game.update(dt);
-  }
 
   function frame(now: number): void {
     frameId = requestFrame(frame);
     const frameDt = Math.min(Math.max(now - lastFrameAt, 0), MAX_STEP_MS);
     lastFrameAt = now;
-    stepGameTo(now);
+    run.advanceTo(now);
     const { state } = game;
     guard(() => renderer.render(state, frameDt));
     guard(() => ui.update(state, frameDt));
@@ -277,8 +263,8 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
     const { phase } = game.state;
     if (phase !== 'ready' && phase !== 'playing') return;
     const rect = canvas.getBoundingClientRect();
-    stepGameTo(clockNow());
-    game.pointerDown(event.clientX - rect.left, event.clientY - rect.top);
+    // The step before the press gives the hit its exact time.
+    run.press(event.clientX - rect.left, event.clientY - rect.top, clockNow());
   }
 
   function onFirstGesture(): void {
@@ -321,7 +307,7 @@ export function createApp(canvas: HTMLCanvasElement, uiRoot: HTMLElement): App {
 
   if (import.meta.env.DEV) {
     // For tests by hand in the browser console.
-    Object.assign(window, { __circles: { game, ui, audio, renderer } });
+    Object.assign(window, { __circles: { game, run, ui, audio, renderer } });
   }
 
   return {

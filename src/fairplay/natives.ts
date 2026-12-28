@@ -3,8 +3,6 @@
  * when the page loads, so a later change in the console (a slow clock, fixed
  * random numbers) has no effect on the game.
  */
-import { mulberry32, type Random } from '../core/rng';
-
 const { performance, crypto } = globalThis;
 const readClock = performance.now;
 const fillRandom = crypto.getRandomValues;
@@ -33,9 +31,9 @@ export function lockBuiltIns(): void {
   }
 }
 
-/** The seed is new for each page, so nobody can predict the circles. */
-export function createFairRandom(): Random {
+/** New for each run, so nobody can predict the circles. */
+export function createFairSeed(): number {
   const seed = new Uint32Array(1);
   fillRandom.call(crypto, seed);
-  return mulberry32(seed[0] ?? 0);
+  return seed[0] ?? 0;
 }

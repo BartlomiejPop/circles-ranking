@@ -184,6 +184,11 @@ export type GameListener = (event: GameEvent) => void;
 export interface StartOptions {
   /** The best score before this run. 0 for none. */
   bestScore: number;
+  /**
+   * Decides all circles of the run: a whole number from 0 to 2^32 - 1. With no
+   * seed, the run goes on with the random numbers of `createGame`.
+   */
+  seed?: number;
 }
 
 export interface Game {

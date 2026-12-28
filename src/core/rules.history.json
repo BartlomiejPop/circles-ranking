@@ -1,0 +1,76 @@
+{
+  "1": {
+    "config": {
+      "timer": {
+        "startLimitMs": 1000,
+        "decayMsPerSecond": 10,
+        "extraDecayPerStage": 2.5,
+        "extraDecayLastStage": 5,
+        "minLimitMs": 250,
+        "maxLimitMs": 1500,
+        "timeBonusMs": 100,
+        "stageUpBonusMs": 5
+      },
+      "grade": {
+        "perfectFraction": 0.55,
+        "greatFraction": 0.8,
+        "clutchFraction": 0.1,
+        "referenceFloorMs": 640
+      },
+      "scoring": {
+        "targetBase": { "perfect": 6, "great": 4, "good": 3 },
+        "clutchBonus": 3,
+        "goldBase": 15,
+        "multiplierThresholds": [0, 8, 20, 40, 70],
+        "feverMultiplier": 2,
+        "milestoneEvery": 500
+      },
+      "fever": {
+        "chargePerGrade": { "perfect": 0.028, "great": 0.028, "good": 0.026 },
+        "chargePerBonus": 0.015,
+        "misclickPenalty": 0.15,
+        "durationMs": 6000,
+        "pausesDecay": false,
+        "bonusChanceMultiplier": 1.2
+      },
+      "freeze": { "durationMs": 3000 },
+      "shield": { "max": 1 },
+      "bonus": {
+        "chancePerHit": 0.08,
+        "pityHits": 13,
+        "lowLimit": {
+          "belowMs": 800,
+          "extraChance": 0.07,
+          "pityHits": 8,
+          "timeWeight": 7
+        },
+        "highLimit": { "aboveMs": 1200, "timeWeight": 0.3 },
+        "maxAlive": 2,
+        "radiusFactor": 0.95,
+        "kinds": {
+          "time": { "weight": 1.05, "lifeMs": 3000, "minStage": 0 },
+          "gold": { "weight": 6, "lifeMs": 3000, "minStage": 0 },
+          "freeze": { "weight": 0.4, "lifeMs": 3000, "minStage": 0 },
+          "shield": { "weight": 0.35, "lifeMs": 3000, "minStage": 0 }
+        }
+      },
+      "circle": {
+        "radiusViewportFactor": 0.085,
+        "minRadius": 46,
+        "maxRadius": 62,
+        "hitSlopFactor": 1.1,
+        "hitSlopPx": 6
+      },
+      "spawn": {
+        "edgePaddingRadii": 1.25,
+        "minDistanceRadii": 2.6,
+        "maxTravelPxPerMs": 0.5,
+        "minMaxTravelRadii": 6.5
+      }
+    },
+    "stageMinScores": [
+      0, 2500, 5000, 7500, 10000, 12500, 15000, 17500, 20000, 22500, 25000,
+      30000, 35000, 40000, 45000, 50000, 60000, 75000, 100000
+    ]
+  }
+}

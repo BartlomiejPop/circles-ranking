@@ -4,6 +4,7 @@
  * player, so each rule needs many hits and has a wide margin: see
  * `runJudge.test.ts`, which plays it against the simulated players.
  */
+import { distance } from '../core/spawn';
 import type { CircleState, GameEvent } from '../core/types';
 
 export type Suspicion =
@@ -73,7 +74,7 @@ export function createRunJudge({
 
   function judgeHits(): void {
     if (offsets.length === JUDGE.window) {
-      const spread = Math.sqrt(mean(offsets.map(offset => offset ** 2)));
+      const spread = Math.sqrt(mean(offsets.map(square)));
       if (spread < JUDGE.minAimSpread) suspect('precision');
     }
     if (reactions.length === JUDGE.window) {
@@ -134,8 +135,10 @@ function keepLast(values: number[], value: number): void {
 }
 
 function offsetOf(circle: CircleState, x: number, y: number): number {
-  return Math.hypot(x - circle.x, y - circle.y) / circle.radius;
+  return distance({ x, y }, circle) / circle.radius;
 }
+
+const square = (value: number): number => value * value;
 
 const mean = (values: readonly number[]): number =>
   values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -147,5 +150,5 @@ function median(values: readonly number[]): number {
 
 function deviation(values: readonly number[]): number {
   const centre = mean(values);
-  return Math.sqrt(mean(values.map(value => (value - centre) ** 2)));
+  return Math.sqrt(mean(values.map(value => square(value - centre))));
 }
