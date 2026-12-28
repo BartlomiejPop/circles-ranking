@@ -605,3 +605,94 @@
     transform: scale(1.8);
   }
 }
+
+/* The page around the game draws its ranking on the result screen. Only that
+   list scrolls: the result and the buttons stay. */
+.c-over__list,
+.c-over__brief {
+  display: none;
+}
+.c-over.has-list {
+  overflow: hidden;
+  padding-top: calc(var(--safe-t) + var(--u) * 12);
+}
+.has-list .c-over__layout {
+  display: flex;
+  height: 100%;
+  margin: 0 auto;
+  gap: calc(var(--u) * 8);
+}
+.has-list .c-over__list {
+  display: block;
+  flex: 1;
+  min-height: 0;
+}
+.has-list .c-over__brief {
+  display: block;
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: calc(var(--u) * 15);
+}
+.has-list :is(.c-over__side, .c-over__title, .c-over__stage, .c-over__cheer) {
+  display: none;
+}
+.has-list .c-over__hero {
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 4) calc(var(--u) * 14);
+}
+.has-list .c-over__score {
+  font-size: min(15vw, var(--u) * 60);
+}
+.has-list :is(.c-over__verdict, .c-over__new-best) {
+  max-width: 13em;
+  font-size: calc(var(--u) * 16);
+}
+.has-list .c-over__ranking {
+  grid-column: 1 / -1;
+  font-size: calc(var(--u) * 15);
+}
+.has-list .c-over__actions {
+  position: static;
+  gap: calc(var(--u) * 8);
+  margin: 0;
+  padding: calc(var(--u) * 4) 0 calc(var(--safe-b) + var(--u) * 10);
+}
+.has-list .c-over__actions::before {
+  content: none;
+}
+.has-list .c-over__actions .c-btn {
+  min-height: max(44px, calc(var(--u) * 44));
+}
+
+@media (min-width: 640px) {
+  .has-list .c-over__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: calc(var(--u) * 16) calc(var(--u) * 32);
+    max-width: calc(var(--u) * 1120);
+    padding-bottom: calc(var(--safe-b) + var(--u) * 12);
+  }
+
+  .has-list .c-over__hero {
+    grid-area: 2 / 1;
+    grid-template-columns: auto;
+    justify-items: center;
+  }
+
+  .has-list .c-over__list {
+    grid-area: 1 / 2 / -1;
+  }
+
+  .has-list .c-over__actions {
+    grid-area: 3 / 1;
+  }
+}
+
+@media (min-width: 640px) and (min-height: 600px) {
+  .has-list .c-over__score {
+    font-size: calc(var(--u) * 112);
+  }
+}

@@ -7,7 +7,7 @@ import type { UiSound } from '../audio/types';
 import type { StageDef } from '../core/stages';
 import type { GameEvent, GameState, Insets, RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
-import type { HostInfo, RunResult } from '../host/messages';
+import type { HostInfo, RankingArea, RunResult } from '../host/messages';
 import type {
   AchievementView,
   LifetimeStats,
@@ -61,6 +61,8 @@ export interface UiHandlers {
   /** Leave the game for the page around it. */
   onLeave(): void;
   onOpenRanking(): void;
+  /** The room for the ranking of the page, or `null` when it closes. */
+  onRankingArea(area: RankingArea | null): void;
   /** The player changed a setting. The UI sends the complete new settings. */
   onSettingsChange(settings: Settings): void;
   /** The player confirmed that all saved progress must go. */
