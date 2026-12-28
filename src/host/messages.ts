@@ -34,6 +34,8 @@ export type RunResult =
 export type HostMessage = Envelope &
   (
     | ({ type: 'run'; requestId: number } & HostRun)
+    /** The answer when there is no ranking now. The game starts at once. */
+    | { type: 'noRun'; requestId: number }
     | ({ type: 'runResult'; runId: string } & RunResult)
   );
 
@@ -57,14 +59,15 @@ export function readHostMessage(data: unknown): HostMessage | null {
   if (typeof data !== 'object' || data === null) return null;
   const message = data as Record<string, unknown>;
   const { circles, type, requestId, runId, seed } = message;
-  if (circles !== PROTOCOL || !isRunId(runId)) return null;
-
-  if (type === 'run') {
+  if (circles !== PROTOCOL) return null;
+  if (type === 'run' || type === 'noRun') {
     if (!isWhole(requestId, 0, 2 ** 32 - 1)) return null;
+    if (type === 'noRun') return { circles, type, requestId };
+    if (!isRunId(runId)) return null;
     if (!isWhole(seed, 0, 2 ** 32 - 1)) return null;
     return { circles, type, requestId, runId, seed };
   }
-  if (type !== 'runResult') return null;
+  if (type !== 'runResult' || !isRunId(runId)) return null;
 
   const { accepted, score, place, reason } = message;
   if (accepted === true) {

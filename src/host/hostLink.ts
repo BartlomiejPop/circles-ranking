@@ -79,7 +79,10 @@ export function connectHost(): HostLink | null {
     if (message.type === 'runResult') {
       giveResult(message.runId, message);
     } else if (message.requestId === request?.id) {
-      answerRequest({ runId: message.runId, seed: message.seed });
+      const { type } = message;
+      answerRequest(
+        type === 'run' ? { runId: message.runId, seed: message.seed } : null
+      );
     }
   }
 

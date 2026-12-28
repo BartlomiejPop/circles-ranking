@@ -57,6 +57,7 @@ export function createRunJudge({
   let gameMs = 0;
   let lostMs = 0;
   let slowSteps = 0;
+  let opening = false;
 
   function suspect(reason: Suspicion): void {
     suspicion ??= reason;
@@ -70,6 +71,7 @@ export function createRunJudge({
     gameMs = 0;
     lostMs = 0;
     slowSteps = 0;
+    opening = false;
   }
 
   function judgeHits(): void {
@@ -95,14 +97,16 @@ export function createRunJudge({
         case 'runStarted':
           reset();
           return;
+        case 'clockStarted':
+          opening = true;
+          return;
         case 'circleHit': {
           points += event.points;
           if (event.score !== points) suspect('score');
           keepLast(offsets, offsetOf(event.circle, event.x, event.y));
           // A hit that starts the clock has no reaction time.
-          if (event.grade && event.reactionMs > 0) {
-            keepLast(reactions, event.reactionMs);
-          }
+          if (event.grade && !opening) keepLast(reactions, event.reactionMs);
+          opening = false;
           judgeHits();
           return;
         }

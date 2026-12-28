@@ -196,15 +196,18 @@ origin gets no messages, and the game plays there as on its own page.
 The messages go with `postMessage`. Each one has `circles: 1`, the version of
 this contract. The types are in `src/host/messages.ts`.
 
-| From | `type`        | Fields                                      | When                                  |
-| ---- | ------------- | ------------------------------------------- | ------------------------------------- |
-| Game | `ready`       | `rulesVersion`                              | The game is loaded.                   |
-| Game | `runRequest`  | `requestId`                                 | The player pressed Play.              |
-| Host | `run`         | `requestId`, `runId`, `seed`                | The answer.                           |
-| Game | `runFinished` | `runId`, `rulesVersion`, `log`              | The run ended, or the player left it. |
-| Host | `runResult`   | `runId`, `accepted: true`, `score`, `place` | The score that the host checked.      |
-| Host | `runResult`   | `runId`, `accepted: false`, `reason`        | The run is not in the ranking.        |
+| From | `type`        | Fields                                      | When                                     |
+| ---- | ------------- | ------------------------------------------- | ---------------------------------------- |
+| Game | `ready`       | `rulesVersion`                              | The game is loaded.                      |
+| Game | `runRequest`  | `requestId`                                 | The player pressed Play.                 |
+| Host | `run`         | `requestId`, `runId`, `seed`                | The answer.                              |
+| Host | `noRun`       | `requestId`                                 | The answer when there is no ranking now. |
+| Game | `runFinished` | `runId`, `rulesVersion`, `log`              | The run ended, or the player left it.    |
+| Host | `runResult`   | `runId`, `accepted: true`, `score`, `place` | The score that the host checked.         |
+| Host | `runResult`   | `runId`, `accepted: false`, `reason`        | The run is not in the ranking.           |
 
+- Send `noRun` with the `requestId` when there is no ranking now. The game then
+  starts at once with its own seed.
 - `requestId` and `seed` are whole numbers from 0 to 2^32 - 1. Send the
   `requestId` back as it is. A `runId` has 1 to 100 letters, digits, `-` or `_`.
 - `place` is a whole number from 1, or `null` for no place. `reason` is a text
@@ -222,7 +225,11 @@ this contract. The types are in `src/host/messages.ts`.
 - The game ignores all other fields. Never send it a login token or a name.
 - Do not trust the log. Send it to a server, and let the server compare the
   rules version, use its own seed for `replayRun`, take each run once, and
-  compare `realMs` with its own clock.
+  compare `realMs` with its own clock. A small playfield makes the game easier,
+  so refuse a run with a small `smallestSpread`.
+- `replayRun` takes `limits` and stops at the first broken one. A long log takes
+  some time: `replayInParts` stops after each part, so that the server can
+  answer other requests.
 
 `dev/host.html` is a small example.
 

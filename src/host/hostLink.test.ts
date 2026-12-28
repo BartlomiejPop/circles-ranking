@@ -120,6 +120,15 @@ describe('a host of the same origin', () => {
     expect(answer).toHaveBeenLastCalledWith({ runId: 'run-1', seed: 9 });
   });
 
+  it('starts at once when the host has no run, and asks again next time', () => {
+    for (let i = 1; i <= 2; i += 1) {
+      link.requestRun(answer);
+      host.say({ circles: 1, type: 'noRun', requestId: requestId() });
+      expect(answer).toHaveBeenCalledTimes(i);
+      expect(answer).toHaveBeenLastCalledWith(null);
+    }
+  });
+
   it('does not answer a request that was taken back', () => {
     link.requestRun(answer);
     link.cancelRequest();

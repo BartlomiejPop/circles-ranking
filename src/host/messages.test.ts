@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readHostMessage } from './messages';
 
 const run = { circles: 1, type: 'run', requestId: 5, runId: 'r-1', seed: 9 };
+const noRun = { circles: 1, type: 'noRun', requestId: 5 };
 const accepted = {
   circles: 1,
   type: 'runResult',
@@ -19,7 +20,7 @@ const refused = {
 };
 
 describe('a message of the host', () => {
-  it.each([run, accepted, { ...accepted, place: null }, refused])(
+  it.each([run, noRun, accepted, { ...accepted, place: null }, refused])(
     'is read: %o',
     message => {
       expect(readHostMessage(message)).toEqual(message);
@@ -29,6 +30,7 @@ describe('a message of the host', () => {
   it('loses all fields that the game does not know', () => {
     const extra = { token: 'secret', userName: 'somebody' };
     expect(readHostMessage({ ...run, ...extra })).toEqual(run);
+    expect(readHostMessage({ ...noRun, ...extra })).toEqual(noRun);
     expect(readHostMessage({ ...accepted, ...extra })).toEqual(accepted);
     expect(readHostMessage({ ...refused, ...extra })).toEqual(refused);
   });
@@ -48,6 +50,8 @@ describe('a message of the host', () => {
     { ...run, seed: -1 },
     { ...run, seed: 1.5 },
     { ...run, seed: 2 ** 32 },
+    { ...noRun, requestId: undefined },
+    { ...accepted, runId: undefined },
     { ...accepted, accepted: 'yes' },
     { ...accepted, score: NaN },
     { ...accepted, place: 0 },

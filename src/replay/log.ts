@@ -186,11 +186,21 @@ export function createLogWriter(): LogWriter {
   };
 }
 
-/** Gives each entry to the handler, in order. Throws a `LogError` for bad text. */
-export function readLog(text: string, handler: LogHandler): void {
+/** The letters that `readLog` reads between two stops. */
+const LETTERS_PER_PART = 2000;
+
+/**
+ * Gives each entry to the handler, in order. Throws a `LogError` for bad text.
+ * It stops after each part, so that the caller can do other work.
+ */
+export function* readLog(
+  text: string,
+  handler: LogHandler
+): Generator<undefined, void> {
   if (text.length > LIMITS.chars) throw new LogError('The log is too long');
   const recent = createRecentSteps();
   let at = 0;
+  let partEnd = LETTERS_PER_PART;
 
   function take(): number {
     const code = at < text.length ? ALPHABET.indexOf(text.charAt(at)) : -1;
@@ -258,6 +268,10 @@ export function readLog(text: string, handler: LogHandler): void {
       handler.resume();
     } else {
       throw new LogError(`Unknown entry at ${at}`);
+    }
+    if (at >= partEnd) {
+      partEnd = at + LETTERS_PER_PART;
+      yield;
     }
   }
 }
