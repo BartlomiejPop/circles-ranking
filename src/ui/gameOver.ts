@@ -5,6 +5,7 @@ import type { Suspicion } from '../fairplay/runJudge';
 import type {
   CardTexts,
   HostInfo,
+  LoginOffer,
   RankingArea,
   SharedResult,
 } from '../host/messages';
@@ -20,6 +21,8 @@ import {
 } from './format';
 import { createHostButtons } from './hostButtons';
 import { icon } from './icons';
+import { createLoginOffer } from './loginOffer';
+import { mobileHint } from './mobileHint';
 import { pop, tween } from './motion';
 import { createScoreCard } from './scoreCard';
 import type { GameOverData, RankingStatus } from './types';
@@ -48,6 +51,7 @@ interface GameOverOptions {
   onMenu(): void;
   onOpenRanking(): void;
   onLeave(): void;
+  onLogin(): void;
   onSound(sound: UiSound): void;
   onRankingArea(area: RankingArea | null): void;
   onShare(result: SharedResult): void;
@@ -58,6 +62,7 @@ export interface GameOver {
   show(data: GameOverData): void;
   showRanking(status: RankingStatus | null): void;
   setHost(info: HostInfo): void;
+  setLogin(offer: LoginOffer | null): void;
   /** Stops the animations and the timer. */
   hide(): void;
   /** The primary action. Does nothing during the guard time. */
@@ -78,6 +83,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
     onOpenRanking: whenReady(options.onOpenRanking),
     onLeave: whenReady(options.onLeave),
   });
+  const loginOffer = createLoginOffer(whenReady(options.onLogin));
   let cardTexts: CardTexts | null = null;
   let shown: GameOverData | null = null;
   let isSharing = false;
@@ -175,9 +181,11 @@ export function createGameOver(options: GameOverOptions): GameOver {
     element,
     hide,
     playAgain,
+    setLogin: loginOffer.set,
     setHost(info) {
       hostActions.hidden = false;
       hostButtons.set(info);
+      loginOffer.set(info.login);
       cardTexts = info.cardTexts;
       shareButton.hidden = cardTexts === null;
       element.classList.toggle('has-list', info.drawsRanking);
@@ -198,6 +206,7 @@ export function createGameOver(options: GameOverOptions): GameOver {
       }, GUARD_MS);
 
       const score = createScore(data, ranking);
+      score.element.append(loginOffer.element, ...mobileHint());
       const rank = createRankResult(data, options.onSound);
       const side = el('div', 'c-over__side', rank.element);
       if (data.newAchievements.length > 0) side.append(achievements(data));

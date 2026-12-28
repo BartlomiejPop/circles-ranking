@@ -37,6 +37,7 @@ export interface HostLink {
   /** Asks the page to go back to its own screens. */
   leave(): void;
   openRanking(): void;
+  login(): void;
   /** `null` when the result screen closes. */
   showRankingArea(area: RankingArea | null): void;
   share(result: SharedResult): void;
@@ -88,8 +89,8 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     if (message.type === 'runResult') {
       giveResult(message.runId, message);
     } else if (message.type === 'host') {
-      const { name, hasRanking, drawsRanking, note, cardTexts } = message;
-      onInfo({ name, hasRanking, drawsRanking, note, cardTexts });
+      const { circles: _, type: __, ...info } = message;
+      onInfo(info);
       post({ circles: PROTOCOL, type: 'hostShown' });
     } else if (message.requestId === request?.id) {
       const { type } = message;
@@ -135,6 +136,7 @@ export function connectHost(onInfo: (info: HostInfo) => void): HostLink | null {
     },
     leave: () => post({ circles: PROTOCOL, type: 'leave' }),
     openRanking: () => post({ circles: PROTOCOL, type: 'openRanking' }),
+    login: () => post({ circles: PROTOCOL, type: 'login' }),
     showRankingArea: area =>
       post({ circles: PROTOCOL, type: 'rankingArea', area }),
     share: result => post({ circles: PROTOCOL, type: 'share', ...result }),

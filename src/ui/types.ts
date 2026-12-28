@@ -9,6 +9,7 @@ import type { GameEvent, GameState, Insets, RunSummary } from '../core/types';
 import type { Suspicion } from '../fairplay/runJudge';
 import type {
   HostInfo,
+  LoginOffer,
   RankingArea,
   RunResult,
   SharedResult,
@@ -66,6 +67,8 @@ export interface UiHandlers {
   /** Leave the game for the page around it. */
   onLeave(): void;
   onOpenRanking(): void;
+  /** Log in on the page around the game. */
+  onLogin(): void;
   /** The room for the ranking of the page, or `null` when it closes. */
   onRankingArea(area: RankingArea | null): void;
   /** The page around the game shares the result. */
@@ -89,6 +92,8 @@ export interface Ui {
   showRanking(status: RankingStatus | null): void;
   /** Shows the name of the page around the game, and the ways to it. */
   setHost(info: HostInfo): void;
+  /** For the game without a page around it. `setHost` brings its own. */
+  setLogin(offer: LoginOffer | null): void;
   /**
    * Once a frame. It must be cheap: change the DOM only when a value that
    * shows has changed.

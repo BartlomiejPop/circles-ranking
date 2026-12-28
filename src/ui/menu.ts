@@ -1,12 +1,14 @@
 import { BONUS_COLORS, BONUS_LABELS, CONFIG } from '../core/config';
 import { getStage } from '../core/stages';
 import type { BonusKind } from '../core/types';
-import type { HostInfo } from '../host/messages';
+import type { HostInfo, LoginOffer } from '../host/messages';
 import { countUnlocked } from './achievementsPanel';
 import { button, el, pressWord } from './dom';
 import { formatNumber, plural } from './format';
 import { createHostButtons } from './hostButtons';
 import { icon } from './icons';
+import { createLoginOffer } from './loginOffer';
+import { mobileHint } from './mobileHint';
 import type { MenuData } from './types';
 import { createRankCard, createStageTrack } from './widgets';
 
@@ -15,6 +17,7 @@ interface MenuOptions {
   onOpenAchievements(): void;
   onOpenSettings(): void;
   onOpenRanking(): void;
+  onLogin(): void;
   onLeave(): void;
 }
 
@@ -22,6 +25,7 @@ export interface Menu {
   element: HTMLElement;
   render(data: MenuData): void;
   setHost(info: HostInfo): void;
+  setLogin(offer: LoginOffer | null): void;
 }
 
 const LEGEND_ORDER: readonly BonusKind[] = ['time', 'gold', 'freeze', 'shield'];
@@ -34,6 +38,7 @@ export function createMenu(options: MenuOptions): Menu {
   const hostName = el('p', { class: 'c-hero__host', attrs: { hidden: '' } });
   const hostNote = el('p', { class: 'c-hero__note', attrs: { hidden: '' } });
   const hostButtons = createHostButtons(options);
+  const loginOffer = createLoginOffer(options.onLogin);
 
   const hero = el(
     'header',
@@ -46,7 +51,9 @@ export function createMenu(options: MenuOptions): Menu {
     ),
     button('c-play', options.onPlay, el('span', 'c-play__label', 'Play')),
     best,
-    hostNote
+    loginOffer.element,
+    hostNote,
+    ...mobileHint()
   );
   if (press === 'Click') {
     hero.append(
@@ -89,12 +96,14 @@ export function createMenu(options: MenuOptions): Menu {
       achievementCount.textContent = countUnlocked(data.achievements);
       renderBest(best, data);
     },
+    setLogin: loginOffer.set,
     setHost(info) {
       hostName.hidden = false;
       hostName.textContent = info.name;
       hostNote.hidden = info.note === '';
       hostNote.textContent = info.note;
       hostButtons.set(info);
+      loginOffer.set(info.login);
     },
   };
 }

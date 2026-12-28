@@ -204,6 +204,25 @@ describe('the app', () => {
   });
 });
 
+it('offers the login of the site that serves the page', () => {
+  prepareBrowser();
+  const meta = document.createElement('meta');
+  meta.name = 'circles-login';
+  meta.content = '/circles';
+  Object.assign(meta.dataset, { note: 'Log in to climb.', button: 'Log in' });
+  document.head.append(meta);
+  const assign = vi.spyOn(window.location, 'assign').mockReturnValue(undefined);
+  const app = startApp();
+  expect(app.root.querySelector('.c-hero .c-login')?.textContent).toBe(
+    'Log in to climb.Log in'
+  );
+  press(app.root, 'Log in');
+  expect(assign.mock.calls).toEqual([[`${window.location.origin}/circles`]]);
+  app.destroy();
+  vi.restoreAllMocks();
+  meta.remove();
+});
+
 describe('the app in a frame of a host', () => {
   let app: TestApp;
   let host: FakeHost;
@@ -389,6 +408,34 @@ describe('the app in a frame of a host', () => {
     expect(isHidden('Ranking')).toBe(false);
     press(app.root, 'Ranking');
     expect(host.last('openRanking')).toBeDefined();
+  });
+
+  it('offers a login on the menu and on the result, without a ranking', () => {
+    const offers = () =>
+      [...app.root.querySelectorAll<HTMLElement>('.c-login')].map(
+        ({ hidden, textContent }) => (hidden ? '' : textContent)
+      );
+    expect(offers()).toEqual(['']);
+    const info = { circles: 1, type: 'host', name: 'Example' } as const;
+    const login = { note: 'Log in to climb.', button: 'Log in' };
+    host.say({ ...info, hasRanking: false, login });
+    expect(offers()).toEqual(['Log in to climb.Log in']);
+    press(app.root, 'Log in');
+    expect(host.last('login')).toEqual({ circles: 1, type: 'login' });
+
+    pressKey(' ');
+    const { requestId } = host.last('runRequest')!;
+    host.say({ circles: 1, type: 'noRun', requestId });
+    pressTargets(5);
+    letTimeRunOut();
+    vi.advanceTimersByTime(2000);
+    expect(offers()).toEqual([
+      'Log in to climb.Log in',
+      'Log in to climb.Log in',
+    ]);
+    expect(host.last('runFinished')).toBeUndefined();
+    host.say({ ...info, hasRanking: false });
+    expect(offers()).toEqual(['', '']);
   });
 
   it('leaves room on the result for a ranking that the page draws', () => {

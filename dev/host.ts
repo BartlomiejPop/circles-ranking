@@ -59,6 +59,9 @@ window.addEventListener('message', event => {
       drawsRanking: options.has('list'),
       note: 'Circles is just a game inside Example.',
       cardTexts: { score: 'Score', level: 'Level', streak: 'Best streak' },
+      login: options.has('login')
+        ? { note: 'Log in to climb in the ranking.', button: 'Log in' }
+        : null,
     });
   } else if (message.type === 'rankingArea') {
     showList(message.area);

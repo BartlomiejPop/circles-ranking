@@ -55,6 +55,10 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     handlers.onUiSound('open');
     handlers.onOpenRanking();
   };
+  const login = (): void => {
+    handlers.onUiSound('click');
+    handlers.onLogin();
+  };
   const toggleMute = (): void => {
     changeSettings({ muted: !settings.muted });
     handlers.onUiSound('toggle');
@@ -77,6 +81,7 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     onPlay: play,
     onLeave: leave,
     onOpenRanking: openRanking,
+    onLogin: login,
     onOpenSettings: openSettings,
     onOpenAchievements() {
       handlers.onUiSound('open');
@@ -99,6 +104,7 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
     onMenu: quit,
     onLeave: leave,
     onOpenRanking: openRanking,
+    onLogin: login,
     onSound: handlers.onUiSound,
     onRankingArea: handlers.onRankingArea,
     onShare: handlers.onShare,
@@ -282,6 +288,10 @@ export const createUi: CreateUi = (root, handlers, initialSettings) => {
       menu.setHost(info);
       pauseButtons.set(info);
       gameOver.setHost(info);
+    },
+    setLogin(offer) {
+      menu.setLogin(offer);
+      gameOver.setLogin(offer);
     },
     update(state) {
       if (screen === 'game') hud.update(state);
