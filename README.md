@@ -103,7 +103,13 @@ npm test           # unit tests and smoke tests
 npm run typecheck  # TypeScript, no output files
 npm run build      # type-check, then the production build in dist/
 npm run format     # Prettier
+
+npm run build:replay   # the replay for a server, in dist-replay/
+npm run test:browsers  # real runs in three browser engines
 ```
+
+`test:browsers` needs the browsers of Playwright (`npx playwright install`).
+`FIREFOX=system` takes the installed Firefox.
 
 A push to `main` runs the tests, builds the game and puts `dist/` on the
 `gh-pages` branch (`.github/workflows/deploy.yml`).
@@ -130,6 +136,7 @@ src/
   ui/            The DOM on top of the canvas: menu, HUD, pause, results.
   meta/          Saved progress: best score, XP and rank, achievements.
   fairplay/      Finds runs that a person did not play.
+  replay/        The input log of a run, and the replay for a server.
   sim/           Simulated players. A test that keeps the game balanced.
 ```
 
@@ -148,6 +155,32 @@ each of four kinds of player and prints a table.
 
 ```bash
 SIM_REPORT=1 npx vitest run src/sim --reporter=default
+```
+
+## Checkable runs
+
+A server can play a run again and get exactly the same result, so it does not
+have to trust a score from a browser.
+
+- Each run has its own seed. It decides all circles of the run.
+- `src/replay/runDriver.ts` gives all input to the game and writes it to a log:
+  the playfield, each step of the clock, each press, each pause. It rounds times
+  to 0.1 ms and positions to 1/8 px, so the game and the log have the same
+  numbers. A run of 14 minutes at 60 frames a second makes about 60 KB.
+- `replayRun(seed, log)` in `src/replay/replay.ts` gives the numbers of the run
+  and the answer of the fair-play check. It refuses a log that breaks the rules.
+  It has no DOM: `npm run build:replay` makes one file for Node.js.
+- The log stays in the memory of the page. The game sends it nowhere.
+
+A replay needs the same rules. After a change of a number in `config.ts` or of
+the start of a level, raise `RULES_VERSION` in `src/core/rules.ts` and add the
+new numbers to `rules.history.json`. After a change of the code of the rules,
+raise it too. The tests replay stored runs, and fail when a run gives other
+numbers. Store new ones with these commands:
+
+```bash
+SAVE_RUNS=1 npx vitest run src/replay/knownRuns.test.ts
+npm run test:browsers -- --save
 ```
 
 ## Version 3

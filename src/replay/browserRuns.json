@@ -1,0 +1,206 @@
+{
+  "chromium": [
+    {
+      "record": {
+        "rulesVersion": 1,
+        "seed": 2246364894,
+        "log": "u41IoiG4VAwNAsrKtugH0zJskCs1PsmFsnFnoMkslEt-hL-4JsiBKBes3Dt00NoxGsvBEMlsoFsjEti4KmrIsjBNksiFt0nH80HsFMNsrEt41E2uJscDEs7Et-wFgmDsMMcswDt80B06Fs3BEKsoFEs_Dty9Di1CsoBNMMEs-DtywFqnIsoBEBls6Ft-vBu3Gs0EKBsoEtu-Gi5JsfKksoFEKs9Dtq0C0_HsqBNBMJs4Dt0xH2oEsuBAEls7DtkiCi-IssBNMNls6Dts3C87EstBEEksqFtmzIslFsjFNsoFls_DtogJ0iKsnBBNs4Ft-9E6gEs1EEBfsuDt-2D29Hs5BNcsjEtuoBmlEskBKNcsjFtoqEwwJsEDMEDsiEt88J0nGsmBDMEs3Ft8lGu9Js2ENJDs8Dtm7Bq_HssBEKu4hHovFgcAwNAes1Ctu2G45DsyCMlsxDtirIu7Gs2BDElpt0kE67CqnknKDssDtynEmyFs7BNsoFslFJElsvDtm-Ho7Gs4BNcsoFksqFtq7F01CsjFNBNksuFt0kBo6Fs_EElstDtk9Hi8Cs6BNBKes1Dtg_G60FsxBEBksoFstDtq9LuoEs5BKKKevkugvFwqGgcAwNAsysEugvFwqGgcAwNAspDwsvBty7DinIsQDKlsiEt4zGknDslBElsoFBEsnDtsmEq1JsgCNJNsoFksgEt46Ci6FsnBEsoFDfsyDtqoG6_Gs1BMfs4Dt46I01HsuBANNAszDt0jCkvFszBBDBNkswDtgrFsqHs2BEfstDtsoHgvEs6BMBlsrDtwzEy4Es7BcsoFbrLks7FtkmJ2pHsyEBJKbstFt0iEmyFsgFMEksyEtu_C-mDsUBNEls7FtunHmrHszEHTDlswDt6-CooGs3BNEshEtyzI2xIsmBMBDks4Dt89D4hGsuBQWOmsgFtukJq8CsGSNes4Eto7D85HsOANKNksuDt04Ek_Es5BMMsyDtkyH0vGs0BBNs3Dt4sDolIswBNJEsvEtq6J08JsXEYTls5Etw8Dq7IsNafskDt81Jo5JsjCNXNXMDVTJMMMNNAMKB"
+      },
+      "summary": {
+        "score": 1557,
+        "hits": 60,
+        "durationMs": 10258.000000000051,
+        "maxStreak": 59,
+        "maxMultiplier": 4,
+        "stageIndex": 0,
+        "perfects": 58,
+        "greats": 0,
+        "goods": 2,
+        "clutches": 0,
+        "bestPerfectChain": 58,
+        "misclicks": 0,
+        "bonusHits": {
+          "time": 0,
+          "gold": 0,
+          "freeze": 0,
+          "shield": 0
+        },
+        "fevers": 1,
+        "shieldsUsed": 0,
+        "avgReactionMs": 157.97068965517244,
+        "fastestReactionMs": 86.10000000000001,
+        "lowestLimitMs": 906.4859999999817,
+        "accuracy": 1
+      }
+    },
+    {
+      "record": {
+        "rulesVersion": 1,
+        "seed": 312335305,
+        "log": "ugvFwqGgcAwNAshEtuzDwvFsnCsnFsmFmnesiFt8vI-7FsEANKes0Dt0mFyxDsyBBKNssFtq9GsuJoQNs4Dtk1I2mDswBDKEs3CtqjF-jHswClsoFEDEksuEtkjIw6HsZNes_Ct6hCyoGsoCNKsoFslFKl"
+      },
+      "summary": {
+        "score": 51,
+        "hits": 8,
+        "durationMs": 1307.0000000000007,
+        "maxStreak": 8,
+        "maxMultiplier": 2,
+        "stageIndex": 0,
+        "perfects": 7,
+        "greats": 0,
+        "goods": 1,
+        "clutches": 0,
+        "bestPerfectChain": 7,
+        "misclicks": 0,
+        "bonusHits": {
+          "time": 0,
+          "gold": 0,
+          "freeze": 0,
+          "shield": 0
+        },
+        "fevers": 0,
+        "shieldsUsed": 0,
+        "avgReactionMs": 157.1285714285714,
+        "fastestReactionMs": 95.3,
+        "lowestLimitMs": 989.0009999999976,
+        "accuracy": 1
+      }
+    }
+  ],
+  "firefox": [
+    {
+      "record": {
+        "rulesVersion": 1,
+        "seed": 2523073516,
+        "log": "u41IoiG4VAwNAsiJtg7PwoGsgKsnFstKmsmFboltwzMw1EEsjFsqFksiEtw5IwnEslBMMMs7Dtw-GwnGsrBBKKspEtg4Ng_IseNEEEs4Dtg2Jg3GsvBMMMlsgFshItg1FgzGszCKKlslFs_CtgzKg5HspCBKKlqtgsEgyGqhneshGtwkLguGssEEEms3CtgpJgoDszCLmsrFgssEtgvNw_CsbMMMls7FtwkLwkJszEDMMslEtg0OwlGshBBKlsgFtgoIguDsHMMMsvEtgzEgtCsXbs-EsvFEEkslEtgkJw4HshBBKes5Etw1DwsFsNBKKlssEtw7FggKsbMMMshGtwoBgvFssEEEs2Etw2IgjDsRMMMMs5Etw7KwkGsNBKKeshFsmDtw3Gw3IsmCEEEssEtg9IgxEsblsiFssFDMlszEtw-KgpJsUNslFsoFBKu4hHovFgcAwNAlslFs9DtwgHwzIsrBBKlssEtw9KgjEsbMMstFtwnKgoIsgFEErtwuKg_FsHYMMs7DtgyIw_HsrBbs-EsvFEkslEtg4Cg9IshBBKesvEtwoDg1CsXBKKKspEtgrCw1FseNEEEksnDtwyJg3Ds_BBKKlsiEtwwDggGslBslFsoFEEcvlugvFwqGgcAwNAsh3EugvFwqGgcAwNAs1Dws6CtwxJghFs_DMMlrtgjFw3HsoBZcszEtglIw3HsUNEtwhDggKEEcszEtgqCgqFsUNcs9EtgxHgmGsHpPOtgqJggIphnKKlskFsqDtglIwxKs_BBKlsoGtghKgnGslEBKs7Ftw7GwqHszEDMMfsyGtgpBwsDs7DBKKszEtwmEw4JsUNEEksvEtg-Hg0JsXBKKltwvDw3KEDsoFDMsvEtwmGwzHsXBLswCtgwDgwJs6CQEEs2Etg3Dw1FsRMMlshDtg4IguHsmCNkpstFQks3FtwwCwyKs2EEEEs4DtgjFwiFsvBMMMMsvEtwjCw5FsXBKKls2Etg1FwiFsRMMfs_EsuFbstFtgyDw3HXKls0FtwuFggFs5EBKKls-FtgiDwjGsvEBKKKKKKKKKKKKKKKKK"
+      },
+      "summary": {
+        "score": 1557,
+        "hits": 60,
+        "durationMs": 10794.600000000066,
+        "maxStreak": 59,
+        "maxMultiplier": 4,
+        "stageIndex": 0,
+        "perfects": 58,
+        "greats": 0,
+        "goods": 2,
+        "clutches": 0,
+        "bestPerfectChain": 58,
+        "misclicks": 0,
+        "bonusHits": {
+          "time": 0,
+          "gold": 0,
+          "freeze": 0,
+          "shield": 0
+        },
+        "fevers": 1,
+        "shieldsUsed": 0,
+        "avgReactionMs": 167.41379310344828,
+        "fastestReactionMs": 101.00000000000001,
+        "lowestLimitMs": 901.196999999981,
+        "accuracy": 1
+      }
+    },
+    {
+      "record": {
+        "rulesVersion": 1,
+        "seed": 3963605971,
+        "log": "ugvFwqGgcAwNAsuDtgvIwiEsNsnFmsmFbs7DtghCg_HsrBbnKKskFszCtgkDw_Js3CDlszEtwpEw8DsUNEcszEtw_Gw8FsUNEEEs2EtwmEw-JsRMMMls9EtgtIw7KsKNEcszEtw9EwsKsUNE"
+      },
+      "summary": {
+        "score": 51,
+        "hits": 8,
+        "durationMs": 1168.0000000000011,
+        "maxStreak": 8,
+        "maxMultiplier": 2,
+        "stageIndex": 0,
+        "perfects": 7,
+        "greats": 0,
+        "goods": 1,
+        "clutches": 0,
+        "bestPerfectChain": 7,
+        "misclicks": 0,
+        "bonusHits": {
+          "time": 0,
+          "gold": 0,
+          "freeze": 0,
+          "shield": 0
+        },
+        "fevers": 0,
+        "shieldsUsed": 0,
+        "avgReactionMs": 152.28571428571428,
+        "fastestReactionMs": 90.00000000000001,
+        "lowestLimitMs": 989.3399999999976,
+        "accuracy": 1
+      }
+    }
+  ],
+  "webkit": [
+    {
+      "record": {
+        "rulesVersion": 1,
+        "seed": 1687643431,
+        "log": "u41IoiG4VAwNAssEtw1Hg-JswCsiEs6CsgFsqFppesoBtw8GwgHs4DBs0Fkrs2EkrndqsyBtw6Ng-Dppbs-FkosyBtghHwiGsuDls-FpphnsoBtwiCwqDpmnenmoUptg6EwnJsKlnloEkqtw3Cg5Gs6CpmnonZskDtggDwkDs8BmnInntw2Bw0JsKSMms8BtwlCgoHs4DKlnps-FlncsetwwFg0FloHBeotgkKw3JsKMOnhnnnsoBtg2CgsGqs-FkropopmnskDtgtJgyFsmCHVoQktg0EgkEsKonlnoYosmCtgnHgpKs6CoqpooKVkoswCtwnMwxHsmCfpnnkodqposoBtw4GwpDmohnppqnoprtw6Dw8EsuDpknqpqosKtw3Jg_EokqpnpsetwxHgvIs4DmnnoDploeswCtgkMgwJs8BopnSpNEsetw_HwwDpjnonpnlsyBtggLw_HsuDWmnSgsyBtg_Nw-Fs4DmnWou4hHovFgcAwNAsoLs8BtgoNgyIs6CqsiEohoonltgyHw7GsUnHbsmCtwiGwnIs6ClnKnsetgqJwuHsiEpnoknokqloPtw4IwrFqnqeqepRmsetgpFwzGsiEjqnjolocs8BtgsIgsHsiEqokpEbskDtghGwhGsmClnKonswCtgtEw2IrqonpepafskDtg5BgnGs6CqgnoNnvugvFwqGgcAwNAsoyEugvFwqGgcAwNAsoBwsetgkGggIqlonofnqmnqtgjDgkJsoBkopkppOInsetgoHg5JooTlplnmotw2BgnHsKloBoWsiEtwwHwpFsoBNmnlngrtgwDg-IsiEnqnmpnqnqdtgpHwzGsKonnpnpmnpeqtg7FwiKsuDpqknJlpqnons8BtgjHgnDsiEZoLEmnmsyBtgxDghGs4Damqpooomprtw4JwpFrqnprlrngrs8BtguCwvFs4DohogpswCtgiEwnIsmCpknpmpKKs8BtwyFgjKsuDOomswCtg4HwqGs6CFolortwyBg2FdpoNs8Btg4EwoGskDoEmsuDtwxCw-HsoBGjnlnmpgrtwvFw5IYpkprqppjoskDtg0Hw7Gs8BnpdnOknlrtgkGwuIsuDjnpqnqpops6Ctw-DwhKswCognortwnHgyHrqbnqTmplsyBtgvDgqDskDknWmssEqsoBtguHg2Ds4DloobolnnmnKlnnhnfnlnomnnongonEknfoolnknEE"
+      },
+      "summary": {
+        "score": 1557,
+        "hits": 60,
+        "durationMs": 11038,
+        "maxStreak": 59,
+        "maxMultiplier": 4,
+        "stageIndex": 0,
+        "perfects": 58,
+        "greats": 0,
+        "goods": 2,
+        "clutches": 0,
+        "bestPerfectChain": 58,
+        "misclicks": 0,
+        "bonusHits": {
+          "time": 0,
+          "gold": 0,
+          "freeze": 0,
+          "shield": 0
+        },
+        "fevers": 1,
+        "shieldsUsed": 0,
+        "avgReactionMs": 171.8793103448276,
+        "fastestReactionMs": 101,
+        "lowestLimitMs": 898.7400000000165,
+        "accuracy": 1
+      }
+    },
+    {
+      "record": {
+        "rulesVersion": 1,
+        "seed": 3231239559,
+        "log": "ugvFwqGgcAwNAswCtw2Dg7Gs2ElsqFks0Fs-Fknsetg8JwzDs4DnsgFrJfponsmCtwjEw3GskDnmoOlssEsUtw4Iw-EnmnonsuDtwiFg5GsyBnnnnnKojs8Btw3Hw4JskDnonossEtwiEw3HsKEjnmnsmCtw2Hw4Js6CnoossELKl"
+      },
+      "summary": {
+        "score": 51,
+        "hits": 8,
+        "durationMs": 1197,
+        "maxStreak": 8,
+        "maxMultiplier": 2,
+        "stageIndex": 0,
+        "perfects": 7,
+        "greats": 0,
+        "goods": 1,
+        "clutches": 0,
+        "bestPerfectChain": 7,
+        "misclicks": 0,
+        "bonusHits": {
+          "time": 0,
+          "gold": 0,
+          "freeze": 0,
+          "shield": 0
+        },
+        "fevers": 0,
+        "shieldsUsed": 0,
+        "avgReactionMs": 143.57142857142858,
+        "fastestReactionMs": 92,
+        "lowestLimitMs": 989.9500000000014,
+        "accuracy": 1
+      }
+    }
+  ]
+}

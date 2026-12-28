@@ -36,8 +36,12 @@ const OVERLAP_WEIGHT = 1000;
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(Math.max(value, min), max);
 
-export const distance = (a: Point, b: Point): number =>
-  Math.hypot(a.x - b.x, a.y - b.y);
+/** `Math.hypot` gives other last digits in other browsers. A replay needs the same. */
+export function distance(a: Point, b: Point): number {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+}
 
 export function targetRadiusFor(
   width: number,

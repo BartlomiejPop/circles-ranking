@@ -7,10 +7,12 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "build:replay": "tsc -p tsconfig.replay.json && vite build --config vite.replay.config.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.replay.json",
     "test": "vitest run",
+    "test:browsers": "npm run build:replay && node scripts/browserRuns.mjs",
     "test:watch": "vitest",
     "format": "prettier --write ."
   },
@@ -20,6 +22,7 @@
     "@fontsource-variable/outfit": "^6.0.0",
     "@fontsource/bruno-ace-sc": "^6.0.0",
     "happy-dom": "^21.0.4",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
