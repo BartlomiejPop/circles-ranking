@@ -23,7 +23,28 @@ export type GameMessage = Envelope &
     | { type: 'openRanking' }
     /** Where the page can draw its ranking on the result screen. */
     | { type: 'rankingArea'; area: RankingArea | null }
+    /** The player pressed "Share" on the result screen. */
+    | ({ type: 'share' } & SharedResult)
   );
+
+/** The run that just ended, also when it does not count. */
+export interface SharedResult {
+  score: number;
+  /** From 1. */
+  level: number;
+  levelName: string;
+  /** The best streak of the run. */
+  streak: number;
+  /** A JPEG of 1080 x 1080 px, or `null` when the browser made none. */
+  picture: Blob | null;
+}
+
+/** The words of the score picture, in the language of the page. */
+export interface CardTexts {
+  score: string;
+  level: string;
+  streak: string;
+}
 
 /** In CSS pixels of the frame. */
 export interface RankingArea {
@@ -50,6 +71,8 @@ export interface HostInfo {
   drawsRanking: boolean;
   /** A short text of the page for the menu, or ''. */
   note: string;
+  /** The page can share a result. `null`: the game has no "Share". */
+  cardTexts: CardTexts | null;
 }
 
 export type RunResult =
@@ -70,6 +93,7 @@ export type HostMessage = Envelope &
 const MAX_REASON = 200;
 const MAX_HOST_NAME = 30;
 const MAX_NOTE = 200;
+const MAX_CARD_TEXT = 30;
 const RUN_ID = /^[\w-]{1,100}$/;
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>
@@ -80,6 +104,19 @@ const isWhole = (value: unknown, min: number, max: number): value is number =>
 
 const isRunId = (value: unknown): value is string =>
   typeof value === 'string' && RUN_ID.test(value);
+
+const isCardText = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.trim() !== '' &&
+  value.length <= MAX_CARD_TEXT;
+
+function readCardTexts(value: unknown): CardTexts | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { score, level, streak } = value as Record<string, unknown>;
+  return isCardText(score) && isCardText(level) && isCardText(streak)
+    ? { score, level, streak }
+    : null;
+}
 
 /**
  * Gives a message with only the known fields, so that nothing else (such as a
@@ -98,7 +135,7 @@ export function readHostMessage(data: unknown): HostMessage | null {
     return { circles, type, requestId, runId, seed };
   }
   if (type === 'host') {
-    const { name, hasRanking, drawsRanking, note } = message;
+    const { name, hasRanking, drawsRanking, note, cardTexts } = message;
     if (typeof name !== 'string' || typeof hasRanking !== 'boolean')
       return null;
     if (name.trim() === '' || name.length > MAX_HOST_NAME) return null;
@@ -110,6 +147,7 @@ export function readHostMessage(data: unknown): HostMessage | null {
       // An older page does not send these.
       drawsRanking: hasRanking && drawsRanking === true,
       note: typeof note === 'string' && note.length <= MAX_NOTE ? note : '',
+      cardTexts: readCardTexts(cardTexts),
     };
   }
   if (type !== 'runResult' || !isRunId(runId)) return null;

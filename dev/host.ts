@@ -58,6 +58,7 @@ window.addEventListener('message', event => {
       hasRanking: true,
       drawsRanking: options.has('list'),
       note: 'Circles is just a game inside Example.',
+      cardTexts: { score: 'Score', level: 'Level', streak: 'Best streak' },
     });
   } else if (message.type === 'rankingArea') {
     showList(message.area);
