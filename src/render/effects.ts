@@ -38,7 +38,6 @@ const BEST_RAIN_MS = 2000;
 const FINALE_RAIN_MS = 4000;
 /** Late in a run the milestones come fast. Then each gives one firework only. */
 const FIREWORK_REST_MS = 1500;
-const CHAIN_TEXT_EVERY = 5;
 /** Texts keep this many target radii clear: the orb and its timer ring. */
 const CLEAR_RADII = 1.4;
 
@@ -315,7 +314,7 @@ export class Effects {
   }
 
   private addGradeText(hit: Hit): void {
-    const { circle, grade, clutch, perfectChain } = hit;
+    const { circle, grade, clutch } = hit;
     const base = {
       x: circle.x,
       y: circle.y + 36 * this.textScale,
@@ -332,11 +331,10 @@ export class Effects {
         lifeMs: 800,
       });
     } else if (grade === 'perfect') {
-      const onChain = perfectChain > 0 && perfectChain % CHAIN_TEXT_EVERY === 0;
       this.texts.add({
         ...base,
-        text: onChain ? `PERFECT x${perfectChain}` : 'PERFECT',
-        size: (onChain ? 23 : 17) * this.textScale,
+        text: 'PERFECT',
+        size: 17 * this.textScale,
         color: '#ffe98a',
       });
     } else if (grade === 'great') {
