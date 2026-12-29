@@ -14,8 +14,10 @@ const TOP_MULTIPLIER = 5;
 const DIGIT_HEIGHT = 0.76;
 /** The size of the multiplier, as a part of the size of the timer. */
 const MULTIPLIER_SIZE = 0.46;
-/** Very faint, so that the fast digits do not distract the player. */
-const TIMER_ALPHA = 0.09;
+/** Faint, so that the fast digits do not distract the player. */
+const TIMER_ALPHA = 0.2;
+/** Stronger, because the ice makes the background bright. */
+const FREEZE_ALPHA = 0.32;
 /** The widest timer, as a part of the width of the canvas. */
 const TIMER_WIDTH = 0.86;
 /** Half of the height of the shield, as a part of the size of the timer. */
@@ -132,7 +134,8 @@ export class RunNumbers {
     const scale = fit * (1 + 0.08 * this.flashLevel);
     ctx.scale(scale, scale);
     ctx.fillStyle = this.frozen ? ICE : WHITE;
-    setAlpha(ctx, TIMER_ALPHA * this.visibility);
+    const alpha = this.frozen ? FREEZE_ALPHA : TIMER_ALPHA;
+    setAlpha(ctx, alpha * this.visibility);
     if (this.frozen) {
       ctx.fillText(timer, 0, 0);
     } else {
