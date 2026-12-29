@@ -3,6 +3,7 @@ import {
   createGlow,
   drawCentred,
   fillRays,
+  RayPicture,
   setAlpha,
   type Ray,
   type Sprite,
@@ -28,6 +29,8 @@ import {
 
 const HORIZON = 0.63;
 const SUN_X = 0.4;
+/** The largest turn of the rays, in radians. */
+const RAY_TURN = 0.16;
 const SUN_SLICES = 16;
 const BLADES = 15;
 
@@ -595,6 +598,7 @@ export const createSunLion: SceneFactory = palette => {
     phase: random(0, TAU),
     full: i < 3 ? 0 : i < 6 ? 2 / 3 : 1,
   }));
+  const rayPicture = new RayPicture();
   let land: Sprite | null = null;
 
   return {
@@ -604,6 +608,11 @@ export const createSunLion: SceneFactory = palette => {
       for (const { puppet, size } of pride) {
         puppet.resize(minSide * 0.00155 * size);
       }
+      rayPicture.resize(width, height, RAY_TURN, ctx => {
+        const y = HORIZON * height + minSide * 0.04;
+        ctx.fillStyle = rayLight(ctx, width, height);
+        fillRays(ctx, rays, SUN_X * width, y, Math.max(width, height), 0);
+      });
       land =
         width > 0 && height > 0
           ? bake(width, height, ctx => paintLand(ctx, width, height, minSide))
@@ -618,12 +627,10 @@ export const createSunLion: SceneFactory = palette => {
       ctx.globalCompositeOperation = 'lighter';
       setAlpha(ctx, (0.34 + 0.08 * energy) * alpha);
       drawCentred(ctx, glow, sunX, horizon, minSide * 2.6, height * 0.75);
-      ctx.fillStyle = rayLight(ctx, width, height);
-      const reach = Math.max(width, height);
       for (let i = 0; i < 2; i++) {
         setAlpha(ctx, (0.1 + 0.03 * Math.sin(time * 0.6 + i * 2)) * alpha);
-        const turn = Math.sin(time * 0.11 + i * 2.4) * 0.16;
-        fillRays(ctx, rays, sunX, horizon + minSide * 0.04, reach, turn);
+        const turn = Math.sin(time * 0.11 + i * 2.4) * RAY_TURN;
+        rayPicture.draw(ctx, sunX, horizon + minSide * 0.04, turn);
       }
 
       ctx.globalCompositeOperation = 'source-over';

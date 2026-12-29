@@ -1024,7 +1024,7 @@ export const createAstralBear: SceneFactory = palette => {
     for (let group = 0; group < 4; group++) {
       const isWarm = group === 3;
       ctx.fillStyle = isWarm ? palette.accentAlt : '#dbe2ff';
-      ctx.beginPath();
+      setAlpha(ctx, (0.5 + 0.22 * Math.sin(time * 0.9 + group * 1.7)) * alpha);
       for (let i = 0; i < starCount; i++) {
         const star = stars[i]!;
         if (star.warm !== isWarm || (!isWarm && i % 3 !== group)) continue;
@@ -1032,10 +1032,8 @@ export const createAstralBear: SceneFactory = palette => {
         const x = poleX + Math.cos(angle) * star.reach * radius;
         const y = poleY + Math.sin(angle) * star.reach * radius;
         if (y > floor || y < 0 || x < 0 || x > width) continue;
-        ctx.rect(x, y, star.size, star.size);
+        ctx.fillRect(x, y, star.size, star.size);
       }
-      setAlpha(ctx, (0.5 + 0.22 * Math.sin(time * 0.9 + group * 1.7)) * alpha);
-      ctx.fill();
     }
 
     ctx.strokeStyle = palette.accent;

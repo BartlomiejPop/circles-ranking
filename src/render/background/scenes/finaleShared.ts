@@ -1,4 +1,5 @@
 import type { Sprite } from '../canvas';
+import { paintSoon } from '../paintQueue';
 
 /** Paints a picture once. `originX` and `originY` are the 0, 0 of `paint`. */
 export function paintPicture(
@@ -16,7 +17,7 @@ export function paintPicture(
   if (ctx) {
     ctx.scale(scale, scale);
     ctx.translate(originX, originY);
-    paint(ctx);
+    paintSoon(canvas, () => paint(ctx));
   }
   return canvas;
 }

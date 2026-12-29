@@ -180,9 +180,12 @@
 }
 
 .c-combo__badge {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   flex: none;
+  overflow: hidden;
   width: calc(var(--u) * 42);
   height: calc(var(--u) * 30);
   border: calc(var(--u) * 2) solid var(--line);
@@ -213,12 +216,24 @@
 
 .c-combo[data-level='5'] .c-combo__badge {
   border-color: #fff;
-  background: linear-gradient(100deg, #ffd447, #ff5fa2, #ffd447) 0 0 / 200% 100%;
+  background: #ffd447;
   box-shadow:
     0 0 calc(var(--u) * 4) #ffd447,
     0 0 calc(var(--u) * 10) #ff5fa2;
   color: #230512;
   text-shadow: none;
+}
+
+/* The shine moves with a transform: a moving background would make the phone
+   paint the whole band again in each frame. */
+.c-combo[data-level='5'] .c-combo__badge::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 300%;
+  background: linear-gradient(100deg, #ffd447, #ff5fa2, #ffd447) 0 0 / 66.6667%
+    100%;
   animation: c-shine 1.1s linear infinite;
 }
 
@@ -327,6 +342,12 @@
 .c-fever.is-active .c-fever__bar {
   box-shadow: 0 0 calc(var(--u) * 16) #ff6a5e;
   animation: c-glow 0.5s ease-in-out infinite alternate;
+}
+
+/* It changes in each frame, so it needs its own layer and no transition. */
+.c-fever.is-active .c-bar__fill {
+  transition: none;
+  will-change: transform;
 }
 
 /* Hint */
@@ -464,8 +485,8 @@
 }
 
 @keyframes c-shine {
-  to {
-    background-position: -200% 0;
+  from {
+    transform: translateX(-66.6667%);
   }
 }
 

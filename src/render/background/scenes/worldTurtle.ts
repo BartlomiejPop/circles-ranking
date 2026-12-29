@@ -6,6 +6,7 @@ import {
   type Sprite,
 } from '../canvas';
 import { clamp, countForArea, fill, fract, lerp, random, TAU } from '../math';
+import { paintSoon } from '../paintQueue';
 import { withAlpha } from '../palette';
 import type { SceneFactory, SceneFrame } from '../types';
 import { fillTuft } from './finaleShared';
@@ -57,7 +58,9 @@ function createPiece(
     paint(ctx);
   });
   const ctx = sprite.getContext('2d');
-  if (ctx) {
+  // After the picture itself, which can be painted later.
+  paintSoon(sprite, () => {
+    if (!ctx) return;
     const { rim, haze } = finish;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -82,7 +85,7 @@ function createPiece(
       ctx.fillRect(0, 0, sprite.width, sprite.height);
     }
     ctx.restore();
-  }
+  });
   return { ...box, sprite };
 }
 
@@ -1306,14 +1309,12 @@ export const createWorldTurtle: SceneFactory = palette => {
     for (let layer = 0; layer < STAR_LAYERS; layer++) {
       const size = 0.9 + layer * 0.55;
       ctx.fillStyle = layer === 1 ? '#ffd6f2' : '#e6e4ff';
-      ctx.beginPath();
+      setAlpha(ctx, (0.68 + 0.2 * Math.sin(time * 0.9 + layer * 2)) * alpha);
       for (const star of stars) {
         if (star.layer !== layer) continue;
         const x = fract(star.x - time * 0.0035 * (layer + 1)) * width;
-        ctx.rect(x, star.y * height, size, size);
+        ctx.fillRect(x, star.y * height, size, size);
       }
-      setAlpha(ctx, (0.68 + 0.2 * Math.sin(time * 0.9 + layer * 2)) * alpha);
-      ctx.fill();
     }
     for (let i = 0; i < 9; i++) {
       const star = stars[i];

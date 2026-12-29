@@ -2,6 +2,7 @@ import {
   createGlow,
   createTwinkle,
   drawCentred,
+  paintSprite,
   setAlpha,
   type Sprite,
 } from '../canvas';
@@ -289,6 +290,54 @@ const HOP_LENGTH = 58;
 const HOP_HEIGHT = 15;
 const LAYER_TOP = 0.55;
 
+/** One blade of grass in some winds, from left to right. */
+const BLADE = { tall: 64, wide: 96, poses: 7, step: 0.1 } as const;
+
+function createBlades(color: string): Sprite {
+  const { tall, wide, poses, step } = BLADE;
+  return paintSprite(wide * (poses * 2 + 1), tall, ctx => {
+    ctx.fillStyle = color;
+    const half = tall * 0.055;
+    for (let pose = -poses; pose <= poses; pose++) {
+      const x = (pose + poses + 0.5) * wide;
+      const bend = pose * step * tall;
+      ctx.beginPath();
+      ctx.moveTo(x - half, tall);
+      ctx.quadraticCurveTo(x + bend * 0.25 - half, tall * 0.4, x + bend, 0);
+      ctx.quadraticCurveTo(x + bend * 0.25 + half, tall * 0.4, x + half, tall);
+      ctx.fill();
+    }
+  });
+}
+
+/** `wind` is how far the tip goes to the side, in lengths of the blade. */
+function drawBlade(
+  ctx: CanvasRenderingContext2D,
+  sheet: Sprite,
+  x: number,
+  foot: number,
+  tall: number,
+  wind: number
+): void {
+  const { poses, step, wide } = BLADE;
+  const pose = Math.min(Math.max(Math.round(wind / step), -poses), poses);
+  ctx.save();
+  // The picture bends in steps, and the small rest is a slant.
+  ctx.transform(1, 0, pose * step - wind, 1, x, foot);
+  ctx.drawImage(
+    sheet,
+    (pose + poses) * wide,
+    0,
+    wide,
+    BLADE.tall,
+    -tall * 0.75,
+    -tall,
+    tall * 1.5,
+    tall
+  );
+  ctx.restore();
+}
+
 /** Stage 0: rabbits and fireflies in a calm meadow at night. */
 export const createBunnyMeadow: SceneFactory = ({ accent, accentAlt }) => {
   const firefly = createGlow('#e6ff9a', 64);
@@ -336,6 +385,7 @@ export const createBunnyMeadow: SceneFactory = ({ accent, accentAlt }) => {
     step: index < 12 ? 0 : 1 + (index % 3),
   }));
   let layers: Sprite[] = [];
+  const grass = [createBlades('#15452f'), createBlades('#071d16')];
   let blades: { x: number; tall: number; lean: number; row: number }[] = [];
 
   function paintHill(
@@ -482,32 +532,23 @@ export const createBunnyMeadow: SceneFactory = ({ accent, accentAlt }) => {
         book.draw(ctx, page, x, y, unit, rabbit.left, Math.atan(slope) * 0.7);
       }
 
+      setAlpha(ctx, solid(alpha));
       for (let row = 0; row < 2; row++) {
-        ctx.fillStyle = row ? '#071d16' : '#15452f';
-        setAlpha(ctx, solid(alpha));
-        ctx.beginPath();
         for (const blade of blades) {
           if (blade.row !== row) continue;
-          const x = blade.x * width;
-          const foot = height * (row ? 1.005 : 0.965);
           const wind =
             blade.lean +
             0.3 * Math.sin(time * 1.1 - blade.x * 7) +
             0.08 * Math.sin(time * 2.7 + blade.x * 60);
-          const tall = blade.tall * (row ? 1 : 0.8);
-          const half = tall * 0.055;
-          const tipX = x + wind * tall;
-          const midX = x + wind * tall * 0.25;
-          ctx.moveTo(x - half, foot);
-          ctx.quadraticCurveTo(
-            midX - half,
-            foot - tall * 0.6,
-            tipX,
-            foot - tall
+          drawBlade(
+            ctx,
+            grass[row]!,
+            blade.x * width,
+            height * (row ? 1.005 : 0.965),
+            blade.tall * (row ? 1 : 0.8),
+            wind
           );
-          ctx.quadraticCurveTo(midX + half, foot - tall * 0.6, x + half, foot);
         }
-        ctx.fill();
       }
 
       ctx.globalCompositeOperation = 'lighter';

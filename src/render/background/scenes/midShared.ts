@@ -1,4 +1,5 @@
 import { setAlpha, type Sprite } from '../canvas';
+import { paintSoon } from '../paintQueue';
 import { clamp, fract, lerp, smoothstep, TAU } from '../math';
 
 /** The third number scales the fur at this point. It is 1 when absent. */
@@ -18,7 +19,7 @@ export function paintCanvas(
   canvas.width = Math.max(Math.round(width), 1);
   canvas.height = Math.max(Math.round(height), 1);
   const ctx = canvas.getContext('2d');
-  if (ctx) paint(ctx);
+  if (ctx) paintSoon(canvas, () => paint(ctx));
   return canvas;
 }
 

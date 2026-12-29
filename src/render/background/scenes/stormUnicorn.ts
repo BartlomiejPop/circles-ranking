@@ -523,15 +523,13 @@ export const createStormUnicorn: SceneFactory = palette => {
     const { width, height, minSide, time, alpha } = frame;
     ctx.fillStyle = '#e4dcff';
     for (let group = 0; group < 3; group++) {
-      ctx.beginPath();
+      setAlpha(ctx, (0.45 + 0.25 * Math.sin(time * 1.1 + group * 2.1)) * alpha);
       for (let i = group; i < starCount; i += 3) {
         const star = stars[i];
         if (!star) break;
         const x = fract(star.x - time * 0.0025) * width;
-        ctx.rect(x, star.y * height, star.size, star.size);
+        ctx.fillRect(x, star.y * height, star.size, star.size);
       }
-      setAlpha(ctx, (0.45 + 0.25 * Math.sin(time * 1.1 + group * 2.1)) * alpha);
-      ctx.fill();
     }
     ctx.globalCompositeOperation = 'lighter';
     for (const { x, y, size, phase } of brightStars) {

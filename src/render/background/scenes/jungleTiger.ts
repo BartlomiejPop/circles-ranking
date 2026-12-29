@@ -1,4 +1,11 @@
-import { createGlow, drawCentred, setAlpha, type Sprite } from '../canvas';
+import {
+  createGlow,
+  createLine,
+  drawCentred,
+  drawLine,
+  setAlpha,
+  type Sprite,
+} from '../canvas';
 import { clamp01, fill, fract, random, smoothstep, TAU } from '../math';
 import type { SceneFactory } from '../types';
 import {
@@ -495,6 +502,7 @@ export const createJungleTiger: SceneFactory = ({ accentAlt }) => {
     pace: random(0.25, 0.6),
     from: i < 6 ? 0 : 0.1 + 0.8 * (i / 26),
   }));
+  const dropLine = createLine('#a8e0cc');
   const drops = fill(90, () => ({
     x: Math.random(),
     y: Math.random(),
@@ -687,10 +695,13 @@ export const createJungleTiger: SceneFactory = ({ accentAlt }) => {
         drawLeaf(ctx, leaf, i + 20, width, height, minSide, time)
       );
 
-      ctx.strokeStyle = '#a8e0cc';
-      ctx.lineWidth = Math.max(minSide * 0.0022, 0.8);
+      const dropWidth = Math.max(minSide * 0.0022, 0.8);
       setAlpha(ctx, (0.17 + 0.05 * crowd) * alpha);
-      ctx.beginPath();
+      // All the drops fall at the same angle, so turn the canvas only once.
+      const cos = 0.12 / Math.hypot(0.12, 1);
+      const sin = cos / 0.12;
+      ctx.save();
+      ctx.rotate(Math.atan2(sin, cos));
       const count = 55 + 35 * crowd;
       for (let i = 0; i < count; i++) {
         const { x, y, pace } = drops[i % drops.length]!;
@@ -698,10 +709,16 @@ export const createJungleTiger: SceneFactory = ({ accentAlt }) => {
         const length = minSide * 0.035 * pace;
         const left = fract(x + fall * 0.06) * width;
         const top = fall * (height + length) - length;
-        ctx.moveTo(left, top);
-        ctx.lineTo(left + length * 0.12, top + length);
+        drawLine(
+          ctx,
+          dropLine,
+          left * cos + top * sin,
+          top * cos - left * sin,
+          length / sin,
+          dropWidth
+        );
       }
-      ctx.stroke();
+      ctx.restore();
 
       ctx.globalCompositeOperation = 'lighter';
       for (const { x, y, phase, pace, from } of flies) {

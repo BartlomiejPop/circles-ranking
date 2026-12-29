@@ -1,3 +1,4 @@
+import { pixelRatio } from '../../pixelRatio';
 import {
   createGlow,
   createTwinkle,
@@ -355,7 +356,7 @@ class Whale {
 
   /** @param unit CSS pixels for each unit of the whale. */
   resize(unit: number): void {
-    const ratio = clamp(window.devicePixelRatio || 1, 1, 2);
+    const ratio = pixelRatio();
     this.detail = clamp(unit * ratio, 0.05, 1);
     for (const kit of this.kits) {
       if (kit.scale >= this.detail * 0.85) this.kit = kit;
@@ -686,7 +687,9 @@ export const createCosmicWhale: SceneFactory = palette => {
   function drawPlankton(ctx: Ctx, frame: SceneFrame): void {
     const { width, height, time, alpha, energy } = frame;
     for (let group = 0; group < 3; group++) {
-      ctx.beginPath();
+      ctx.fillStyle = group === 1 ? palette.accentAlt : '#bfeeff';
+      const shine = 0.42 + 0.2 * Math.sin(time * 1.1 + group * 2.1);
+      setAlpha(ctx, (shine + 0.15 * energy) * alpha);
       for (let i = group; i < planktonCount; i += 3) {
         const grain = plankton[i];
         if (!grain) break;
@@ -695,12 +698,8 @@ export const createCosmicWhale: SceneFactory = palette => {
           grain.y * height +
           Math.sin(time * 0.6 + grain.phase) * 7 * grain.depth;
         const size = 0.7 + 1.5 * grain.depth;
-        ctx.rect(x, y, size, size);
+        ctx.fillRect(x, y, size, size);
       }
-      ctx.fillStyle = group === 1 ? palette.accentAlt : '#bfeeff';
-      const shine = 0.42 + 0.2 * Math.sin(time * 1.1 + group * 2.1);
-      setAlpha(ctx, (shine + 0.15 * energy) * alpha);
-      ctx.fill();
     }
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 10; i++) {
@@ -883,14 +882,12 @@ export const createCosmicWhale: SceneFactory = palette => {
     ctx.bezierCurveTo(66, -4 + up * 0.2, 84, 6 - up * 0.3, 112, 2 + up * 0.4);
     ctx.stroke();
     ctx.fillStyle = '#d8f6ff';
-    ctx.beginPath();
     for (let i = 0; i < 11; i++) {
       const along = fract(i * 0.618) * 46 - 18;
       const side = i % 2 ? 1 : -1;
       const out = fract(i * 0.37) * 24;
-      ctx.rect(along, side * out - (up * out) / 40, 2, 2);
+      ctx.fillRect(along, side * out - (up * out) / 40, 2, 2);
     }
-    ctx.fill();
   }
 
   function drawMantas(ctx: Ctx, frame: SceneFrame): void {

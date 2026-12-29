@@ -1,16 +1,13 @@
+import { pixelRatio } from '../../pixelRatio';
 import { setAlpha, type Sprite } from '../canvas';
 import { clamp01, fract, lerp, random, smoothstep } from '../math';
+import { paintSoon } from '../paintQueue';
 import { withAlpha } from '../palette';
 
 /** `sharp` makes a corner in an outline that is smooth in all other points. */
 export type Point = readonly [x: number, y: number, sharp?: 1];
 
-const MAX_PIXEL_RATIO = 2;
 const MAX_BAKED_PIXELS = 4_000_000;
-
-function pixelRatio(): number {
-  return Math.min(Math.max(window.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO);
-}
 
 /** Paints once, in CSS pixels, with enough real pixels for a sharp edge. */
 export function bake(
@@ -26,7 +23,7 @@ export function bake(
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.scale(ratio, ratio);
-    paint(ctx);
+    paintSoon(canvas, () => paint(ctx));
   }
   return canvas;
 }

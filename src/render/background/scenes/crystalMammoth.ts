@@ -1,4 +1,12 @@
-import { createGlow, drawCentred, setAlpha, type Sprite } from '../canvas';
+import { pixelRatio } from '../../pixelRatio';
+import {
+  createGlow,
+  createLine,
+  drawCentred,
+  drawLine,
+  setAlpha,
+  type Sprite,
+} from '../canvas';
 import {
   clamp01,
   countForArea,
@@ -653,7 +661,7 @@ class Stage {
   private scale = 1;
 
   resize(unit: number): void {
-    const ratio = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+    const ratio = pixelRatio();
     this.scale = Math.min(unit * ratio, PART_DETAIL);
     this.canvas.width = Math.max(Math.ceil(BOX_WIDTH * this.scale), 1);
     this.canvas.height = Math.max(Math.ceil(BOX_HEIGHT * this.scale), 1);
@@ -1097,6 +1105,7 @@ export const createCrystalMammoth: SceneFactory = palette => {
     createDrift('#8b72c4', '#57439a', '#382872', 3.7),
     createDrift('#6c56aa', '#3c2d76', '#1d1348', 5.2),
   ];
+  const snowLine = createLine('#f6eaff');
   const shards = [createShard(PINK), createShard(ICE), createShard(LILAC)];
 
   // Each pose is painted when it is first needed, to spread the work.
@@ -1162,14 +1171,12 @@ export const createCrystalMammoth: SceneFactory = palette => {
     const { width, height, time, alpha, energy } = frame;
     ctx.fillStyle = '#f0e4ff';
     for (let group = 0; group < 3; group++) {
-      ctx.beginPath();
+      setAlpha(ctx, (0.45 + 0.25 * Math.sin(time * 1.1 + group * 2.1)) * alpha);
       for (let i = group; i < starCount; i += 3) {
         const star = stars[i];
         if (!star) break;
-        ctx.rect(star.x * width, star.y * height, star.size, star.size);
+        ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
       }
-      setAlpha(ctx, (0.45 + 0.25 * Math.sin(time * 1.1 + group * 2.1)) * alpha);
-      ctx.fill();
     }
     ctx.globalCompositeOperation = 'lighter';
     setAlpha(ctx, 0.5 * alpha);
@@ -1481,12 +1488,14 @@ export const createCrystalMammoth: SceneFactory = palette => {
         height * 0.05
       );
     }
-    ctx.strokeStyle = '#f6eaff';
-    ctx.lineCap = 'round';
+    // All the lines have the same angle, so turn the canvas only once.
+    const cos = 1 / Math.hypot(1, 0.3);
+    const sin = -0.3 * cos;
+    ctx.save();
+    ctx.rotate(Math.atan2(sin, cos));
     for (let group = 0; group < 3; group++) {
       const pace = 0.07 + group * 0.045;
-      ctx.lineWidth = 0.9 + group * 0.6;
-      ctx.beginPath();
+      setAlpha(ctx, (0.26 + group * 0.1) * alpha);
       for (let i = group; i < flakeCount; i += 3) {
         const flake = flakes[i];
         if (!flake) break;
@@ -1494,12 +1503,17 @@ export const createCrystalMammoth: SceneFactory = palette => {
         const fall = fract(flake.y + time * pace * 0.32 * flake.pace);
         const y = fall * height + 7 * Math.sin(time * 1.4 + flake.phase);
         const long = flake.size * (1 + group * (1.1 + energy));
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + long, y - long * 0.3);
+        drawLine(
+          ctx,
+          snowLine,
+          x * cos + y * sin,
+          y * cos - x * sin,
+          long / cos,
+          0.9 + group * 0.6
+        );
       }
-      setAlpha(ctx, (0.26 + group * 0.1) * alpha);
-      ctx.stroke();
     }
+    ctx.restore();
   }
 
   return {

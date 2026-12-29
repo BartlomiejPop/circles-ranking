@@ -1,3 +1,4 @@
+import { pixelRatio } from '../../pixelRatio';
 import {
   createGlow,
   createTwinkle,
@@ -456,7 +457,7 @@ class Panther {
   unit = 1;
 
   resize(unit: number): void {
-    const ratio = clamp(window.devicePixelRatio || 1, 1, 2);
+    const ratio = pixelRatio();
     this.unit = unit;
     this.scale = Math.min(unit * ratio, 1000 / BOX_WIDTH);
     this.canvas.width = Math.max(Math.ceil(BOX_WIDTH * this.scale), 1);
@@ -849,15 +850,13 @@ export const createVoidPanther: SceneFactory = palette => {
     const { width, height, time, alpha, crowd, energy } = frame;
     ctx.fillStyle = '#d9c8ff';
     for (let group = 0; group < 2; group++) {
-      ctx.beginPath();
+      setAlpha(ctx, (0.28 + 0.12 * Math.sin(time * 0.8 + group * 3)) * alpha);
       for (let i = group; i < stars.length; i += 2) {
         const star = stars[i];
         if (star) {
-          ctx.rect(star.x * width, star.y * height, star.size, star.size);
+          ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
         }
       }
-      setAlpha(ctx, (0.28 + 0.12 * Math.sin(time * 0.8 + group * 3)) * alpha);
-      ctx.fill();
     }
     CRACKS.forEach((crack, i) => {
       const shown =

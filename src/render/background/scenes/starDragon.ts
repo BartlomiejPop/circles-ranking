@@ -1,7 +1,9 @@
 import {
   createGlow,
+  createLine,
   createTwinkle,
   drawCentred,
+  drawLineBetween,
   setAlpha,
   type Sprite,
 } from '../canvas';
@@ -591,6 +593,7 @@ export const createStarDragon: SceneFactory = palette => {
   const aura = createGlow('#4a7dff');
   const gold = createTwinkle(palette.accentAlt);
   const white = createTwinkle('#bfe0ff');
+  const streamLines = STREAM_COLORS.map(createLine);
   const dragon = createKit(JADE);
   let smallDragon: Kit | null = null;
 
@@ -646,15 +649,13 @@ export const createStarDragon: SceneFactory = palette => {
     const { width, height, minSide, time, alpha, crowd, energy } = frame;
     ctx.fillStyle = '#dfe6ff';
     for (let group = 0; group < 2; group++) {
-      ctx.beginPath();
+      setAlpha(ctx, (0.4 + 0.2 * Math.sin(time + group * 2.5)) * alpha);
       for (let i = group; i < farStars.length; i += 2) {
         const star = farStars[i];
         if (star) {
-          ctx.rect(star.x * width, star.y * height, star.size, star.size);
+          ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
         }
       }
-      setAlpha(ctx, (0.4 + 0.2 * Math.sin(time + group * 2.5)) * alpha);
-      ctx.fill();
     }
 
     ctx.globalCompositeOperation = 'lighter';
@@ -720,22 +721,29 @@ export const createStarDragon: SceneFactory = palette => {
     const scaleY = height * LENS;
     ctx.save();
     ctx.translate(width * 0.5, height * 0.45);
-    ctx.lineCap = 'round';
-    STREAM_COLORS.forEach((color, tint) => {
-      ctx.strokeStyle = color;
+    streamLines.forEach((line, tint) => {
       for (let band = 0; band < 2; band++) {
-        ctx.beginPath();
+        const lineWidth = band === 0 ? 1.1 : 2.1;
+        setAlpha(ctx, (band === 0 ? 0.3 : 0.55) * (1 + 0.4 * rush) * alpha);
         for (let i = 0; i < starCount; i++) {
           const star = stars[i];
           if (!star) break;
           if (star.tint !== tint || star.z < 0.42 !== (band === 1)) continue;
           const tail = star.z + streak;
-          ctx.moveTo((star.x / tail) * scaleX, (star.y / tail) * scaleY);
-          ctx.lineTo((star.x / star.z) * scaleX, (star.y / star.z) * scaleY);
+          const toX = (star.x / star.z) * scaleX;
+          const toY = (star.y / star.z) * scaleY;
+          // Most of the near stars are already out of the picture.
+          if (Math.abs(toX) > width || Math.abs(toY) > height) continue;
+          drawLineBetween(
+            ctx,
+            line,
+            (star.x / tail) * scaleX,
+            (star.y / tail) * scaleY,
+            toX,
+            toY,
+            lineWidth
+          );
         }
-        ctx.lineWidth = band === 0 ? 1.1 : 2.1;
-        setAlpha(ctx, (band === 0 ? 0.3 : 0.55) * (1 + 0.4 * rush) * alpha);
-        ctx.stroke();
       }
     });
     ctx.restore();

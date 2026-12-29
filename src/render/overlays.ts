@@ -1,5 +1,5 @@
 import type { GameState } from '../core/types';
-import { DANGER, GOLD, ICE, INK, WHITE } from './color';
+import { DANGER, GOLD, INK, WHITE } from './color';
 import { approach, easeOutCubic, lerp, ratio } from './math';
 import type { SpriteStore } from './sprites';
 import { LOW_TIME } from './target';
@@ -8,7 +8,6 @@ type Ctx = CanvasRenderingContext2D;
 
 const FLASH_MS = 260;
 const CLOSING_MS = 1700;
-const COLD_TINT = '#5fb4ff';
 /** Width of the fever glow, as a part of the shorter side of the screen. */
 const FEVER_BAND = 0.08;
 
@@ -73,10 +72,8 @@ export class Overlays {
   draw(ctx: Ctx, width: number, height: number): void {
     ctx.save();
     if (this.freeze > 0.01) {
-      ctx.globalAlpha = 0.12 * this.freeze;
-      ctx.fillStyle = COLD_TINT;
-      ctx.fillRect(0, 0, width, height);
-      this.vignette(ctx, ICE, 0.55 * this.freeze, width, height);
+      ctx.globalAlpha = this.freeze;
+      ctx.drawImage(this.sprites.frost(), 0, 0, width, height);
     }
     if (this.fever > 0.01) {
       const pulse = this.calm ? 0 : 0.07 * Math.sin(this.clock / 170);
@@ -101,25 +98,32 @@ export class Overlays {
 
   /** A thin golden band along the four edges of the screen. */
   private drawBand(ctx: Ctx, width: number, height: number): void {
-    const sprite = this.sprites.edge(GOLD);
-    const band = Math.min(width, height) * FEVER_BAND;
-    for (let side = 0; side < 4; side++) {
-      const length = side % 2 === 0 ? width : height;
-      ctx.save();
-      // Each side is drawn as a top edge, turned around the screen centre.
-      ctx.translate(width / 2, height / 2);
-      ctx.rotate((side * Math.PI) / 2);
-      ctx.translate(-length / 2, -(side % 2 === 0 ? height : width) / 2);
-      // Cut the ends at an angle, so that the corners are not twice as bright.
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(length, 0);
-      ctx.lineTo(length - band, band);
-      ctx.lineTo(band, band);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(sprite, 0, 0, length, band);
-      ctx.restore();
+    // A whole number, so that the parts meet with no line between them.
+    const band = Math.round(Math.min(width, height) * FEVER_BAND);
+    const frame = this.sprites.frame(GOLD);
+    const corner = frame.width / 2 - 1;
+    // Each corner of the picture, and one pixel of it stretched for each side.
+    const cuts = [0, corner, corner + 2] as const;
+    const sizes = [corner, 2, corner] as const;
+    const columns = [0, band, width - band, width] as const;
+    const rows = [0, band, height - band, height] as const;
+    for (let row = 0; row < 3; row++) {
+      for (let column = 0; column < 3; column++) {
+        if (row === 1 && column === 1) continue;
+        const x = columns[column]!;
+        const y = rows[row]!;
+        ctx.drawImage(
+          frame,
+          cuts[column]!,
+          cuts[row]!,
+          sizes[column]!,
+          sizes[row]!,
+          x,
+          y,
+          columns[column + 1]! - x,
+          rows[row + 1]! - y
+        );
+      }
     }
   }
 

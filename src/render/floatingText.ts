@@ -108,7 +108,9 @@ export class FloatingTexts {
     ctx.strokeStyle = OUTLINE;
     for (const item of this.texts) {
       const t = item.ageMs / item.lifeMs;
-      const pop = 0.5 + 0.5 * easeOutBack(Math.min(1, item.ageMs / POP_MS));
+      const grown = 0.5 + 0.5 * easeOutBack(Math.min(1, item.ageMs / POP_MS));
+      // The browser keeps the letters of each size, so use few sizes.
+      const pop = Math.round(grown * 20) / 20;
       ctx.save();
       ctx.translate(item.nowX, item.nowY);
       // A scale keeps the font string the same, so the browser parses it once.

@@ -1,8 +1,15 @@
-import { getStage } from '../core/stages';
+import { getStage, LAST_STAGE_INDEX } from '../core/stages';
 import type { GameEvent, GameState, HitGrade, Insets } from '../core/types';
-import { createLightBar, createVignette, setAlpha } from './background/canvas';
+import {
+  createLightBar,
+  createVignette,
+  mergeLayers,
+  setAlpha,
+  type Sprite,
+} from './background/canvas';
 import { approach, clamp, clamp01, smoothstep } from './background/math';
 import { MeterFrame } from './background/meterFrame';
+import { Preparation } from './background/paintQueue';
 import { mixColors, TINTS } from './background/palette';
 import { Ripples } from './background/ripples';
 import { RunNumbers } from './background/runNumbers';
@@ -15,6 +22,8 @@ const FADE_SECONDS = 1.2;
 /** The pace of a fade when the game is already in a later stage. */
 const HURRIED_FADE = 3;
 const SWEEP_SECONDS = 0.9;
+/** From this part of a stage, the scene of the next one is painted. */
+const PREPARE_FROM = 0.3;
 /** After a hidden tab, one frame must not jump ahead. */
 const MAX_STEP_MS = 100;
 
@@ -24,6 +33,8 @@ const HIT_STRENGTH: Record<HitGrade, number> = {
   good: 0.35,
 };
 const BONUS_STRENGTH = 0.85;
+/** From here a tint has its full strength. */
+const SETTLED = 0.99;
 
 function finite(value: number, fallback = 0): number {
   return Number.isFinite(value) ? value : fallback;
@@ -34,6 +45,8 @@ class Background implements BackgroundLayer {
   private height = 0;
 
   private readonly scenes = new Map<number, Scene>();
+  private nearsNext = false;
+  private upcoming: { stage: number; scene: Preparation<Scene> } | null = null;
   private fromStage = 0;
   private toStage = 0;
   /** 0 to 1. At 1 only the scene of `toStage` shows. */
@@ -69,6 +82,7 @@ class Background implements BackgroundLayer {
   private readonly shade = createVignette(TINTS.shade);
   private readonly freezeEdge = createVignette(TINTS.freeze);
   private readonly lightBar = createLightBar('#ffffff');
+  private readonly moods = new Map<number, Sprite>();
 
   constructor(options: RenderOptions) {
     this.frame.reducedMotion = options.reducedMotion;
@@ -86,6 +100,7 @@ class Background implements BackgroundLayer {
     this.frame.height = this.height;
     this.frame.minSide = Math.min(this.width, this.height);
     this.placeDisplay();
+    this.upcoming = null;
     for (const scene of this.scenes.values()) {
       scene.resize(this.width, this.height);
     }
@@ -148,6 +163,8 @@ class Background implements BackgroundLayer {
     if (!this.hasSize()) return;
     if (this.fade < 1) this.sceneOf(this.fromStage).update(this.frame);
     this.sceneOf(this.toStage).update(this.frame);
+    this.nearsNext =
+      state.phase === 'playing' && state.stageProgress >= PREPARE_FROM;
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
@@ -166,6 +183,7 @@ class Background implements BackgroundLayer {
     this.numbers.draw(ctx);
     this.meter.draw(ctx);
     if (this.onMenu) this.warmUp.draw(ctx);
+    this.prepareNext(ctx);
     ctx.restore();
   }
 
@@ -181,11 +199,33 @@ class Background implements BackgroundLayer {
   private sceneOf(stage: number): Scene {
     let scene = this.scenes.get(stage);
     if (!scene) {
-      scene = createScene(stage);
-      scene.resize(this.width, this.height);
+      const { upcoming } = this;
+      scene =
+        upcoming?.stage === stage
+          ? upcoming.scene.finish()
+          : this.makeScene(stage);
+      this.upcoming = null;
       this.scenes.set(stage, scene);
     }
     return scene;
+  }
+
+  private makeScene(stage: number): Scene {
+    const scene = createScene(stage);
+    scene.resize(this.width, this.height);
+    return scene;
+  }
+
+  /** Paints the next scene in small steps, before the player gets there. */
+  private prepareNext(ctx: CanvasRenderingContext2D): void {
+    const stage = this.toStage + 1;
+    if (!this.nearsNext || this.fade < 1 || stage > LAST_STAGE_INDEX) return;
+    if (this.upcoming?.stage === stage) {
+      this.upcoming.scene.step(ctx);
+    } else {
+      const scene = new Preparation(() => this.makeScene(stage));
+      this.upcoming = { stage, scene };
+    }
   }
 
   private updateFade(stage: number, dt: number): void {
@@ -274,21 +314,53 @@ class Background implements BackgroundLayer {
   /** Darker edges in every stage, and the tints of the fever and the freeze. */
   private drawMood(ctx: CanvasRenderingContext2D): void {
     const { width, height, fever, freeze } = this;
-    setAlpha(ctx, 0.4);
-    ctx.drawImage(this.shade, 0, 0, width, height);
-    if (fever > 0.01) {
-      // Only a mild warm shift: the renderer draws the gold edges.
-      ctx.fillStyle = TINTS.fever;
-      setAlpha(ctx, 0.1 * fever);
-      ctx.fillRect(0, 0, width, height);
+    const warm = fever > SETTLED;
+    const cold = freeze > SETTLED;
+    setAlpha(ctx, 1);
+    ctx.drawImage(this.moodPicture(warm, cold), 0, 0, width, height);
+    // While a tint comes or goes, it is a layer of its own.
+    if (fever > 0.01 && !warm) this.paintFever(ctx, width, height, fever);
+    if (freeze > 0.01 && !cold) this.paintFreeze(ctx, width, height, freeze);
+  }
+
+  private moodPicture(warm: boolean, cold: boolean): Sprite {
+    const key = (warm ? 1 : 0) + (cold ? 2 : 0);
+    let picture = this.moods.get(key);
+    if (!picture) {
+      picture = mergeLayers((ctx, size) => {
+        setAlpha(ctx, 0.4);
+        ctx.drawImage(this.shade, 0, 0, size, size);
+        if (warm) this.paintFever(ctx, size, size, 1);
+        if (cold) this.paintFreeze(ctx, size, size, 1);
+      });
+      this.moods.set(key, picture);
     }
-    if (freeze > 0.01) {
-      ctx.fillStyle = TINTS.freeze;
-      setAlpha(ctx, 0.08 * freeze);
-      ctx.fillRect(0, 0, width, height);
-      setAlpha(ctx, 0.3 * freeze);
-      ctx.drawImage(this.freezeEdge, 0, 0, width, height);
-    }
+    return picture;
+  }
+
+  /** Only a mild warm shift: the renderer draws the gold edges. */
+  private paintFever(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    level: number
+  ): void {
+    ctx.fillStyle = TINTS.fever;
+    setAlpha(ctx, 0.1 * level);
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  private paintFreeze(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    level: number
+  ): void {
+    ctx.fillStyle = TINTS.freeze;
+    setAlpha(ctx, 0.08 * level);
+    ctx.fillRect(0, 0, width, height);
+    setAlpha(ctx, 0.3 * level);
+    ctx.drawImage(this.freezeEdge, 0, 0, width, height);
   }
 
   /** One slanted bar of light that crosses the canvas after a new stage. */

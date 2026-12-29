@@ -7,6 +7,7 @@ import {
   blob,
   createLayer,
   drawScrolling,
+  drawScrollingParts,
   Flipbook,
   hash,
   knee,
@@ -15,6 +16,7 @@ import {
   tube,
   verticalGradient,
   wedge,
+  type Part,
   type Point,
 } from './earlyShared';
 
@@ -254,6 +256,49 @@ const WOODS: readonly Woods[] = [
   },
 ];
 
+interface Trunk {
+  /** The middle at the foot. */
+  x: number;
+  wide: number;
+  /** How far the top is to the side. */
+  lean: number;
+}
+
+function trunksOf(layer: number, width: number, height: number): Trunk[] {
+  const { trunks, thick } = WOODS[layer]!;
+  const minSide = Math.min(width, height);
+  const count = Math.max(Math.round((trunks * width) / minSide), 2);
+  return Array.from({ length: count }, (_, i) => {
+    const seed = i + layer * 30;
+    const wide = thick * minSide * (0.7 + 0.6 * hash(seed));
+    return {
+      x: ((i + 0.25 + 0.5 * hash(seed + 9)) / count) * width,
+      wide,
+      lean: (hash(seed + 5) - 0.5) * wide * 2.4,
+    };
+  });
+}
+
+/** The leaves, the ground and each trunk. The rest of a layer is empty. */
+function partsOf(layer: number, width: number, height: number): Part[] {
+  const { ground, crown } = WOODS[layer]!;
+  // The branches start at most this low.
+  const leaves = (crown + 0.17) * height;
+  const floor = (ground - 0.06) * height;
+  const all = { from: 0, to: width };
+  if (floor <= leaves) return [{ ...all, top: 0, bottom: height }];
+  return [
+    { ...all, top: 0, bottom: leaves },
+    ...trunksOf(layer, width, height).map(({ x, wide, lean }) => ({
+      from: x + Math.min(lean * 1.2, 0) - wide * 0.7,
+      to: x + Math.max(lean * 1.2, 0) + wide * 0.7,
+      top: leaves,
+      bottom: floor,
+    })),
+    { ...all, top: floor, bottom: height },
+  ];
+}
+
 /** Stage 2: foxes that run through a warm forest at dusk. */
 export const createAutumnFox: SceneFactory = () => {
   const sun = createGlow('#ff8a4a', 256);
@@ -307,6 +352,7 @@ export const createAutumnFox: SceneFactory = () => {
     step: index < 14 ? 0 : 1 + (index % 3),
   }));
   let woods: Sprite[] = [];
+  let parts: Part[][] = [];
   let verge: Sprite | null = null;
 
   function paintWoods(
@@ -315,20 +361,17 @@ export const createAutumnFox: SceneFactory = () => {
     width: number,
     height: number
   ): void {
-    const { trunks, thick, ground, crown, color, floor } = WOODS[layer]!;
+    const { ground, crown, color, floor } = WOODS[layer]!;
     const minSide = Math.min(width, height);
-    const count = Math.max(Math.round((trunks * width) / minSide), 2);
     const floorY = ground * height;
     // Everything is drawn again one tile away, so that the ends meet.
     const tiled = (x: number, draw: (x: number) => void): void => {
       for (const shift of [-width, 0, width]) draw(x + shift);
     };
     ctx.fillStyle = color;
-    for (let i = 0; i < count; i++) {
+    trunksOf(layer, width, height).forEach(({ x: foot, wide, lean }, i) => {
       const seed = i + layer * 30;
-      const wide = thick * minSide * (0.7 + 0.6 * hash(seed));
-      const lean = (hash(seed + 5) - 0.5) * wide * 2.4;
-      tiled(((i + 0.25 + 0.5 * hash(seed + 9)) / count) * width, x => {
+      tiled(foot, x => {
         tube(
           ctx,
           [
@@ -355,7 +398,7 @@ export const createAutumnFox: SceneFactory = () => {
           );
         }
       });
-    }
+    });
     ctx.fillStyle = color;
     const clumps = Math.round((width / minSide) * 60);
     const leaf = minSide * (0.022 + layer * 0.01);
@@ -448,6 +491,7 @@ export const createAutumnFox: SceneFactory = () => {
       woods = WOODS.map((_, layer) =>
         createLayer(width, height, ctx => paintWoods(ctx, layer, width, height))
       );
+      parts = WOODS.map((_, layer) => partsOf(layer, width, height));
       verge = createLayer(width, minSide * 0.13, ctx =>
         paintVerge(ctx, width, minSide * 0.13, minSide)
       );
@@ -470,7 +514,18 @@ export const createAutumnFox: SceneFactory = () => {
       woods.forEach((layer, index) => {
         setAlpha(ctx, solid(alpha) * (index === 0 ? 0.75 : 1));
         const offset = time * WOODS[index]!.pace * minSide;
-        drawScrolling(ctx, layer, offset, 0, width, height);
+        // The ground of the next layer hides the rest of this one.
+        const next = solid(alpha) >= 1 ? WOODS[index + 1] : undefined;
+        const bottom = next ? next.ground * height + minSide * 0.02 : height;
+        drawScrollingParts(
+          ctx,
+          layer,
+          parts[index]!,
+          offset,
+          bottom,
+          width,
+          height
+        );
         for (const fox of FOXES) {
           if (fox.wood === index) drawFox(fox);
         }

@@ -1,0 +1,20 @@
+<!doctype html>
+<!--
+  Measures the cost of a frame. `scripts/bench.mjs` opens it. Not part of the build.
+  /dev/bench.html?stage=4&mode=fever
+    &mode=   normal, charge, fever, freeze
+    &off=    parts to leave out, with commas: see `bench.ts`
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frame cost</title>
+    <link rel="stylesheet" href="../src/styles/base.css" />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div id="ui"></div>
+    <script type="module" src="./bench.ts"></script>
+  </body>
+</html>

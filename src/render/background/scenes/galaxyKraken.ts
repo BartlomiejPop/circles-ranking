@@ -804,13 +804,11 @@ export const createGalaxyKraken: SceneFactory = palette => {
     });
     ctx.fillStyle = '#c9fff4';
     for (let group = 0; group < 2; group++) {
-      ctx.beginPath();
+      setAlpha(ctx, (0.45 + 0.2 * Math.sin(time + group * 2.5)) * alpha);
       for (let i = group; i < stars.length; i += 2) {
         const star = stars[i]!;
-        ctx.rect(star.x * width, star.y * height, star.size, star.size);
+        ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
       }
-      setAlpha(ctx, (0.45 + 0.2 * Math.sin(time + group * 2.5)) * alpha);
-      ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
     INKS.forEach(({ sprite, x, y, size, alpha: strength }, i) => {

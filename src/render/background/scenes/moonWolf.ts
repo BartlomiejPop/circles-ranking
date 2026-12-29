@@ -1,6 +1,8 @@
 import {
+  createDot,
   createGlow,
   createTwinkle,
+  dotSize,
   drawCentred,
   setAlpha,
   type Sprite,
@@ -695,6 +697,7 @@ export const createMoonWolf: SceneFactory = ({ accent }) => {
   const cloud = createGlow('#1f335c');
   const puff = createGlow('#dbe8ff', 64);
   const star = createTwinkle(accent);
+  const flakeDot = createDot('#c9d9f7');
   const cliff = createCliff();
   const head = createHead();
   const leader = createSitter(head);
@@ -819,7 +822,6 @@ export const createMoonWolf: SceneFactory = ({ accent }) => {
         );
       }
 
-      ctx.fillStyle = '#c9d9f7';
       const count = 60 + 70 * crowd;
       const bands = [
         { radius: 0.0022, pace: 0.045, alpha: 0.4 },
@@ -828,7 +830,6 @@ export const createMoonWolf: SceneFactory = ({ accent }) => {
       ];
       bands.forEach((band, layer) => {
         setAlpha(ctx, band.alpha * alpha);
-        ctx.beginPath();
         for (let i = layer; i < count; i += 3) {
           const { x, y, size, phase } = flakes[i % FLAKES]!;
           const fall = fract(y + time * band.pace * (0.8 + 0.4 * size));
@@ -836,10 +837,8 @@ export const createMoonWolf: SceneFactory = ({ accent }) => {
           const left = fract(x - time * band.pace * 0.35 + sway) * width;
           const top = (fall * 1.04 - 0.02) * height;
           const radius = band.radius * size * minSide;
-          ctx.moveTo(left + radius, top);
-          ctx.arc(left, top, radius, 0, TAU);
+          drawCentred(ctx, flakeDot, left, top, dotSize(radius));
         }
-        ctx.fill();
       });
     },
   };

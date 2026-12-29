@@ -4,6 +4,7 @@ import {
   createTwinkle,
   drawCentred,
   fillRays,
+  RayPicture,
   setAlpha,
   type Sprite,
 } from '../canvas';
@@ -1532,6 +1533,10 @@ const FEATHERS = [
 
 const MAX_SPARKS = 26;
 const MAX_EMBERS = 70;
+/** The largest turn of the rays, in radians. */
+const RAY_TURN = 0.09;
+/** Three fans add up in one picture, so each one must be weaker. */
+const RAY_STRENGTH = 2 / 3;
 
 interface Spark {
   x: number;
@@ -1581,6 +1586,7 @@ export const createInfinityPhoenix: SceneFactory = palette => {
     angle,
     spread: spread * 0.33,
   }));
+  const rayPicture = new RayPicture();
   const rayLight = cacheGradient((ctx, width, height) => {
     const reach = Math.hypot(width, height);
     const light = ctx.createRadialGradient(
@@ -1648,30 +1654,20 @@ export const createInfinityPhoenix: SceneFactory = palette => {
     const span = Math.max(minSide, height * 0.6);
     ctx.fillStyle = '#ffd9a8';
     for (let group = 0; group < 2; group++) {
-      ctx.beginPath();
+      setAlpha(ctx, (0.35 + 0.2 * Math.sin(time + group * 2.5)) * alpha);
       for (let i = group; i < stars.length; i += 2) {
         const star = stars[i];
         if (star) {
-          ctx.rect(star.x * width, star.y * height, star.size, star.size);
+          ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
         }
       }
-      setAlpha(ctx, (0.35 + 0.2 * Math.sin(time + group * 2.5)) * alpha);
-      ctx.fill();
     }
 
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = rayLight(ctx, width, height);
-    setAlpha(ctx, (0.14 + 0.03 * Math.sin(time * 0.4) + 0.06 * energy) * alpha);
-    for (const fan of [rays, rayCores, rayHearts]) {
-      fillRays(
-        ctx,
-        fan,
-        width / 2,
-        height * 1.1,
-        Math.hypot(width, height) * 1.1,
-        0.09 * Math.sin(time * 0.09)
-      );
-    }
+    const shine = 0.14 + 0.03 * Math.sin(time * 0.4) + 0.06 * energy;
+    setAlpha(ctx, (shine / RAY_STRENGTH) * alpha);
+    const turn = RAY_TURN * Math.sin(time * 0.09);
+    rayPicture.draw(ctx, width / 2, height * 1.1, turn);
 
     CLOUDS.forEach(({ paint, x, y, size, alpha: glow }, index) => {
       ctx.save();
@@ -1706,7 +1702,7 @@ export const createInfinityPhoenix: SceneFactory = palette => {
     const tones = ['#ff7a2a', '#ffb04a', '#ffd990'];
     tones.forEach((tone, group) => {
       ctx.fillStyle = tone;
-      ctx.beginPath();
+      setAlpha(ctx, (0.42 + 0.14 * Math.sin(time * 2 + group * 2)) * alpha);
       for (let i = group; i < count; i += tones.length) {
         const spot = embers[i];
         if (!spot) break;
@@ -1714,10 +1710,8 @@ export const createInfinityPhoenix: SceneFactory = palette => {
         const x =
           spot.x * width + Math.sin(time * 0.8 + spot.sway + up * 6) * 12;
         const size = spot.size * (1 - up * 0.6);
-        ctx.rect(x, (1.02 - up * 1.06) * height, size, size * 1.5);
+        ctx.fillRect(x, (1.02 - up * 1.06) * height, size, size * 1.5);
       }
-      setAlpha(ctx, (0.42 + 0.14 * Math.sin(time * 2 + group * 2)) * alpha);
-      ctx.fill();
     });
   }
 
@@ -2060,7 +2054,17 @@ export const createInfinityPhoenix: SceneFactory = palette => {
   }
 
   return {
-    resize() {},
+    resize(width, height) {
+      rayPicture.resize(width, height, RAY_TURN, ctx => {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = rayLight(ctx, width, height);
+        setAlpha(ctx, RAY_STRENGTH);
+        const reach = Math.hypot(width, height) * 1.1;
+        for (const fan of [rays, rayCores, rayHearts]) {
+          fillRays(ctx, fan, width / 2, height * 1.1, reach, 0);
+        }
+      });
+    },
     update(frame) {
       const { dt, time, reducedMotion } = frame;
       // The clock went on without this scene: a new visit, a new entrance.

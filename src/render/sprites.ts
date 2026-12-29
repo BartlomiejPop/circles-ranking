@@ -4,7 +4,7 @@
  */
 import { BONUS_COLORS } from '../core/config';
 import type { BonusKind } from '../core/types';
-import { hslToHex, INK, mix, WHITE, withAlpha } from './color';
+import { hslToHex, ICE, INK, mix, WHITE, withAlpha } from './color';
 import { drawIcon } from './icons';
 import { TAU } from './math';
 
@@ -16,6 +16,9 @@ const VIGNETTE_PX = 256;
 const RAINBOW_PX = 256;
 const EDGE_PX = 64;
 const MAX_SPRITES = 180;
+const COLD_TINT = '#5fb4ff';
+const TRACK_COLOR = withAlpha(INK, 0.68);
+const OUTLINE_COLOR = withAlpha(INK, 0.92);
 
 /** The orb picture is larger than the orb, so that the rim is not cut. */
 export const ORB_MARGIN = 1.08;
@@ -187,16 +190,30 @@ export class SpriteStore {
     );
   }
 
-  /** Full colour at the top, clear at the bottom. Stretch it along an edge. */
-  edge(color: string): Sprite {
-    return this.get(`edge|${color}`, () =>
-      paint(EDGE_PX, (ctx, half) => {
-        const fade = ctx.createLinearGradient(0, -half, 0, half);
-        fade.addColorStop(0, withAlpha(color, 1));
-        fade.addColorStop(0.4, withAlpha(color, 0.42));
-        fade.addColorStop(1, withAlpha(color, 0));
-        ctx.fillStyle = fade;
-        ctx.fillRect(-half, -half, half * 2, half * 2);
+  /**
+   * A light along the four edges of a square: full colour at the edge, clear
+   * inside. Two pixels in the middle of each side are for stretching.
+   */
+  frame(color: string): Sprite {
+    return this.get(`frame|${color}`, () =>
+      paint(EDGE_PX * 2 + 2, (ctx, half) => {
+        // The soft sides of two neighbours then add up to a full corner.
+        ctx.globalCompositeOperation = 'lighter';
+        for (let side = 0; side < 4; side++) {
+          ctx.rotate(Math.PI / 2);
+          const fade = ctx.createLinearGradient(0, -half, 0, -1);
+          fade.addColorStop(0, withAlpha(color, 1));
+          fade.addColorStop(0.4, withAlpha(color, 0.42));
+          fade.addColorStop(1, withAlpha(color, 0));
+          ctx.fillStyle = fade;
+          // Cut at an angle, so that the corners are not twice as bright.
+          ctx.beginPath();
+          ctx.moveTo(-half, -half);
+          ctx.lineTo(half, -half);
+          ctx.lineTo(1, -1);
+          ctx.lineTo(-1, -1);
+          ctx.fill();
+        }
       })
     );
   }
@@ -212,6 +229,39 @@ export class SpriteStore {
           [1, withAlpha(color, 1)],
         ])
       )
+    );
+  }
+
+  /** The tint and the icy edge of a freeze, in one picture for the screen. */
+  frost(): Sprite {
+    return this.get('frost', () =>
+      paint(VIGNETTE_PX, (ctx, half) => {
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = COLD_TINT;
+        ctx.fillRect(-half, -half, half * 2, half * 2);
+        ctx.globalAlpha = 0.55;
+        stamp(ctx, this.vignette(ICE), 0, 0, half);
+      })
+    );
+  }
+
+  /** The dark track of the timer ring. Its picture is `half` wide each way. */
+  track(radius: number, width: number, half: number): Sprite {
+    const scale = this.pixelRatio;
+    return this.get(`track|${this.toPixels(radius)}`, () =>
+      paint(half * 2 * scale, ctx => {
+        ctx.scale(scale, scale);
+        const ring = (r: number, lineWidth: number, color: string): void => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineWidth;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, TAU);
+          ctx.stroke();
+        };
+        ring(radius, width, TRACK_COLOR);
+        ring(radius - width / 2, 1.5, OUTLINE_COLOR);
+        ring(radius + width / 2, 1.5, OUTLINE_COLOR);
+      })
     );
   }
 

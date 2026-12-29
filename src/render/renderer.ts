@@ -3,6 +3,7 @@ import { drawBonusCircle } from './bonusCircle';
 import { Effects } from './effects';
 import { clamp } from './math';
 import { Overlays } from './overlays';
+import { pixelRatio } from './pixelRatio';
 import { PointerTrail } from './pointerTrail';
 import { SpriteStore } from './sprites';
 import { drawTarget, type CircleView } from './target';
@@ -13,7 +14,6 @@ import type {
   RenderOptions,
 } from './types';
 
-const MAX_PIXEL_RATIO = 2;
 /** After a hidden tab, a frame must not jump over a whole effect. */
 const MAX_STEP_MS = 100;
 
@@ -39,7 +39,8 @@ class CanvasRenderer implements Renderer {
     private readonly background: BackgroundLayer,
     options: RenderOptions
   ) {
-    const ctx = canvas.getContext('2d');
+    // The background covers it all, so the browser need not blend it.
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('This browser cannot draw on a 2D canvas.');
     this.ctx = ctx;
     this.trail = new PointerTrail(canvas);
@@ -52,7 +53,7 @@ class CanvasRenderer implements Renderer {
     const height = this.canvas.clientHeight;
     this.width = width;
     this.height = height;
-    this.pixelRatio = clamp(window.devicePixelRatio || 1, 1, MAX_PIXEL_RATIO);
+    this.pixelRatio = pixelRatio();
     this.canvas.width = Math.max(1, Math.round(width * this.pixelRatio));
     this.canvas.height = Math.max(1, Math.round(height * this.pixelRatio));
     this.sprites.setPixelRatio(this.pixelRatio);
@@ -77,6 +78,8 @@ class CanvasRenderer implements Renderer {
     ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
+    // Tells the graphics chip that it need not load the old frame.
+    ctx.clearRect(0, 0, width, height);
     this.background.draw(ctx);
 
     ctx.save();

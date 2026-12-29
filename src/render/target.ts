@@ -1,17 +1,6 @@
 import type { CircleState, GameState } from '../core/types';
 import { getStage, type StagePalette } from '../core/stages';
-import {
-  DANGER,
-  FIRE,
-  GOLD,
-  ICE,
-  INK,
-  mix,
-  VIOLET,
-  WARNING,
-  WHITE,
-  withAlpha,
-} from './color';
+import { DANGER, FIRE, GOLD, ICE, mix, VIOLET, WARNING, WHITE } from './color';
 import { easeOutBack, ratio, TAU } from './math';
 import { ORB_MARGIN, stamp, type SpriteStore } from './sprites';
 
@@ -20,8 +9,6 @@ type Ctx = CanvasRenderingContext2D;
 const POP_IN_MS = 140;
 const HUE_STEP = 8;
 const TOP = -Math.PI / 2;
-const TRACK_COLOR = withAlpha(INK, 0.68);
-const OUTLINE_COLOR = withAlpha(INK, 0.92);
 /** Above this multiplier the satellites get smaller, or they are too much. */
 const QUIET_ABOVE = 3;
 
@@ -125,19 +112,8 @@ function drawTimerRing(
   const track = base + 4;
   const radius = r * REACH.timer;
 
-  ctx.lineCap = 'butt';
-  ctx.strokeStyle = TRACK_COLOR;
-  ctx.lineWidth = track;
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, 0, TAU);
-  ctx.stroke();
-  ctx.strokeStyle = OUTLINE_COLOR;
-  ctx.lineWidth = 1.5;
-  for (const side of [-0.5, 0.5]) {
-    ctx.beginPath();
-    ctx.arc(0, 0, radius + side * track, 0, TAU);
-    ctx.stroke();
-  }
+  const half = Math.ceil(radius + track / 2 + 1);
+  stamp(ctx, sprites.track(radius, track, half), 0, 0, half);
   if (left <= 0) return;
 
   // The gap opens at the top and grows clockwise, like the hand of a clock.
@@ -154,13 +130,16 @@ function drawTimerRing(
   ctx.globalCompositeOperation = 'lighter';
   stamp(
     ctx,
-    sprites.spark(color),
+    sprites.spark(frozen ? ICE : timerColor(accent, inSteps(left))),
     Math.cos(start) * radius,
     Math.sin(start) * radius,
     width * 2
   );
   ctx.globalCompositeOperation = 'source-over';
 }
+
+/** Few enough colours that their pictures are made only once. */
+const inSteps = (left: number): number => Math.round(left * 24) / 24;
 
 function timerColor(accent: string, left: number): string {
   return left > 0.5

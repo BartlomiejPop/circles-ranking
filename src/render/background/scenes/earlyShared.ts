@@ -1,5 +1,7 @@
+import { pixelRatio } from '../../pixelRatio';
 import { setAlpha, type Sprite } from '../canvas';
 import { fract, lerp, smoothstep, TAU } from '../math';
+import { paintSoon } from '../paintQueue';
 import { withAlpha } from '../palette';
 
 export type Point = readonly [x: number, y: number];
@@ -8,10 +10,6 @@ const CURVE_STEPS = 10;
 /** Keeps the memory of the sprites small on a big screen. */
 const MAX_LAYER_WIDTH = 2048;
 const MAX_FRAME_WIDTH = 420;
-
-function pixelRatio(): number {
-  return Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
-}
 
 /** A number from 0 to 1 that is always the same for the same index. */
 export function hash(index: number): number {
@@ -41,7 +39,7 @@ export function createLayer(
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.scale(canvas.width / width, canvas.height / height);
-    paint(ctx);
+    paintSoon(canvas, () => paint(ctx));
   }
   return canvas;
 }
@@ -345,6 +343,63 @@ export function drawScrolling(
   const x = -fract(offset / width) * width;
   ctx.drawImage(layer, x, y, width + 1, height);
   ctx.drawImage(layer, x + width, y, width + 1, height);
+}
+
+/** A part of a scrolling layer that is not empty, in CSS pixels. */
+export interface Part {
+  from: number;
+  to: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * Like `drawScrolling`, but only for the given parts, above the line `bottom`.
+ * A phone pays for empty pixels too. A part can go over the end of the layer.
+ */
+export function drawScrollingParts(
+  ctx: CanvasRenderingContext2D,
+  layer: Sprite,
+  parts: readonly Part[],
+  offset: number,
+  bottom: number,
+  width: number,
+  height: number
+): void {
+  const ratio = pixelRatio();
+  if (layer.height !== Math.ceil(height * ratio)) {
+    // The pixels do not match, so a cut could show as a thin line.
+    drawScrolling(ctx, layer, offset, 0, width, height);
+    return;
+  }
+  const scroll = fract(offset / width) * width;
+  const stretch = (width + 1) / width;
+  for (const part of parts) {
+    const top = Math.round(part.top * ratio);
+    const rows = Math.round(Math.min(part.bottom, bottom) * ratio) - top;
+    if (rows <= 0) continue;
+    for (const tile of [-1, 0, 1]) {
+      const from = Math.max(part.from + tile * width, 0);
+      const to = Math.min(part.to + tile * width, width);
+      if (to <= from) continue;
+      for (const shift of [0, width]) {
+        const x = from * stretch - scroll + shift;
+        const wide = (to - from) * stretch;
+        if (x >= width || x + wide <= 0) continue;
+        ctx.drawImage(
+          layer,
+          (from / width) * layer.width,
+          top,
+          ((to - from) / width) * layer.width,
+          rows,
+          x,
+          top / ratio,
+          wide,
+          rows / ratio
+        );
+      }
+    }
+  }
 }
 
 /** A slow wave between 0 and 1. */

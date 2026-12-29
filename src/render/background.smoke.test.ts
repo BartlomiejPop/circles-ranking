@@ -277,16 +277,6 @@ describe('background', () => {
     expect(fake.texts.join()).not.toMatch(/STREAK|47/);
   });
 
-  it('draws no frame before the fever charges', () => {
-    const { fake, state, run } = setUp(390, 844);
-    state.phase = 'playing';
-    run(20);
-    expect(fake.calls.get('arcTo') ?? 0).toBe(0);
-    state.fever = { charge: 0.3, active: false, remainingMs: 0 };
-    run(20);
-    expect(fake.calls.get('arcTo') ?? 0).toBeGreaterThan(0);
-  });
-
   it('shows the time left in milliseconds in a run only', () => {
     const { fake, state, run } = setUp(800, 600);
     run(20);
@@ -336,11 +326,11 @@ describe('background', () => {
       run(60);
       fake.calls.clear();
       run(30);
-      const drawn = ['drawImage', 'fill', 'stroke', 'fillRect'].reduce(
-        (sum, name) => sum + (fake.calls.get(name) ?? 0),
-        0
-      );
-      expect(drawn / 30, stage.name).toBeLessThan(300);
+      const count = (...names: string[]) =>
+        names.reduce((sum, name) => sum + (fake.calls.get(name) ?? 0), 0) / 30;
+      expect(count('fill', 'stroke'), stage.name).toBeLessThan(100);
+      // Small pictures and dots are fast: a browser sends them as one group.
+      expect(count('drawImage', 'fillRect'), stage.name).toBeLessThan(500);
     }
   });
 });

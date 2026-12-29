@@ -1,4 +1,5 @@
 import { clamp01, TAU } from './math';
+import { paintSoon } from './paintQueue';
 import { withAlpha } from './palette';
 
 /** A canvas ignores an alpha outside 0 to 1, so clamp it here. */
@@ -8,7 +9,7 @@ export function setAlpha(ctx: CanvasRenderingContext2D, alpha: number): void {
 
 export type Sprite = HTMLCanvasElement;
 
-function paintSprite(
+export function paintSprite(
   width: number,
   height: number,
   paint: (ctx: CanvasRenderingContext2D) => void
@@ -17,7 +18,7 @@ function paintSprite(
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (ctx) paint(ctx);
+  if (ctx) paintSoon(canvas, () => paint(ctx));
   return canvas;
 }
 
@@ -113,6 +114,16 @@ export function createVignette(color: string): Sprite {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
   });
+}
+
+/**
+ * Several layers of colour as one picture, for the whole canvas. A phone pays
+ * for each layer that covers the screen.
+ */
+export function mergeLayers(
+  paint: (ctx: CanvasRenderingContext2D, size: number) => void
+): Sprite {
+  return paintSprite(256, 256, ctx => paint(ctx, 256));
 }
 
 /** A vertical bar of light with soft sides. */
@@ -227,3 +238,128 @@ export function strokeSoftCircle(
   ctx.lineWidth = lineWidth;
   ctx.stroke();
 }
+
+const RAY_SCALE = 0.5;
+
+/**
+ * A fan of rays as a picture. As shapes, the rays are large and slow on a
+ * phone. The light can move as one piece only.
+ */
+export class RayPicture {
+  private sprite: Sprite | null = null;
+  private margin = 0;
+  private width = 0;
+  private height = 0;
+
+  /** `paint` draws in canvas coordinates. `turn` is the largest rotation. */
+  resize(
+    width: number,
+    height: number,
+    turn: number,
+    paint: (ctx: CanvasRenderingContext2D) => void
+  ): void {
+    this.margin = Math.ceil(turn * Math.hypot(width, height) * 1.1);
+    this.width = width + this.margin * 2;
+    this.height = height + this.margin * 2;
+    this.sprite = paintSprite(
+      Math.max(Math.ceil(this.width * RAY_SCALE), 1),
+      Math.max(Math.ceil(this.height * RAY_SCALE), 1),
+      ctx => {
+        ctx.scale(RAY_SCALE, RAY_SCALE);
+        ctx.translate(this.margin, this.margin);
+        paint(ctx);
+      }
+    );
+  }
+
+  /** Draws the rays, turned around a point. */
+  draw(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    rotation: number
+  ): void {
+    if (!this.sprite) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.drawImage(
+      this.sprite,
+      -x - this.margin,
+      -y - this.margin,
+      this.width,
+      this.height
+    );
+    ctx.restore();
+  }
+}
+
+const LINE = { length: 24, width: 3, margin: 1 } as const;
+
+/** A short line with round ends, for `drawLine`. */
+export function createLine(color: string): Sprite {
+  const { length, width, margin } = LINE;
+  return paintSprite(length + margin * 2, width + margin * 2, ctx => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(margin + width / 2, margin + width / 2);
+    ctx.lineTo(margin + length - width / 2, margin + width / 2);
+    ctx.stroke();
+  });
+}
+
+/**
+ * Draws a picture of a line to the right of a point. Many small pictures are
+ * fast; one shape with many lines all over the screen is slow on a phone.
+ */
+export function drawLine(
+  ctx: CanvasRenderingContext2D,
+  line: Sprite,
+  x: number,
+  y: number,
+  length: number,
+  width: number
+): void {
+  const across = (width * LINE.margin) / LINE.width;
+  const long = length + width;
+  const along = (long * LINE.margin) / LINE.length;
+  ctx.drawImage(
+    line,
+    x - width / 2 - along,
+    y - width / 2 - across,
+    long + along * 2,
+    width + across * 2
+  );
+}
+
+/** Draws a picture of a line from one point to another. */
+export function drawLineBetween(
+  ctx: CanvasRenderingContext2D,
+  line: Sprite,
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  width: number
+): void {
+  ctx.save();
+  ctx.translate(fromX, fromY);
+  ctx.rotate(Math.atan2(toY - fromY, toX - fromX));
+  drawLine(ctx, line, 0, 0, Math.hypot(toX - fromX, toY - fromY), width);
+  ctx.restore();
+}
+
+/** A small solid disc, for snow and dust. */
+export function createDot(color: string): Sprite {
+  return paintSprite(12, 12, ctx => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(6, 6, 5, 0, TAU);
+    ctx.fill();
+  });
+}
+
+/** The width of the picture of a dot with this radius. */
+export const dotSize = (radius: number): number => (radius * 12) / 5;
