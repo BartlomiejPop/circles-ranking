@@ -388,18 +388,16 @@ describe('renderer', () => {
     expect(show(40, 'stage')).toEqual([]);
   });
 
-  it('shows the chain on each fifth perfect hit only', () => {
-    const show = (perfectChain: number) =>
-      textsAfter([
-        {
-          ...hit('target', 1, false),
-          grade: 'perfect',
-          perfectChain,
-        } as GameEvent,
-      ]).map(item => item.text);
-    expect(show(4)).toContain('PERFECT');
-    expect(show(5)).toContain('PERFECT x5');
-    expect(show(6)).toContain('PERFECT');
+  it('shows no count of perfect hits in a row', () => {
+    const texts = textsAfter([
+      {
+        ...hit('target', 1, false),
+        grade: 'perfect',
+        perfectChain: 5,
+      } as GameEvent,
+    ]).map(item => item.text);
+    expect(texts).toContain('PERFECT');
+    expect(texts.join(' ')).not.toMatch(/x\d/);
   });
 
   it('fades a text that is over the live target', () => {
