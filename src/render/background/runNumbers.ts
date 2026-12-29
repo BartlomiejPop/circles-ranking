@@ -20,9 +20,15 @@ const TIMER_ALPHA = 0.2;
 const FREEZE_ALPHA = 0.32;
 /** The widest timer, as a part of the width of the canvas. */
 const TIMER_WIDTH = 0.86;
+/** The timer counts in these steps, so that its last digit is always 0. */
+const TIMER_STEP_MS = 10;
 /** Half of the height of the shield, as a part of the size of the timer. */
 const SHIELD_SIZE = 0.115;
 const SHIELD_BREAK_SECONDS = 0.7;
+
+/** Rounds up, so that 0 shows only when no time is left. */
+const shownMs = (ms: number): number =>
+  Math.max(Math.ceil(ms / TIMER_STEP_MS) || 0, 0) * TIMER_STEP_MS;
 
 /**
  * The big numbers behind the circles, for a player who looks only at the
@@ -90,8 +96,8 @@ export class RunNumbers {
     this.frozen = state.freezeMs > 0;
     this.timer = this.frozen
       ? (state.freezeMs / 1000).toFixed(1)
-      : String(Math.max(Math.ceil(state.timeLeftMs) || 0, 0));
-    this.digits = state.limitMs >= 1000 ? 4 : 3;
+      : String(shownMs(state.timeLeftMs));
+    this.digits = shownMs(state.limitMs) >= 1000 ? 4 : 3;
     this.shield = approach(this.shield, state.shields > 0 ? 1 : 0, 11, dt);
     this.color =
       state.fever.active || multiplier >= TOP_MULTIPLIER

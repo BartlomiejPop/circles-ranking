@@ -277,14 +277,18 @@ describe('background', () => {
     expect(fake.texts.join()).not.toMatch(/STREAK|47/);
   });
 
-  it('shows the time left in milliseconds in a run only', () => {
+  it('shows the time left in steps of 10 ms in a run only', () => {
     const { fake, state, run } = setUp(800, 600);
     run(20);
     expect(fake.texts).toEqual([]);
     state.phase = 'playing';
     state.timeLeftMs = 873.4;
     run(1);
-    expect(fake.texts.slice(0, 3)).toEqual(['8', '7', '4']);
+    expect(fake.texts.slice(0, 3)).toEqual(['8', '8', '0']);
+    fake.texts.length = 0;
+    state.timeLeftMs = 870;
+    run(1);
+    expect(fake.texts.slice(0, 3)).toEqual(['8', '7', '0']);
     state.freezeMs = 2100;
     run(1);
     expect(fake.texts).toEqual(expect.arrayContaining(['2.1', 'FREEZE']));
