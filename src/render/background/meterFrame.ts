@@ -1,7 +1,6 @@
 import { CONFIG, FONTS } from '../../core/config';
 import type { GameState, Insets } from '../../core/types';
-import { GOLD, INK, VIOLET } from '../color';
-import { drawIcon } from '../icons';
+import { GOLD, INK } from '../color';
 import { setAlpha } from './canvas';
 import { approach, clamp01 } from './math';
 
@@ -14,7 +13,7 @@ const GLOW = [1.7, 2.6, 3.5];
 
 /**
  * The frame around the playfield. It fills from the bottom while the fever
- * charges, and empties while the fever runs. A second line means a shield.
+ * charges, and empties while the fever runs.
  * The player sees it from the corner of the eye.
  */
 export class MeterFrame {
@@ -28,7 +27,6 @@ export class MeterFrame {
   private level = 0;
   private fever = false;
   private feverText = '';
-  private shield = 0;
 
   resize(width: number, height: number, insets: Insets): void {
     this.band = Math.min(Math.max(Math.min(width, height) * 0.026, 9), 20);
@@ -50,14 +48,12 @@ export class MeterFrame {
     this.feverText = active ? `FEVER ${(remainingMs / 1000).toFixed(1)}` : '';
     const level = active ? remainingMs / CONFIG.fever.durationMs : charge;
     this.level = approach(this.level, clamp01(level || 0), 12, dt);
-    this.shield = approach(this.shield, state.shields > 0 ? 1 : 0, 9, dt);
   }
 
   draw(ctx: Ctx): void {
     if (this.visibility < 0.01 || this.corner <= 0) return;
     ctx.save();
     this.drawMeter(ctx);
-    if (this.shield > 0.01) this.drawShield(ctx);
     if (this.feverText !== '') this.drawFeverText(ctx);
     ctx.restore();
   }
@@ -97,36 +93,6 @@ export class MeterFrame {
       ctx.arcTo(side, top, middle, top, corner);
       ctx.lineTo(middle, top);
     }
-  }
-
-  private drawShield(ctx: Ctx): void {
-    const { band } = this;
-    const inset = band + GAP_PX;
-    const x = this.left + inset;
-    const y = this.top + inset;
-    const alpha = this.shield * this.visibility;
-    ctx.beginPath();
-    ctx.roundRect(
-      x,
-      y,
-      Math.max(this.right - inset - x, 0),
-      Math.max(this.bottom - inset - y, 0),
-      Math.max(this.corner - inset / 2, 0)
-    );
-    ctx.strokeStyle = VIOLET;
-    ctx.lineWidth = Math.max(3, band * 0.28);
-    setAlpha(ctx, 0.9 * alpha);
-    ctx.stroke();
-
-    const size = band * 1.8;
-    ctx.save();
-    ctx.translate(
-      (this.left + this.right) / 2,
-      this.bottom - inset - size * 1.5
-    );
-    setAlpha(ctx, 0.75 * alpha);
-    drawIcon(ctx, 'shield', size, VIOLET);
-    ctx.restore();
   }
 
   private drawFeverText(ctx: Ctx): void {

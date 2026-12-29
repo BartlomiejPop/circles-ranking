@@ -57,6 +57,7 @@ function createFakeContext() {
       if ((radius as number) < 0) throw new Error('arc got a negative radius');
     },
     fillText: text => void texts.push(String(text)),
+    measureText: text => ({ width: String(text).length * 10 }),
     createLinearGradient: () => gradient,
     createRadialGradient: () => gradient,
   };
@@ -286,14 +287,14 @@ describe('background', () => {
     expect(fake.calls.get('arcTo') ?? 0).toBeGreaterThan(0);
   });
 
-  it('shows the time limit in a run only', () => {
+  it('shows the time left in milliseconds in a run only', () => {
     const { fake, state, run } = setUp(800, 600);
     run(20);
     expect(fake.texts).toEqual([]);
     state.phase = 'playing';
-    state.limitMs = 873.4;
-    run(20);
-    expect(fake.texts).toContain('0.87');
+    state.timeLeftMs = 873.4;
+    run(1);
+    expect(fake.texts.slice(0, 3)).toEqual(['8', '7', '4']);
     state.freezeMs = 2100;
     run(1);
     expect(fake.texts).toEqual(expect.arrayContaining(['2.1', 'FREEZE']));
@@ -302,6 +303,29 @@ describe('background', () => {
     fake.texts.length = 0;
     run(5);
     expect(fake.texts).toEqual([]);
+  });
+
+  it('shows the sign of a shield until the shield is used', () => {
+    const { background, fake, state, run } = setUp(400, 800);
+    const curves = () => {
+      fake.calls.clear();
+      run(1);
+      return fake.calls.get('bezierCurveTo') ?? 0;
+    };
+    state.phase = 'playing';
+    run(20);
+    const without = curves();
+    state.shields = 1;
+    run(20);
+    const signCurves = curves() - without;
+    expect(signCurves).toBeGreaterThan(0);
+
+    state.shields = 0;
+    background.handleEvent({ type: 'shieldBroken', shields: 0, circle });
+    // The two halves.
+    expect(curves() - without).toBe(2 * signCurves);
+    run(60);
+    expect(curves()).toBe(without);
   });
 
   it('keeps the number of draw calls in a frame low', () => {

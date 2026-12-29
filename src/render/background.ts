@@ -118,6 +118,9 @@ class Background implements BackgroundLayer {
       case 'feverStarted':
         if (!this.frame.reducedMotion) this.numbers.bump();
         return;
+      case 'shieldBroken':
+        if (!this.frame.reducedMotion) this.numbers.breakShield();
+        return;
       case 'stageUp':
         if (!this.frame.reducedMotion) this.sweepAge = 0;
         return;
@@ -125,6 +128,7 @@ class Background implements BackgroundLayer {
         this.pulse = 0;
         this.sweepAge = SWEEP_SECONDS;
         this.ripples.clear();
+        this.numbers.reset();
         return;
     }
   }
