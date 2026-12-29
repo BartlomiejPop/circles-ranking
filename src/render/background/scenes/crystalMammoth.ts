@@ -18,6 +18,7 @@ import {
   TAU,
 } from '../math';
 import { mixColors, withAlpha } from '../palette';
+import { PoseTimer } from '../poseTimer';
 import type { SceneFactory, SceneFrame } from '../types';
 import { fillTuft, paintPicture } from './finaleShared';
 import { arrive, solid } from './lateShared';
@@ -658,10 +659,12 @@ function drawMammoth(ctx: Ctx, look: Look, pose: Pose): void {
 class Stage {
   private readonly canvas = document.createElement('canvas');
   private readonly ctx = this.canvas.getContext('2d');
+  private readonly timer = new PoseTimer();
   private scale = 1;
 
   resize(unit: number): void {
     const ratio = pixelRatio();
+    this.timer.reset();
     this.scale = Math.min(unit * ratio, PART_DETAIL);
     this.canvas.width = Math.max(Math.ceil(BOX_WIDTH * this.scale), 1);
     this.canvas.height = Math.max(Math.ceil(BOX_HEIGHT * this.scale), 1);
@@ -677,10 +680,12 @@ class Stage {
   ): void {
     const { canvas, ctx: own, scale } = this;
     if (!own) return;
-    own.setTransform(1, 0, 0, 1, 0, 0);
-    own.clearRect(0, 0, canvas.width, canvas.height);
-    own.setTransform(scale, 0, 0, scale, -BOX.left * scale, -BOX.top * scale);
-    drawMammoth(own, look, pose);
+    if (this.timer.isDue()) {
+      own.setTransform(1, 0, 0, 1, 0, 0);
+      own.clearRect(0, 0, canvas.width, canvas.height);
+      own.setTransform(scale, 0, 0, scale, -BOX.left * scale, -BOX.top * scale);
+      drawMammoth(own, look, pose);
+    }
     placeBox(ctx, canvas, x, y, unit);
   }
 }

@@ -8,6 +8,7 @@ import {
 } from '../canvas';
 import { clamp, fill, fract, lerp, random, smoothstep, TAU } from '../math';
 import { withAlpha } from '../palette';
+import { PoseTimer } from '../poseTimer';
 import type { SceneFactory, SceneFrame } from '../types';
 import { paintPicture } from './finaleShared';
 import { addBlob, addLimb, inSpace, type Point, solid } from './lateShared';
@@ -451,6 +452,7 @@ function createInks(ctx: Ctx): Inks {
 class Panther {
   private readonly canvas = document.createElement('canvas');
   private readonly ctx = this.canvas.getContext('2d');
+  private readonly timer = new PoseTimer();
   private scale = 1;
   private inks: Inks | null = null;
   bones: Skeleton = gallop(0);
@@ -459,6 +461,7 @@ class Panther {
   resize(unit: number): void {
     const ratio = pixelRatio();
     this.unit = unit;
+    this.timer.reset();
     this.scale = Math.min(unit * ratio, 1000 / BOX_WIDTH);
     this.canvas.width = Math.max(Math.ceil(BOX_WIDTH * this.scale), 1);
     this.canvas.height = Math.max(Math.ceil(BOX_HEIGHT * this.scale), 1);
@@ -467,8 +470,8 @@ class Panther {
 
   pose(bones: Skeleton): void {
     const { canvas, ctx, inks, scale } = this;
+    if (!ctx || !inks || !this.timer.isDue()) return;
     this.bones = bones;
-    if (!ctx || !inks) return;
     const [nearHind, nearFront, farHind, farFront] = bones.legs as [
       Leg,
       Leg,

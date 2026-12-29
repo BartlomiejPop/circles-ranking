@@ -11,6 +11,7 @@ import { approach, clamp, clamp01, smoothstep } from './background/math';
 import { MeterFrame } from './background/meterFrame';
 import { Preparation } from './background/paintQueue';
 import { mixColors, TINTS } from './background/palette';
+import { advancePoses } from './background/poseTimer';
 import { Ripples } from './background/ripples';
 import { RunNumbers } from './background/runNumbers';
 import { createScene } from './background/scenes';
@@ -160,6 +161,7 @@ class Background implements BackgroundLayer {
     this.numbers.update(state, dt);
     this.meter.update(state, dt);
     this.ripples.update(dt);
+    advancePoses(dt);
     if (!this.hasSize()) return;
     if (this.fade < 1) this.sceneOf(this.fromStage).update(this.frame);
     this.sceneOf(this.toStage).update(this.frame);

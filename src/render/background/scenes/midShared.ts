@@ -1,5 +1,6 @@
 import { setAlpha, type Sprite } from '../canvas';
 import { paintSoon } from '../paintQueue';
+import { PoseTimer } from '../poseTimer';
 import { clamp, fract, lerp, smoothstep, TAU } from '../math';
 
 /** The third number scales the fur at this point. It is 1 when absent. */
@@ -405,6 +406,7 @@ export class Puppet {
   private readonly rim: Sprite;
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly rimCtx: CanvasRenderingContext2D | null;
+  private readonly timer = new PoseTimer();
 
   constructor(
     private readonly left: number,
@@ -426,7 +428,7 @@ export class Puppet {
 
   pose(paint: (ctx: CanvasRenderingContext2D) => void): void {
     const { ctx, rimCtx, detail } = this;
-    if (!ctx || !rimCtx) return;
+    if (!ctx || !rimCtx || !this.timer.isDue()) return;
     const { width, height } = this.canvas;
     ctx.clearRect(0, 0, width, height);
     ctx.save();

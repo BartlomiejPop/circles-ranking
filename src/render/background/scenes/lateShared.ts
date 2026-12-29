@@ -2,6 +2,7 @@ import { pixelRatio } from '../../pixelRatio';
 import { setAlpha, type Sprite } from '../canvas';
 import { clamp01, fract, lerp, random, smoothstep } from '../math';
 import { paintSoon } from '../paintQueue';
+import { PoseTimer } from '../poseTimer';
 import { withAlpha } from '../palette';
 
 /** `sharp` makes a corner in an outline that is smooth in all other points. */
@@ -279,6 +280,7 @@ export interface Box {
 export class Puppet {
   private readonly canvas = document.createElement('canvas');
   private readonly ctx = this.canvas.getContext('2d');
+  private readonly timer = new PoseTimer();
   private readonly box: Box;
   private readonly coat: Coat;
   private unit = 1;
@@ -295,6 +297,7 @@ export class Puppet {
     const { box, canvas, coat, ctx } = this;
     const wide = box.right - box.left;
     this.unit = unit;
+    this.timer.reset();
     this.scale = Math.min(unit * pixelRatio(), 900 / wide);
     canvas.width = Math.max(Math.ceil(wide * this.scale), 1);
     canvas.height = Math.max(Math.ceil((box.bottom - box.top) * this.scale), 1);
@@ -311,7 +314,7 @@ export class Puppet {
     details?: (ctx: CanvasRenderingContext2D) => void
   ): void {
     const { box, canvas, coat, ctx, scale } = this;
-    if (!ctx) return;
+    if (!ctx || !this.timer.isDue()) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';

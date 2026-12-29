@@ -8,6 +8,7 @@ import {
 } from '../canvas';
 import { clamp, countForArea, fill, fract, lerp, random, TAU } from '../math';
 import { withAlpha } from '../palette';
+import { PoseTimer } from '../poseTimer';
 import type { SceneFactory, SceneFrame } from '../types';
 import { paintPicture } from './finaleShared';
 import { addBlob, arrive, type Point, solid } from './lateShared';
@@ -341,6 +342,7 @@ function bend(x: number, beat: number): number {
 class Whale {
   private readonly canvas = document.createElement('canvas');
   private readonly ctx = this.canvas.getContext('2d');
+  private readonly timer = new PoseTimer();
   private detail = 1;
   private kit: Kit;
 
@@ -357,6 +359,7 @@ class Whale {
   /** @param unit CSS pixels for each unit of the whale. */
   resize(unit: number): void {
     const ratio = pixelRatio();
+    this.timer.reset();
     this.detail = clamp(unit * ratio, 0.05, 1);
     for (const kit of this.kits) {
       if (kit.scale >= this.detail * 0.85) this.kit = kit;
@@ -367,7 +370,7 @@ class Whale {
 
   pose(beat: number): void {
     const { ctx, canvas, detail, kit, slices, girth } = this;
-    if (!ctx) return;
+    if (!ctx || !this.timer.isDue()) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.scale(detail, detail);
